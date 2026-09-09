@@ -118,10 +118,8 @@ def main() -> None:
             sum(p.numel() for p in model.experts[0].parameters()) * args.top_k
             + sum(p.numel() for p in model.gate.parameters())
         )
-    else:
-        n_active = sum(p.numel() for p in model.parameters())
-    print(f"arch {args.arch}: {sum(p.numel() for p in model.parameters()):,} "
-          f"parameters, {n_active:,} active per sample")
+        print(f"arch {args.arch}: {sum(p.numel() for p in model.parameters()):,} "
+              f"parameters, {n_active:,} active per sample")
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
     best = float("inf")
