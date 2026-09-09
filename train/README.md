@@ -363,8 +363,9 @@ below.
 
 The architecture: a learned token router selects the top-2 of 8
 guard-agnostic experts per sample. The gate is state + guard one-hot
-(24-dim) through `Linear(24 -> 8)` + softmax, with the top-2 weights
-renormalised to sum to 1, plus a Switch-Transformer load-balance auxiliary
+(24-dim) through `Linear(24 -> 32) -> SiLU -> Linear(32 -> 8)` + softmax,
+with the top-2 weights renormalised to sum to 1, plus a
+Switch-Transformer load-balance auxiliary
 term (`N * sum_i f_i * P_i`, weight 0.01). Dispatch is dense-compute — every
 expert runs, masked by gate weight — because at CEM batch sizes that's
 simpler and no slower than a sparse gather. As elsewhere in this project,
@@ -429,8 +430,9 @@ the fact to call it a pass.
 
 ### Capacity, not routing, was the wide10k ceiling
 
-Routing matrix for the depth-2 best-val model, percent of each guard's
-samples sent to each expert:
+Routing matrix for the depth-2 best-val model, computed on the validation
+split of the `data_wide10k` training corpus (not `data_wide10k_eval`),
+percent of each guard's samples sent to each expert:
 
 ```
                     e0   e1   e2   e3   e4   e5   e6   e7

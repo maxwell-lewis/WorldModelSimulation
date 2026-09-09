@@ -96,3 +96,41 @@ def test_expert_bank_accepts_an_moe_checkpoint(tmp_path):
     bank = ExpertBank(str(path))
     preds = bank.predict(np.zeros(18))
     assert preds.shape == (len(GUARD_POLICIES), 3)
+
+
+def test_save_guard_net_with_no_meta_round_trips_for_both_archs(tmp_path):
+    """`save_guard_net(net, p)` must write metadata describing the ACTUAL
+    model. Trusting **meta let a bare call write a dense-looking file for an
+    MoE net (KeyError: 'n_experts' at load) and let a stale `hidden` write a
+    file whose state_dict does not fit the model it claims (RuntimeError)."""
+    dense = GuardNet(hidden=17, depth=4)
+    p = tmp_path / "dense.pt"
+    save_guard_net(dense, p)
+    back = load_guard_net(str(p))
+    assert isinstance(back, GuardNet)
+    for a, b in zip(dense.state_dict().values(), back.state_dict().values()):
+        assert torch.equal(a, b)
+
+    moe = MoEGuardNet(n_experts=3, top_k=1, hidden=11, depth=1)
+    p = tmp_path / "moe.pt"
+    save_guard_net(moe, p)
+    back = load_guard_net(str(p))
+    assert isinstance(back, MoEGuardNet)
+    assert (back.n_experts, back.top_k) == (3, 1)
+    for a, b in zip(moe.state_dict().values(), back.state_dict().values()):
+        assert torch.equal(a, b)
+
+
+def test_stale_caller_meta_does_not_override_the_real_model_shape(tmp_path):
+    """A caller passing metadata that disagrees with the model must still
+    get a loadable file -- the model wins."""
+    net = GuardNet(hidden=13, depth=2)
+    p = tmp_path / "stale.pt"
+    save_guard_net(net, p, hidden=999, depth=7, note="kept")
+    back = load_guard_net(str(p))
+    assert isinstance(back, GuardNet)
+    assert back.net[0].out_features == 13
+
+    obj = torch.load(p, map_location="cpu")
+    assert obj["hidden"] == 13 and obj["depth"] == 2
+    assert obj["note"] == "kept"  # unrelated caller metadata preserved

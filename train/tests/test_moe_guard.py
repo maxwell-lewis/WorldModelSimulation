@@ -56,7 +56,16 @@ def test_output_is_the_gate_weighted_sum_of_selected_experts():
     assert torch.allclose(net(state, onehot), expected, atol=1e-5)
 
 
-def test_forward_with_aux_counts_sum_to_batch_times_k():
+def test_forward_with_aux_returns_the_aux_computed_from_full_probs():
+    """The aux VALUE, recomputed independently from `_route`'s own outputs.
+
+    Shape assertions alone pass for any shape-correct implementation --
+    feeding the sparse post-top-k `weights` to `load_balance_loss` instead
+    of the full `probs` shifts the value a few percent and would slip
+    through. P_i must be the mean of the FULL softmax, not of the masked
+    weights.
+    """
+    torch.manual_seed(0)
     net = MoEGuardNet(n_experts=8, top_k=2)
     state, onehot = _batch(n=64)
     pred, balance, counts = net.forward_with_aux(state, onehot)
@@ -64,6 +73,23 @@ def test_forward_with_aux_counts_sum_to_batch_times_k():
     assert balance.ndim == 0
     assert counts.shape == (8,)
     assert int(counts.sum()) == 64 * 2
+
+    x = torch.cat([state, onehot], dim=-1)
+    weights, probs, top_idx = net._route(x)
+    # f_i: fraction of (sample, slot) selections landing on expert i
+    f = torch.bincount(top_idx.reshape(-1), minlength=8).double() / top_idx.numel()
+    # P_i: mean gate probability over the FULL softmax
+    p = probs.double().mean(dim=0)
+    expected = 8 * torch.sum(f * p)
+    assert torch.allclose(balance.double(), expected, atol=1e-9)
+
+    # and the sparse-weights variant is a materially different number, so
+    # this assertion is load-bearing rather than accidentally satisfied
+    wrong = 8 * torch.sum(f * weights.double().mean(dim=0))
+    assert not torch.allclose(balance.double(), wrong, atol=1e-6)
+
+    # counts agree with the routing indices
+    assert torch.equal(counts, torch.bincount(top_idx.reshape(-1), minlength=8))
 
 
 def test_balance_loss_is_lower_when_utilization_is_uniform():

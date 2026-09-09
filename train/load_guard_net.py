@@ -42,10 +42,29 @@ def load_guard_net(ckpt_path: str) -> nn.Module:
     return net
 
 
+def _shape_of(mlp: nn.Sequential) -> dict:
+    """(hidden, depth) of a `[Linear, SiLU] * depth + [Linear]` stack."""
+    linears = [m for m in mlp if isinstance(m, nn.Linear)]
+    return {"hidden": linears[0].out_features, "depth": len(linears) - 1}
+
+
 def save_guard_net(model: nn.Module, path: str | Path, **meta) -> None:
-    """Write a checkpoint that `load_guard_net` can read back."""
+    """Write a checkpoint that `load_guard_net` can read back.
+
+    The keys `load_guard_net` needs to rebuild the model are read off the
+    model itself, so a caller that passes no `**meta` -- or stale `**meta` --
+    still gets a loadable file. Extra caller metadata is preserved.
+    """
     from moe_guard import MoEGuardNet
 
-    arch = "moe" if isinstance(model, MoEGuardNet) else "dense"
+    if isinstance(model, MoEGuardNet):
+        derived = {
+            "arch": "moe",
+            "n_experts": model.n_experts,
+            "top_k": model.top_k,
+            **_shape_of(model.experts[0]),
+        }
+    else:
+        derived = {"arch": "dense", **_shape_of(model.net)}
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"arch": arch, "state_dict": model.state_dict(), **meta}, path)
+    torch.save({**meta, **derived, "state_dict": model.state_dict()}, path)

@@ -9,7 +9,7 @@ with negative R2, i.e. predicted worse than a constant.
 
 Here each expert is a whole network, and a learned gate over
 [state, guard_onehot] picks two of eight per sample. Experts can therefore take
-structurally different shapes. Active parameters per sample (145 926) are 1.05x
+structurally different shapes. Active parameters per sample (146 990) are 1.06x
 the dense net, so any improvement is attributable to specialization rather than
 to extra compute.
 
@@ -42,8 +42,8 @@ def load_balance_loss(probs: torch.Tensor, top_idx: torch.Tensor,
     """Switch-Transformer auxiliary: N * sum_i f_i * P_i.
 
     `f_i` is the fraction of (sample, slot) selections that landed on expert i,
-    `P_i` the mean gate probability assigned to it. Minimized at 1.0 when both
-    are uniform; grows as routing concentrates. `f` is not differentiable (it
+    `P_i` the mean gate probability assigned to it. Equals 1.0 under uniform
+    routing; grows as routing concentrates. `f` is not differentiable (it
     comes from a top-k), so the gradient flows through `P` alone -- which is the
     standard formulation and is what pushes probability mass toward starved
     experts.

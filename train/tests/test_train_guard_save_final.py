@@ -70,6 +70,28 @@ def test_save_final_writes_a_loadable_checkpoint_alongside_out(tmp_path):
     net = load_guard_net(str(save_final))
     assert isinstance(net, train_guard.GuardNet)
 
+def test_moe_arch_round_trips_through_main_and_load_guard_net(tmp_path):
+    """--arch moe end to end. The dense path alone leaves the MoE metadata
+    unguarded: dropping n_experts/top_k from the checkpoint written by
+    train_guard.main() produces files load_guard_net cannot open, and the
+    rest of the suite does not notice."""
+    from moe_guard import MoEGuardNet
+
+    out = _run(tmp_path, ["--arch", "moe", "--n-experts", "4", "--top-k", "2"])
+    assert out.exists()
+
+    net = load_guard_net(str(out))
+    assert isinstance(net, MoEGuardNet)
+    assert net.n_experts == 4
+    assert net.top_k == 2
+    assert len(net.experts) == 4
+
+    state = torch.randn(5, 18)
+    onehot = torch.eye(6)[torch.randint(0, 6, (5,))]
+    with torch.no_grad():
+        assert net(state, onehot).shape == (5, 3)
+
+
 def test_no_save_final_flag_writes_no_extra_file(tmp_path):
     out = _run(tmp_path, [])
     assert out.exists()

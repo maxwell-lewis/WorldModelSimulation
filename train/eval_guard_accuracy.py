@@ -31,6 +31,20 @@ def evaluate(ckpt: str, data: str, batch: int = 65536) -> dict:
             preds[sl] = net(
                 torch.as_tensor(states[sl]), torch.as_tensor(onehots[sl])
             ).numpy()
+    return score(preds, u_gs, onehots)
+
+
+def score(preds: np.ndarray, u_gs: np.ndarray, onehots: np.ndarray) -> dict:
+    """Per-guard n / saturation / RMS / R2 from predictions and targets.
+
+    R2 here pools SS_res and SS_tot across the three acceleration axes
+    jointly (`1 - sum(err**2) / sum((y - y.mean(0))**2)` over the whole
+    (n, 3) block). That is NOT `sklearn.metrics.r2_score`, which averages a
+    separate R2 per axis; the two differ materially on this data (`lqdg`
+    baseline: 0.225 pooled vs 0.067 per-axis-mean). Every figure published
+    for this project uses the pooled convention on both sides of each
+    comparison.
+    """
     err = preds - u_gs
     guard = onehots.argmax(1)
     sat = (np.abs(u_gs) > 0.999).any(1)

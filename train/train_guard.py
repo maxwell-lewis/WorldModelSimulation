@@ -143,13 +143,17 @@ def main() -> None:
                 mse = torch.mean((pred - torch.as_tensor(tr[2][j])) ** 2)
                 loss = mse + args.balance_weight * balance
                 epoch_counts += counts
+                # Report plain MSE: the balance term is ~1.0 and would put a
+                # constant offset on a column labelled train_mse.
+                reported = mse
             else:
                 pred = model(sb, ob)
                 loss = torch.mean((pred - torch.as_tensor(tr[2][j])) ** 2)
+                reported = loss
             opt.zero_grad()
             loss.backward()
             opt.step()
-            losses.append(loss.item())
+            losses.append(reported.item())
         sched.step()
         model.eval()
         with torch.no_grad():
