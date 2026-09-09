@@ -194,20 +194,25 @@ Recalibrating against `v2_guard6.pt` on the six-guard wide10k corpus
 | zem_dg | 0.03871 | 77% |
 
 Sigma is the world model's own residual, so this is a statement about the model,
-not about the guards. At 10 km the env-level `guard_u_max = 0.05` saturates most
-guards most of the time — `pd` in 72% of held-out samples, `sentinel` 55%, `lqdg`
-49% — which turns the regression target into a near-discontinuous direction-only
-signal. `lqdg_defender`, which saturates in only 2.8% of samples, keeps the
-smallest sigma, and the ordering of the whole table follows saturation rate
-rather than anything about policy complexity.
+not about the guards.
+
+The cause is not saturation. `zem_dg` saturates in 0.3% of its samples and is
+the worst guard in the bank at 75.2% RMS; `pd` sits at 52.5% RMS on its
+unsaturated samples alone. The mechanism is regression to the conditional mean
+under MSE against direction-only targets — `zem_dg` is bang-bang, `|u| = 1.0`
+on every one of its 87 016 samples — combined with an architecture in which
+only 1.1% of parameters are guard-conditioned. A single shared trunk cannot
+represent both a bang-bang and a smooth law, and R² is negative for
+`sentinel` (−0.161) and `zem_dg` (−0.701): the model predicts them worse than
+a constant would.
 
 The corpus is not at fault: the analytic `pd` law reproduces the stored `u_g` to
 exactly 0.0, so the state/action alignment is right. A residual of ~60% of the
 command scale does mean the guard-identity likelihood is much weaker here than
-in the 2 km regime, and the router should be expected to discriminate poorly
-until a model that handles saturation lands (a `tanh`-bounded output head is the
-obvious first thing to try, behind a checkpoint flag so `v2_guard5.pt` keeps
-loading).
+in the 2 km regime. (A `tanh`-bounded output head was suggested here as the
+obvious first fix — superseded: it follows from the saturation theory, and a
+bounded head does not help a model whose problem is one trunk representing two
+incompatible function shapes.)
 
 ### Three arms, fixed guard
 
