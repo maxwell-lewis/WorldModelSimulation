@@ -257,15 +257,8 @@ class PhysicsRollout:
 
     def __init__(self, ckpt, guard, a_d, b_d,
                  r_intercept: float = 1.0, r_capture: float = 1.0):
-        from train_guard import GuardNet
-        obj = torch.load(ckpt, map_location="cpu")
-        if isinstance(obj, dict) and "state_dict" in obj:
-            self.net = GuardNet(hidden=obj["hidden"], depth=obj["depth"])
-            self.net.load_state_dict(obj["state_dict"])
-        else:  # legacy raw state_dict checkpoints
-            self.net = GuardNet()
-            self.net.load_state_dict(obj)
-        self.net.eval()
+        from load_guard_net import load_guard_net
+        self.net = load_guard_net(ckpt)
         self.a_t = torch.as_tensor(a_d, dtype=torch.float64).T
         self.b_t = torch.as_tensor(b_d, dtype=torch.float64).T
         self.scale = torch.as_tensor(_state_scale(), dtype=torch.float64)

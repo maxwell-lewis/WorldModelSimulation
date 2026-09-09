@@ -1,0 +1,51 @@
+"""One place that turns a checkpoint file into a guard network.
+
+Checkpoints carry an `arch` key. Files written before the MoE existed do not,
+and for those absence means "dense" -- `checkpoints/v2_guard6.pt` and every
+earlier checkpoint must keep loading with their bytes unchanged.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import torch
+import torch.nn as nn
+
+
+def load_guard_net(ckpt_path: str) -> nn.Module:
+    """Return an eval-mode network with a forward(state, guard_onehot)."""
+    from moe_guard import MoEGuardNet
+    from train_guard import GuardNet
+
+    obj = torch.load(ckpt_path, map_location="cpu")
+    if not (isinstance(obj, dict) and "state_dict" in obj):
+        # Legacy raw state_dict checkpoints, dense at default width.
+        net = GuardNet()
+        net.load_state_dict(obj)
+        net.eval()
+        return net
+
+    arch = obj.get("arch", "dense")
+    if arch == "dense":
+        net = GuardNet(hidden=obj["hidden"], depth=obj["depth"])
+    elif arch == "moe":
+        net = MoEGuardNet(
+            n_experts=obj["n_experts"], top_k=obj["top_k"],
+            hidden=obj["hidden"], depth=obj["depth"],
+        )
+    else:
+        raise ValueError(
+            f"{ckpt_path}: unknown arch {arch!r}; expected 'dense' or 'moe'"
+        )
+    net.load_state_dict(obj["state_dict"])
+    net.eval()
+    return net
+
+
+def save_guard_net(model: nn.Module, path: str | Path, **meta) -> None:
+    """Write a checkpoint that `load_guard_net` can read back."""
+    from moe_guard import MoEGuardNet
+
+    arch = "moe" if isinstance(model, MoEGuardNet) else "dense"
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"arch": arch, "state_dict": model.state_dict(), **meta}, path)

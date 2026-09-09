@@ -120,16 +120,9 @@ class ExpertBank:
         import torch
 
         from dataset import GUARD_POLICIES, U_SCALE, _state_scale
-        from train_guard import GuardNet
+        from load_guard_net import load_guard_net
 
-        obj = torch.load(ckpt_path, map_location="cpu")
-        if isinstance(obj, dict) and "state_dict" in obj:
-            self.net = GuardNet(hidden=obj["hidden"], depth=obj["depth"])
-            self.net.load_state_dict(obj["state_dict"])
-        else:  # legacy raw state_dict checkpoints
-            self.net = GuardNet()
-            self.net.load_state_dict(obj)
-        self.net.eval()
+        self.net = load_guard_net(ckpt_path)
         self.torch = torch
         self.guards = list(GUARD_POLICIES)
         self.u_scale = U_SCALE
