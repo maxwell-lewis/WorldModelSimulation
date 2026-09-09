@@ -118,6 +118,10 @@ Held-out per-guard RMS of `u_g`, against `RMS(u)` for predicting zero:
 | lqdg_hybrid | 13.0% | 0.0130 | 26% | 0.24 |
 | zem_dg | 0.0% (per axis) | 0.0376 | 75% | −0.30 |
 
+(The saturation column here is per-axis, and reads 0.0% for `zem_dg`;
+`eval_guard_accuracy.py` counts a sample as saturated if *any* axis is at the
+limit, which puts `zem_dg` at 0.3%. Same guard, two conventions.)
+
 The historical model reached ~1.5% of `u_clip` on the 2 km preset with no guard
 clip. Restricting to the near field does not rescue it (best skill 0.29 at
 `d_BL < 500 m`), and `zem_dg` is worse than predicting zero in every band.
