@@ -794,7 +794,7 @@ After the final `print(f"best val_mse ...")` line, add:
 
 ```bash
 cd train && ../.venv/bin/python train_guard.py --arch moe --data ../data \
-    --epochs 2 --out /tmp/moe_smoke.pt
+    --depth 2 --epochs 2 --out /tmp/moe_smoke.pt
 ```
 
 Expected: prints `arch moe: 584,768 parameters, 146,990 active per sample`, two
@@ -827,9 +827,16 @@ git commit -m "feat(train): train the MoE guard model with load balancing"
 
 ```bash
 cd train && ../.venv/bin/python train_guard.py --arch moe \
-    --data ../data_wide10k --epochs 40 --out checkpoints/v2_moe8.pt \
+    --data ../data_wide10k --depth 2 --epochs 40 --out checkpoints/v2_moe8.pt \
     2>&1 | tee /tmp/moe_train.log
 ```
+
+`--depth 2` is not optional. `--depth` defaults to 3, which is the dense net's
+depth; at depth 3 an expert is 138 755 parameters and top-2 activates 278 574,
+2.00x the dense net. The approved design is depth-2 experts precisely so that
+active parameters stay at 1.05x and any accuracy gain is attributable to
+specialization rather than to extra compute. Omitting the flag silently trains
+the confounded variant.
 
 This is long — the corpus is 5.6 GB and the dense run that produced
 `v2_guard6.pt` used the same 40 epochs. Watch the `expert util` lines: if one
