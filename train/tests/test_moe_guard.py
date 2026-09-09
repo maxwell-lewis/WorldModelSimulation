@@ -1,0 +1,95 @@
+"""The sparse MoE guard model: gating, load balance, and shapes."""
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+torch = pytest.importorskip("torch")
+
+from moe_guard import MoEGuardNet
+
+
+def _batch(n=64, n_guards=6):
+    state = torch.randn(n, 18)
+    onehot = torch.eye(n_guards)[torch.randint(0, n_guards, (n,))]
+    return state, onehot
+
+
+def test_forward_shape_matches_dense_contract():
+    net = MoEGuardNet()
+    state, onehot = _batch()
+    out = net(state, onehot)
+    assert out.shape == (64, 3)
+    assert torch.isfinite(out).all()
+
+
+def test_gate_selects_exactly_top_k_and_renormalizes():
+    net = MoEGuardNet(n_experts=8, top_k=2)
+    state, onehot = _batch()
+    w = net.gate_weights(state, onehot)
+    assert w.shape == (64, 8)
+    # exactly top_k non-zero entries per row
+    assert ((w > 0).sum(dim=1) == 2).all()
+    # surviving weights renormalized to sum to 1
+    assert torch.allclose(w.sum(dim=1), torch.ones(64), atol=1e-6)
+    assert (w >= 0).all()
+
+
+def test_top_k_equal_n_experts_is_dense_and_sums_to_one():
+    net = MoEGuardNet(n_experts=4, top_k=4)
+    state, onehot = _batch()
+    w = net.gate_weights(state, onehot)
+    assert ((w > 0).sum(dim=1) == 4).all()
+    assert torch.allclose(w.sum(dim=1), torch.ones(64), atol=1e-6)
+
+
+def test_output_is_the_gate_weighted_sum_of_selected_experts():
+    torch.manual_seed(0)
+    net = MoEGuardNet(n_experts=4, top_k=2)
+    state, onehot = _batch(n=8)
+    w = net.gate_weights(state, onehot)
+    x = torch.cat([state, onehot], dim=-1)
+    per_expert = torch.stack([e(x) for e in net.experts], dim=1)  # (8, 4, 3)
+    expected = (w.unsqueeze(-1) * per_expert).sum(dim=1)
+    assert torch.allclose(net(state, onehot), expected, atol=1e-5)
+
+
+def test_forward_with_aux_counts_sum_to_batch_times_k():
+    net = MoEGuardNet(n_experts=8, top_k=2)
+    state, onehot = _batch(n=64)
+    pred, balance, counts = net.forward_with_aux(state, onehot)
+    assert pred.shape == (64, 3)
+    assert balance.ndim == 0
+    assert counts.shape == (8,)
+    assert int(counts.sum()) == 64 * 2
+
+
+def test_balance_loss_is_lower_when_utilization_is_uniform():
+    from moe_guard import load_balance_loss
+
+    n, e = 64, 8
+    probs_uniform = torch.full((n, e), 1.0 / e)
+    idx_uniform = torch.arange(n).unsqueeze(1) % e
+    idx_uniform = torch.cat([idx_uniform, (idx_uniform + 1) % e], dim=1)
+
+    probs_collapsed = torch.zeros(n, e)
+    probs_collapsed[:, 0] = 0.9
+    probs_collapsed[:, 1:] = 0.1 / (e - 1)
+    idx_collapsed = torch.zeros(n, 2, dtype=torch.long)
+    idx_collapsed[:, 1] = 1
+
+    uniform = load_balance_loss(probs_uniform, idx_uniform, e)
+    collapsed = load_balance_loss(probs_collapsed, idx_collapsed, e)
+    assert uniform < collapsed
+    # the uniform case is the minimum of the auxiliary, which is 1.0
+    assert uniform == pytest.approx(1.0, abs=1e-5)
+
+
+def test_parameter_budget_matches_the_design():
+    net = MoEGuardNet(n_experts=8, top_k=2, hidden=256, depth=2)
+    total = sum(p.numel() for p in net.parameters())
+    per_expert = sum(p.numel() for p in net.experts[0].parameters())
+    assert per_expert == 72_963
+    assert total == 584_768
