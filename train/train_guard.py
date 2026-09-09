@@ -85,6 +85,9 @@ def main() -> None:
     ap.add_argument("--n-experts", type=int, default=8)
     ap.add_argument("--top-k", type=int, default=2)
     ap.add_argument("--balance-weight", type=float, default=0.01)
+    ap.add_argument("--save-final", default=None,
+                    help="also write the final-epoch weights to this path "
+                         "(the --out checkpoint stays best-val)")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -164,6 +167,11 @@ def main() -> None:
     # val MSE is in (u/0.05)² units: 1e-4 ≈ 5e-4 m/s² RMS per axis.
     print(f"best val_mse {best:.3e} → {args.out}")
 
+    if args.save_final:
+        from load_guard_net import save_guard_net
+        save_guard_net(model, args.save_final, **meta)
+        print(f"final-epoch weights → {args.save_final}")
+
     if args.arch == "moe":
         model.eval()
         counts = torch.zeros(len(GUARD_POLICIES), args.n_experts, dtype=torch.long)
@@ -177,7 +185,8 @@ def main() -> None:
                     counts[:, e] += torch.bincount(
                         g, weights=sel.double(), minlength=len(GUARD_POLICIES)
                     ).long()
-        print("\nrouting matrix (val), % of each guard's samples per expert:")
+        print("\nrouting matrix (val, FINAL-epoch model), "
+              "% of each guard's samples per expert:")
         print(" " * 16 + " ".join(f"  e{e}" for e in range(args.n_experts)))
         for gi, name in enumerate(GUARD_POLICIES):
             row = counts[gi].double()
