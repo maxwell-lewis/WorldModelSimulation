@@ -74,3 +74,38 @@ def test_no_save_final_flag_writes_no_extra_file(tmp_path):
     out = _run(tmp_path, [])
     assert out.exists()
     assert sorted(p.name for p in tmp_path.iterdir()) == ["data", "out.pt"]
+
+
+def test_save_final_holds_the_final_epoch_not_the_best_epoch(tmp_path):
+    """The defect this flag exists to expose: --out can freeze on an early
+    epoch while --save-final must track the last one. A high LR makes val
+    bounce so the best epoch is provably not the last; identical weights
+    would then mean --save-final is just re-saving whatever --out holds."""
+    save_final = tmp_path / "final.pt"
+    data_dir = tmp_path / "data"
+    _write_tiny_corpus(data_dir)
+    out = tmp_path / "out.pt"
+    argv = [
+        "train_guard.py",
+        "--data", str(data_dir),
+        "--out", str(out),
+        "--save-final", str(save_final),
+        "--epochs", "60",
+        "--batch-size", "4",
+        "--hidden", "64",
+        "--depth", "2",
+        "--lr", "1e-2",
+    ]
+    old_argv = sys.argv
+    sys.argv = argv
+    try:
+        train_guard.main()
+    finally:
+        sys.argv = old_argv
+
+    best_sd = load_guard_net(str(out)).state_dict()
+    final_sd = load_guard_net(str(save_final)).state_dict()
+    assert best_sd.keys() == final_sd.keys()
+    assert any(
+        not torch.allclose(best_sd[k], final_sd[k]) for k in best_sd
+    ), "best-val and final-epoch weights are identical; --save-final is not tracking the final model"
