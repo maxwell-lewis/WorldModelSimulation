@@ -347,6 +347,142 @@ Whether expert discriminability is *also* a ceiling remains **open**. Settling i
 needs the Bayes-optimal one-step classifier over held-out residuals, which
 nobody has run.
 
+### The sparse MoE guard model, and its gate
+
+The wide10k section above pinned the accuracy collapse on a single shared
+trunk trying to represent both a bang-bang law (`zem_dg`) and smooth ones,
+with only 1.1% of parameters guard-conditioned. The direct fix is to give
+each guard its own capacity. This section is that experiment: a sparse
+mixture of experts, and a pre-registered accuracy gate it was measured
+against.
+
+**The gate failed, at both sizings measured.** The depth-3 sizing improved
+every one of the six guards over the dense baseline and still failed the
+gate, on `zem_dg` alone. Both halves of that hold at once — see the verdict
+below.
+
+The architecture: a learned token router selects the top-2 of 8
+guard-agnostic experts per sample. The gate is state + guard one-hot
+(24-dim) through `Linear(24 -> 8)` + softmax, with the top-2 weights
+renormalised to sum to 1, plus a Switch-Transformer load-balance auxiliary
+term (`N * sum_i f_i * P_i`, weight 0.01). Dispatch is dense-compute — every
+expert runs, masked by gate weight — because at CEM batch sizes that's
+simpler and no slower than a sparse gather. As elsewhere in this project,
+sparsity here buys **capacity, not speed**; no speedup is claimed and none
+was measured.
+
+Two sizings were trained, both 40 epochs on 3 721 865 pairs from the
+six-guard wide10k corpus:
+
+| sizing | expert | total params | active/sample (incl. gate) | vs dense |
+|---|---|---|---|---|
+| B1 (depth 2) | `MLP(24->256->256->3)` | 584 768 | 146 990 | 1.06x |
+| fallback (depth 3) | `MLP(24->256->256->256->3)` | 1 111 104 | 278 574 | 2.00x |
+
+The dense baseline, `v2_guard6.pt`, is 138 755 parameters.
+
+Measured with `train/eval_guard_accuracy.py` against `data_wide10k_eval`
+(1 093 963 held-out pairs), the same tool and corpus behind the wide10k table
+above:
+
+```bash
+cd train && python eval_guard_accuracy.py \
+    --ckpt checkpoints/v2_moe8_d3_best.pt --data ../data_wide10k_eval
+```
+
+| guard | dense baseline | MoE depth-2 (1.06x) | MoE depth-3 (2.00x) |
+|---|---|---|---|
+| pd | 0.212 | 0.150 | 0.352 |
+| lqdg | 0.225 | 0.337 | 0.417 |
+| lqdg_defender | 0.345 | -0.234 | 0.531 |
+| sentinel | -0.161 | 0.115 | 0.141 |
+| lqdg_hybrid | 0.424 | 0.146 | 0.590 |
+| zem_dg | -0.701 | -0.367 | -0.080 |
+| ALL (aggregate RMS) | 50.0% | 48.9% | 43.2% |
+
+RMS, for the two endpoints (baseline and depth-3):
+
+| guard | baseline RMS | depth-3 RMS |
+|---|---|---|
+| pd | 65.4% | 59.3% |
+| lqdg | 47.9% | 41.6% |
+| lqdg_defender | 20.1% | 17.0% |
+| sentinel | 58.4% | 50.2% |
+| lqdg_hybrid | 26.1% | 22.0% |
+| zem_dg | 75.2% | 59.9% |
+
+The gate was fixed before either run, three parts, all required: (1)
+`zem_dg` R² > 0 **and** `sentinel` R² > 0; (2) no expert collapse — max share
+≤ 60%, at least 4 of 8 experts live; (3) no regression on the two guards the
+dense model already handles well — `lqdg_defender` R² ≥ 0.345 and
+`lqdg_hybrid` R² ≥ 0.424.
+
+- **depth-2**: part 1 fails (`zem_dg` −0.367), part 2 passes, part 3 fails
+  (`lqdg_defender` −0.234, `lqdg_hybrid` 0.146).
+- **depth-3**: part 2 passes (max share 17.0%, 8/8 experts live), part 3
+  passes (0.531 ≥ 0.345; 0.590 ≥ 0.424), part 1 fails on `zem_dg` alone —
+  `sentinel` clears it at 0.141, `zem_dg` does not at −0.080.
+
+depth-3 closes 89% of `zem_dg`'s gap to zero (−0.701 → −0.080), but −0.080 is
+not greater than zero, and the gate was not relaxed or reinterpreted after
+the fact to call it a pass.
+
+### Capacity, not routing, was the wide10k ceiling
+
+Routing matrix for the depth-2 best-val model, percent of each guard's
+samples sent to each expert:
+
+```
+                    e0   e1   e2   e3   e4   e5   e6   e7
+pd                 12   18   16   11    9    8   15   11
+lqdg                8   16   14   15    8   21   14    5
+lqdg_defender      10   18   25   12   15   13    5    3
+sentinel            9   10   14    7   10    2   24   23
+lqdg_hybrid        14   17   14   13   13   21    6    3
+zem_dg             10   22    7   25    5    5   17    9
+
+expert share: 10.4% 16.2% 15.8% 12.4% 10.5% 12.3% 13.3% 9.1%
+```
+
+No collapse at either sizing — max share 16.2%, all 8 experts live — and the
+routing is genuinely differentiated: `sentinel` concentrates on e6/e7
+(24%/23%), `zem_dg` on e3 (25%), and `lqdg_defender` actively avoids e6/e7
+(5%/3%).
+
+**Routing was already near-ideal at depth 2, and it did not rescue the
+result.** At 1.06x active parameters the model *reallocates* capacity rather
+than adding it: the two hard guards improve (`zem_dg` +0.334, `sentinel`
+crosses to positive) while the two guards the dense model already handled
+well regress (`lqdg_defender` −0.579, `lqdg_hybrid` −0.278), and the
+aggregate is roughly flat (50.0% → 48.9% RMS). Only at 2.00x, where there is
+more compute to reallocate, does every guard improve. So the wide10k ceiling
+identified above is a **capacity** limit, not a specialization or routing
+limit — which bears directly on the open router-discriminability question
+above: the residual the router keys on is dominated by raw model capacity,
+not by expert identity. Note the depth-3 comparison is confounded by
+construction (2.00x the active compute, not just different routing), so it's
+a diagnostic for where the ceiling sits, not a candidate architecture in its
+own right.
+
+`zem_dg` R² stayed negative at every setting tried here. It is bang-bang —
+`|u| = 1.0` on all 87 016 of its samples — and MSE against a direction-only
+target regresses toward the conditional mean, which for a bang-bang law is
+near zero. That is a loss-function mismatch, not a capacity one, and no
+amount of depth fixes it. The indicated next experiment is a direction-aware
+loss (cosine, or a magnitude/direction split); it was deliberately not run
+here, since the plan forbids tuning two things — architecture and loss — at
+once.
+
+One checkpointing note that affects how to read both runs: best-val
+selection picks an early epoch — depth-2's best val (4.084e-02) is at epoch 2
+of 40, depth-3's (3.945e-02) around epoch 10 — and training on to epoch 39
+makes every guard worse (the depth-2 final-epoch model is negative on 5 of 6
+guards). Aggregate validation MSE is dominated by the high-magnitude guards,
+which peak early, so it is a poor proxy for the per-guard R² the gate
+actually measures; `train_guard.py --save-final` exists to make the
+final-epoch model scoreable alongside the best-val one for exactly this
+reason.
+
 ### A known defect in the likelihood
 
 `GuardRouter` computes `−½‖r‖²/σ_i²` and drops the `(2πσ_i²)^(−3/2)`
