@@ -430,9 +430,10 @@ the fact to call it a pass.
 
 ### Capacity, not routing, was the wide10k ceiling
 
-Routing matrix for the depth-2 best-val model, computed on the validation
-split of the `data_wide10k` training corpus (not `data_wide10k_eval`),
-percent of each guard's samples sent to each expert:
+Routing matrix for the depth-2 best-val checkpoint (`v2_moe8_best.pt`),
+computed over `../data_wide10k_eval` on a 200 000-sample subsample drawn with
+`np.random.default_rng(0).choice`, percent of each guard's samples sent to
+each expert:
 
 ```
                     e0   e1   e2   e3   e4   e5   e6   e7
@@ -445,6 +446,12 @@ zem_dg             10   22    7   25    5    5   17    9
 
 expert share: 10.4% 16.2% 15.8% 12.4% 10.5% 12.3% 13.3% 9.1%
 ```
+
+Reproduce with `cd train && ../.venv/bin/python tools_route_matrix.py`. The
+matrix `train_guard.py` prints at the end of a run is a different measurement
+— training-corpus validation split, final-epoch model — so its numbers
+(`share: 9.3% 14.7% 9.7% 17.1% ...`) differ from the block above by
+construction, not because the block failed to reproduce.
 
 No collapse at either sizing — max share 16.2%, all 8 experts live — and the
 routing is genuinely differentiated: `sentinel` concentrates on e6/e7

@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 torch = pytest.importorskip("torch")
 
-from moe_guard import MoEGuardNet
+from moe_guard import IN_DIM, MoEGuardNet
 
 
 def _batch(n=64, n_guards=6):
@@ -119,3 +119,62 @@ def test_parameter_budget_matches_the_design():
     per_expert = sum(p.numel() for p in net.experts[0].parameters())
     assert per_expert == 72_963
     assert total == 584_768
+
+def test_routing_is_the_descending_top_k_of_the_gate_softmax():
+    """Selection is anchored OUTSIDE `_route`, on `net.gate` directly.
+
+    Every other assertion here derives its expectation from `_route` or
+    `gate_weights`, so it stays self-consistent under a mutation of the
+    selection rule -- `largest=False`, routing to the LEAST probable
+    experts, passes all of them. This one recomputes the expected
+    selection from the raw gate logits, so inverting the top-k breaks it.
+
+    Exact index equality, not set equality: `torch.topk` returns indices in
+    descending-probability order and is deterministic, and ties are
+    measure-zero on random float logits, so ordering is pinned too.
+    """
+    torch.manual_seed(0)
+    net = MoEGuardNet(n_experts=8, top_k=2)
+    state, onehot = _batch(n=64)
+    x = torch.cat([state, onehot], dim=-1)
+
+    expected = torch.softmax(net.gate(x), dim=-1).topk(net.top_k, dim=-1)
+    _, _, top_idx = net._route(x)
+    assert torch.equal(top_idx, expected.indices)
+
+    # the selected experts really are the most probable ones: every chosen
+    # probability is >= every unchosen one, row by row
+    probs = torch.softmax(net.gate(x), dim=-1)
+    chosen = probs.gather(-1, top_idx)
+    mask = torch.zeros_like(probs, dtype=torch.bool).scatter(-1, top_idx, True)
+    assert (chosen.min(dim=-1).values >= probs.masked_fill(mask, -1.0).max(dim=-1).values).all()
+
+    # and the surviving weights are ordered by probability, largest first
+    w = net.gate_weights(state, onehot)
+    assert (w.gather(-1, top_idx).diff(dim=-1) <= 0).all()
+
+def test_routing_depends_on_the_guard_onehot():
+    """Same states, different guard -> different routing on some rows.
+
+    Zeroing the one-hot out of the gate input makes routing guard-blind,
+    which would falsify the README's "routing is genuinely differentiated"
+    claim; no assertion derived from `_route` notices, because the
+    expectation moves with the mutation. This feeds an identical state
+    block under two one-hots and requires the selection to move.
+    """
+    torch.manual_seed(0)
+    net = MoEGuardNet(n_experts=8, top_k=2)
+    state = torch.randn(64, 18)
+    n_guards = IN_DIM - 18
+    a = torch.eye(n_guards)[torch.zeros(64, dtype=torch.long)]
+    b = torch.eye(n_guards)[torch.full((64,), n_guards - 1, dtype=torch.long)]
+
+    idx_a = net._route(torch.cat([state, a], dim=-1))[2]
+    idx_b = net._route(torch.cat([state, b], dim=-1))[2]
+    differing = (idx_a != idx_b).any(dim=-1)
+    assert differing.any(), "gate ignores the guard one-hot: routing is guard-blind"
+
+    # the gate probabilities themselves must move, not just the argmax
+    pa = torch.softmax(net.gate(torch.cat([state, a], dim=-1)), dim=-1)
+    pb = torch.softmax(net.gate(torch.cat([state, b], dim=-1)), dim=-1)
+    assert not torch.allclose(pa, pb, atol=1e-6)
