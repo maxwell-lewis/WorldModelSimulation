@@ -473,6 +473,56 @@ construction (2.00x the active compute, not just different routing), so it's
 a diagnostic for where the ceiling sits, not a candidate architecture in its
 own right.
 
+### What ships: the depth-3 variant, not B1
+
+The depth-3 model is the delivered guard net, **as a non-B1 variant at 2.00x
+the dense net's active parameters** — not as the sizing this effort set out
+to validate. B1 (depth 2, 1.06x) is the sizing the gate was written for, and
+it failed: it regresses `lqdg_defender` and `lqdg_hybrid` below the dense
+baseline while only partly repairing the hard guards.
+
+Depth-3 is shipped on the strength of what it does against the dense
+baseline, which is what a consumer actually chooses between:
+
+- every one of the six guards improves — the only configuration tried here
+  for which that is true;
+- aggregate RMS falls from 50.0% to 43.2%;
+- `sentinel` crosses from −0.161 to +0.141, and `zem_dg` closes 89% of its
+  gap to zero;
+- routing does not collapse (max expert share 17.0%, 8 of 8 experts live).
+
+It ships with its failure stated, not amended: **the pre-registered gate does
+not pass.** `zem_dg` R² is −0.080, and −0.080 is not greater than zero. The
+gate was not relaxed, re-scoped, or re-run against a different threshold to
+manufacture a pass — the decision to ship anyway was made with the failure in
+view, by a human, and is recorded as such.
+
+Two caveats bind any use of this checkpoint:
+
+1. **The depth-3 comparison is confounded by construction.** At 2.00x active
+   compute, its gains over depth-2 cannot be attributed to specialization or
+   routing. The honest summary is that it buys accuracy with parameters, not
+   with architecture. The specialization hypothesis that motivated the MoE was
+   tested at B1 and was not supported.
+2. **`zem_dg` remains unusable for anything that needs a calibrated
+   magnitude.** R² is still negative: the model predicts that guard worse
+   than a constant would. The cause is a loss-function mismatch, diagnosed
+   below, not a capacity shortfall.
+
+Reproduce the shipped checkpoint:
+
+```bash
+cd train && ../.venv/bin/python train_guard.py \
+    --arch moe --data ../data_wide10k --out checkpoints/v2_moe8_d3_best.pt \
+    --depth 3 --hidden 256 --n-experts 8 --top-k 2 --epochs 40 --seed 0
+```
+
+Checkpoints are not in the repository (`.gitignore`), so the command above is
+the artifact. Score it with `eval_guard_accuracy.py --ckpt
+checkpoints/v2_moe8_d3_best.pt --data ../data_wide10k_eval`; the routing
+matrix and collapse verdict come from `tools_route_matrix.py` with its
+checkpoint path pointed at the depth-3 file.
+
 `zem_dg` R² stayed negative at every setting tried here. It is bang-bang —
 `|u| = 1.0` on all 87 016 of its samples — and MSE against a direction-only
 target regresses toward the conditional mean, which for a bang-bang law is
