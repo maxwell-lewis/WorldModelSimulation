@@ -178,3 +178,53 @@ def test_routing_depends_on_the_guard_onehot():
     pa = torch.softmax(net.gate(torch.cat([state, a], dim=-1)), dim=-1)
     pb = torch.softmax(net.gate(torch.cat([state, b], dim=-1)), dim=-1)
     assert not torch.allclose(pa, pb, atol=1e-6)
+
+
+def test_gate_receives_gradient_from_the_loss():
+    """The gate must be on the autograd path.
+
+    `self.gate(x)` -> `self.gate(x).detach()` passes every other test here:
+    routing stays correct at every call, so nothing anchored on selection
+    notices. But the gate would never train -- routing frozen at init and
+    the load-balance auxiliary inert -- which is precisely the mechanism the
+    README's "routing is genuinely differentiated" claim depends on.
+    """
+    torch.manual_seed(0)
+    net = MoEGuardNet(n_experts=8, top_k=2)
+    state, onehot = _batch(n=32)
+    pred, balance, _ = net.forward_with_aux(state, onehot)
+    (pred.pow(2).mean() + balance).backward()
+
+    grads = [p.grad for p in net.gate.parameters()]
+    assert all(g is not None for g in grads), "gate is detached from the loss"
+    norm = sum(float(g.pow(2).sum()) for g in grads) ** 0.5
+    assert norm > 0.0, f"gate receives zero gradient (norm {norm})"
+
+
+def test_gate_weights_are_the_renormalized_softmax_probabilities():
+    """Weight magnitudes, not just the selection.
+
+    Replacing the renormalization with a constant `1/top_k` keeps the
+    selection, the ordering (a constant vector is trivially non-increasing)
+    and the sum-to-1 property, so it survives every selection-anchored
+    assertion -- while changing the model's output. This pins the surviving
+    weights to the gate's own probabilities.
+    """
+    torch.manual_seed(0)
+    net = MoEGuardNet(n_experts=8, top_k=2)
+    state, onehot = _batch(n=64)
+    x = torch.cat([state, onehot], dim=-1)
+
+    probs = torch.softmax(net.gate(x), dim=-1)
+    _, _, top_idx = net._route(x)
+    chosen = probs.gather(-1, top_idx)
+    expected = chosen / chosen.sum(dim=-1, keepdim=True)
+
+    w = net.gate_weights(state, onehot)
+    assert torch.allclose(w.gather(-1, top_idx), expected, atol=1e-6)
+
+    # and they are genuinely non-uniform, so a constant 1/top_k is excluded
+    assert not torch.allclose(
+        w.gather(-1, top_idx),
+        torch.full_like(expected, 1.0 / net.top_k), atol=1e-3,
+    )
