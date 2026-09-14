@@ -1,0 +1,15 @@
+[package]
+name = "lbg-orbital"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Full-planet ECI orbital dynamics (two-body + J2), orbital elements, LVLH frame transforms and altitude guardrails for the LBG game."
+
+[dependencies]
+nalgebra = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+# Only for the cross-validation test that the LVLH frame agrees with the local
+# HCW model. Nothing in the library itself depends on lbg-dynamics.
+lbg-dynamics = { path = "../lbg-dynamics" }

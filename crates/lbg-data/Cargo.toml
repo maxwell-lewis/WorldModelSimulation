@@ -1,0 +1,20 @@
+[package]
+name = "lbg-data"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+lbg-dynamics = { path = "../lbg-dynamics" }
+lbg-policies = { path = "../lbg-policies" }
+lbg-env = { path = "../lbg-env" }
+nalgebra = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+rand = { workspace = true }
+rand_chacha = { workspace = true }
+rayon = { workspace = true }
+
+[[bin]]
+name = "gen-rollouts"
+path = "src/bin/gen_rollouts.rs"

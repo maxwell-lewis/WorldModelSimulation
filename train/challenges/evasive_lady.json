@@ -1,0 +1,13 @@
+{
+  "guards": "lqdg_hybrid",
+  "r_capture": 1.0,
+  "dock_time": 5.0,
+  "t_max": 1200.0,
+  "guard_frac_min": 0.5,
+  "guard_frac_max": 0.5,
+  "guard_jitter": 0.0,
+  "bandit_range_min": 300.0,
+  "bandit_range_max": 1200.0,
+  "lady_evasion_interval": 30.0,
+  "lady_evasion_dv": 0.3
+}

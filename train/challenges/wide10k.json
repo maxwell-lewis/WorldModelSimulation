@@ -1,0 +1,12 @@
+{
+  "r_capture": 1.0,
+  "dock_time": 5.0,
+  "t_max": 1800.0,
+  "guard_frac_min": 0.0,
+  "guard_frac_max": 0.6,
+  "guard_jitter": 500.0,
+  "bandit_range_min": 300.0,
+  "bandit_range_max": 10000.0,
+  "max_separation": 10500.0,
+  "guard_u_max": 0.05
+}

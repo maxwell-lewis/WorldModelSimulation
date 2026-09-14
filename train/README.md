@@ -1,0 +1,363 @@
+# World-model training (Python)
+
+Consumes transition JSONL exported by the Rust `gen-rollouts` binary.
+
+## Challenge presets — no retraining required
+
+`eval_task.py --challenge <name>` loads `train/challenges/<name>.json`
+(explicit CLI flags still win): `paper_flyby`, `midpoint_dock`,
+`hybrid_tight`, `evasive_lady`, `sentinel_dock`, `paper_ecbf`, `wide10k`.
+
+`wide10k` is the 10 km variant: 300–10 000 m spawns, a 1800 s clock, 1 m
+docking, and the Guard capped at the Bandit's own 0.05 m/s². It is the
+regime the terminal planner owns once the orbital commander has handed off.
+It deliberately sets no `guards` key, so it inherits the full
+`GUARD_POLICIES` list and a newly added guard joins the 10 km benchmark
+automatically instead of being silently left out of it.
+
+The physics world model (v2) learns **only** the guard's action
+û_g(state | guard one-hot). Capture radius, dock dwell, clocks, initial
+geometry, ECBF radius, and the evasive Lady never enter the model —
+challenges along those axes run against the same checkpoint. Lady impulses
+are unpredictable by construction: the planner propagates the conditional
+mean (ballistic Lady) and MPC replanning absorbs realized impulses. Only a
+**new guard policy** requires a retrain (append to `GUARD_POLICIES`,
+regenerate that guard's episodes, rerun `train_guard.py`).
+
+## Workflow
+
+```bash
+# 1. Generate data (from repo root)
+cargo run --release -p lbg-data --bin gen-rollouts -- \
+    --guard all --bandit all --episodes 500 --transitions --out data
+
+# 2. Train the v0 deterministic delta model
+python train/train_v0.py --data data --out train/checkpoints/v0.pt
+
+# 3. Evaluate k-step open-loop rollout error (k ∈ {1, 5, 25, 100})
+#    Use a held-out dataset (different --seed at generation) for honest numbers.
+python train/eval_rollouts.py --data data_eval --ckpt train/checkpoints/v0.pt
+
+# 4. Task-level eval: CEM/MPC capture rate, learned model vs true simulator
+#    (needs the lbg extension: pip install maturin && maturin develop --release
+#     from crates/lbg-py). planner=sim is the oracle upper bound.
+python train/eval_task.py --ckpt train/checkpoints/v0.pt --episodes 10
+```
+
+## Design
+
+- **v0** (`model.py: DeltaMLP`): deterministic MLP predicting `Δstate` (all
+  18 dims: Bandit, Lady, Guard) from full state + `u_B`. The guard's action
+  is *latent* — the model must absorb guard behavior. Guard policy id is fed
+  as a one-hot context feature (empirical question whether per-policy models
+  do better; this keeps one model and logs the choice).
+- Normalization: positions /1000 m, velocities /1 m/s, actions /0.05 m/s².
+- **v1** (future): RSSM-style latent model if v0 compounds error too fast
+  over the 50–100 step planning horizons.
+- **v2** (`train_guard.py`: `GuardNet`, used via `--model-type physics`):
+  physics-informed world model. `(A_d, B_d)` are known exactly and Lady is
+  ballistic, so the only unknown in the transition function is the guard's
+  action — learn û_g(state, guard_onehot) and propagate everything through
+  the exact dynamics. Bandit/Lady prediction is exact by construction,
+  which is what 1 m docking precision requires (v0's ~1.5 m open-loop error
+  at k=100 straddles the dock radius; v2 closes the capture-rate gap to the
+  true-simulator planner entirely).
+- **Task eval** (`eval_task.py`): MPC with a CEM planner, replanning every
+  `--replan` steps over a `--horizon`-step lookahead. The candidate
+  population is seeded with an expert velocity-tracking rendezvous law
+  (braking-envelope glide slope `v = √(2·a·d)`) — pure CEM around a zero
+  mean cannot discover 200-second coordinated accelerate/brake maneuvers
+  from 20-second greedy windows. The expert seed is rolled through the true
+  dynamics for `planner=sim` but through the learned model for
+  `planner=model`, so the model branch never touches the real simulator.
+
+Requires: `numpy`, `torch`.
+
+
+## The zem_dg guard, and the world model at 10 km (2026-09-05)
+
+`zem_dg` is the sixth guard: a zero-effort-miss differential-game pursuit law
+that commands bang-bang thrust along `Phi_rv^T ZEM` (see
+`crates/lbg-policies/src/zem_dg.rs` and the design note at
+`docs/superpowers/specs/2026-09-05-zem-dg-guard-design.md`). `GUARD_POLICIES` is
+now six-way, so `v2_guard5.pt` and every earlier checkpoint no longer load; the
+current checkpoint is `checkpoints/v2_guard6.pt`, trained on 3.72 M pairs from
+the six-guard wide10k corpus.
+
+### zem_dg is the strongest guard in the bank
+
+Against the scripted Bandits it allowed zero captures in 90 training episodes
+and intercepted in 80 of them (30/30 random, 25/30 pursuit, 25/30 evasive).
+Every other guard lets the pursuit Bandit through 5-10 times in 30.
+
+At the wide10k challenge, five seeds from 20000, 1 m dock with a 5 s dwell:
+
+| planner | capture | intercept | best run |
+|---|---|---|---|
+| CEM/MPC over the true simulator | 1/5 | 4/5 | seed 20004, 898.4 s, 51.26 m/s |
+| CEM/MPC over `v2_guard6.pt` | 1/5 | 4/5 | seed 20004, 952.2 s, 54.13 m/s |
+
+That denial rate matches tuned `sentinel`, which was purpose-designed for it.
+The prediction written down before the run — that a Lady-blind pursuer would
+abandon Lady's corridor and lose — was wrong, and the design note records why:
+the Bandit has to decelerate into a 1 m sphere and hold it for 5 s, which pins
+it to a predictable terminal trajectory, and the segment-based intercept check
+means the high closing rates a bang-bang pursuer builds up do not tunnel through
+the sphere.
+
+### Action accuracy collapses at 10 km, and planning does not care
+
+Held-out per-guard RMS of `u_g`, against `RMS(u)` for predicting zero:
+
+| guard | saturated | RMS(err) m/s² | % of `u_clip` | skill |
+|---|---|---|---|---|
+| pd | 72.0% | 0.0327 | 65% | 0.11 |
+| lqdg | 49.3% | 0.0240 | 48% | 0.12 |
+| lqdg_defender | 2.8% | 0.0101 | 20% | 0.19 |
+| sentinel | 55.2% | 0.0292 | 58% | −0.08 |
+| lqdg_hybrid | 13.0% | 0.0130 | 26% | 0.24 |
+| zem_dg | 0.0% (per axis) | 0.0376 | 75% | −0.30 |
+
+The historical model reached ~1.5% of `u_clip` on the 2 km preset with no guard
+clip. Restricting to the near field does not rescue it (best skill 0.29 at
+`d_BL < 500 m`), and `zem_dg` is worse than predicting zero in every band.
+
+And yet the model planner matched the sim oracle outcome-for-outcome on all five
+seeds above, three of them agreeing to within 0.4 s. This is the same effect
+already documented for `sentinel`: model accuracy is not monotonically good in
+adversarial planning, and MPC feedback absorbs a large one-step action error.
+Treat `v2_guard6.pt` as task-adequate for planning and as *not* good enough for
+the router, whose likelihood is exactly this residual.
+
+## Guard-identity router (mixture of experts)
+
+The physics world model learns `û_g(state | guard one-hot)` — it is *told* which
+guard it faces. A guard that changes control law mid-episode therefore corrupts
+every planner rollout silently. The router infers the guard instead.
+
+### How it works
+
+The Guard propagates through the same known dynamics as everything else, so
+`B_d u_G(k) = x_G(k+1) − A_d x_G(k)`, and `B_d` is 6x3 of rank 3. Least squares
+recovers `u_G` exactly — measured max error 2.1e-15. That exactness is why the
+router is a Bayesian filter rather than a learned one: nothing is left for a
+network to extract from the observation.
+
+`GuardRouter` (`train/router.py`) is a discrete HMM forward filter over guard
+identity: log-domain Gaussian likelihood per expert, a transition prior that
+lets a hypothesis be re-acquired after a switch, and a probability floor so no
+hypothesis reaches exactly zero. `RobustRollout` (`train/robust.py`) makes CEM
+score each candidate by its worst plausible guard.
+
+### Calibrated sigmas
+
+> **Checkpoint width.** The commands and tables in this section were measured
+> with the five-way `v2_guard5.pt` and `router_sigma.json`, and are kept as the
+> record of that measurement. Neither artifact loads against the current
+> six-way `GUARD_POLICIES` (see "The zem_dg guard" above). Every tool now
+> defaults to `v2_guard6.pt` / `router_sigma6.json`; to re-run any block below,
+> drop the explicit `--ckpt` / `--sigma` / `--router-sigma` flags and take the
+> defaults. The numbers will not reproduce exactly — a different model in a
+> different regime.
+
+
+Measured on held-out fixed-guard episodes, never guessed — the residual carries
+the world model's own error, not only wrong-guard error.
+
+```bash
+cargo run --release -p lbg-data --bin gen-rollouts -- \
+    --guard all --bandit all --episodes 200 --transitions --seed 1000 --out data_router_fixed
+cd train && python calibrate_router.py --data ../data_router_fixed \
+    --ckpt checkpoints/v2_guard5.pt --out checkpoints/router_sigma.json; cd ..
+```
+
+| guard | sigma (m/s²) | vs `U_SCALE` = 0.05 |
+|---|---|---|
+| lqdg_defender | 0.00282 | 5.6% |
+| pd | 0.00481 | 9.6% |
+| lqdg | 0.00563 | 11% |
+| lqdg_hybrid | 0.00575 | 12% |
+| sentinel | 0.01714 | 34% |
+
+#### The wide10k regime is a different table (2026-09-05)
+
+Recalibrating against `v2_guard6.pt` on the six-guard wide10k corpus
+(`checkpoints/router_sigma6.json`) gives sigmas five to ten times larger:
+
+| guard | sigma (m/s²) | vs `U_SCALE` = 0.05 |
+|---|---|---|
+| lqdg_defender | 0.01050 | 21% |
+| lqdg_hybrid | 0.01383 | 28% |
+| lqdg | 0.02515 | 50% |
+| sentinel | 0.02925 | 59% |
+| pd | 0.03235 | 65% |
+| zem_dg | 0.03871 | 77% |
+
+Sigma is the world model's own residual, so this is a statement about the model,
+not about the guards. At 10 km the env-level `guard_u_max = 0.05` saturates most
+guards most of the time — `pd` in 72% of held-out samples, `sentinel` 55%, `lqdg`
+49% — which turns the regression target into a near-discontinuous direction-only
+signal. `lqdg_defender`, which saturates in only 2.8% of samples, keeps the
+smallest sigma, and the ordering of the whole table follows saturation rate
+rather than anything about policy complexity.
+
+The corpus is not at fault: the analytic `pd` law reproduces the stored `u_g` to
+exactly 0.0, so the state/action alignment is right. A residual of ~60% of the
+command scale does mean the guard-identity likelihood is much weaker here than
+in the 2 km regime, and the router should be expected to discriminate poorly
+until a model that handles saturation lands (a `tanh`-bounded output head is the
+obvious first thing to try, behind a checkpoint flag so `v2_guard5.pt` keeps
+loading).
+
+### Three arms, fixed guard
+
+```bash
+for arm in oracle map robust; do
+  python train/eval_task.py --ckpt train/checkpoints/v2_guard5.pt \
+      --model-type physics --guards lqdg --episodes 5 --t-max 1200 --router $arm
+done
+```
+
+| arm | capture | mean t_capture | mean Δv |
+|---|---|---|---|
+| oracle (ground-truth one-hot) | 5/5 | 293.5 s | 17.72 m/s |
+| map (router argmax) | 5/5 | 293.5 s | 17.72 m/s |
+| robust (minimax over plausible) | 5/5 | 293.5 s | 17.72 m/s |
+
+Identical to 0.1 s and 0.01 m/s. Against a fixed guard the posterior converges,
+`|P|` collapses to a singleton, `RobustRollout` becomes a pass-through, and the
+robustness tax is exactly zero. `--router map|robust` requires
+`--model-type physics`: the experts are that model's guard heads.
+
+### Switching episodes
+
+```bash
+cargo run --release -p lbg-data --bin gen-rollouts -- \
+    --guard all --bandit all --episodes 200 --transitions --seed 2000 \
+    --switch-interval 40 --out data_router_switch
+python train/eval_router.py --data data_router_switch \
+    --ckpt train/checkpoints/v2_guard5.pt \
+    --sigma train/checkpoints/router_sigma.json --max-episodes 20
+```
+
+```
+scheduled switches: 1875
+  self-switches (new law == old, nothing to detect): 375 (20.0%)
+  detectable: 1500
+detected: 1127 / 1500 (75.1% of detectable)
+latency steps    median 1  p90 38  max 560
+```
+
+Self-switches are excluded from the denominator: the pool draw may equal the
+current policy, so there is no change to detect. (Caveat: not strictly true for
+`lqdg_hybrid`, which holds an `AtomicBool` hysteresis flag that a fresh
+construction resets. A few of the excluded 375 were detectable.)
+
+**Read the two numbers as one distribution, not two findings.** 24.9% of
+detectable switches are never detected at all, in the whole remainder of the
+episode — those misses are not truncation (0/114 had under 50 steps left,
+median 437 remaining). The "median 1 step" and the coverage shortfall below are
+the same distribution read at two quantiles.
+
+### Three arms on switching episodes
+
+```bash
+for arm in oracle map robust; do
+  python train/eval_task.py --ckpt train/checkpoints/v2_guard5.pt \
+      --model-type physics --planners model --guards lqdg --episodes 5 \
+      --t-max 1200 --switch-interval 40 --router $arm
+done
+```
+
+| arm | capture | mean t_capture | mean Δv |
+|---|---|---|---|
+| oracle — **stale** one-hot | 5/5 | 303.3 s | 18.08 m/s |
+| map — router argmax | 5/5 | 297.5 s | 17.73 m/s |
+| robust — minimax over `P` | 5/5 | 297.5 s | 17.73 m/s |
+
+**`--router oracle` is not an oracle once the guard switches.** It pins the
+one-hot for the whole episode while the control law changes underneath, so it
+*is* the vulnerability this feature exists to remove — the stale-one-hot
+baseline, not an upper bound. Read that way, inferring identity buys 5.8 s and
+0.35 m/s (about 1.9% of each).
+
+Capture rate does not discriminate here: all three arms dock 5/5, because a 1 m
+intercept sphere means these guards essentially never intercept. Time and fuel
+are the metrics with signal.
+
+`robust` is **identical** to `map`, to 0.1 s and 0.01 m/s, because `|P|` is a
+singleton at the default operating point — so the minimax is currently inert.
+That is the finding below, seen from the task level.
+
+### What the planner actually consumes, and what tunes it
+
+The MAP is not what the planner reads; the plausible set is. Measured 25 steps
+(5 s) after each real switch, with `train/router_coverage.py`:
+
+```bash
+python train/router_coverage.py --data data_router_switch \
+    --sigma-scale 1,3 --switch-rate 0.025,0.5 --threshold 0.05,0.002 \
+    --max-episodes 10
+```
+
+| sigma | switch_rate | threshold | true guard in `P` | mean `\|P\|` |
+|---|---|---|---|---|
+| x1 | 0.025 | 0.05 | 65.3% | 1.09 |
+| x1 | 0.5 | 0.002 | 78.5% | 1.82 |
+| x3 | 0.025 | 0.002 | 82.9% | 2.10 |
+| x3 | 0.5 | 0.002 | **94.2%** | 3.27 |
+
+At the shipped defaults (`x1 / 0.025 / 0.05`) the router collapses to a
+singleton that **excludes the true guard about a third of the time** — the
+overconfidence the design set out to avoid, and the reason `robust` currently
+equals `map`.
+
+**This is a hyperparameter problem, not an expert-quality problem**, and the
+distinction matters because it points the next piece of work at a different
+target. An earlier version of this document concluded the opposite, from a
+sweep of `sigma` alone (x1 → 66.2%, x10 → 73.6%). That conclusion was wrong:
+
+- Scaling every `sigma` by `c` divides every log-likelihood by `c²`. It is a
+  pure **temperature** change — it never reorders hypotheses and never moves the
+  MAP; it can only slide the threshold crossing. It is the weakest of the three
+  knobs.
+- The two channels that actually re-admit a rejected hypothesis are the `eps`
+  leak (the only source of mass for a hypothesis the likelihood is rejecting)
+  and the absolute `threshold`. Neither was swept.
+- The default result was arithmetically predictable without reference to expert
+  quality at all: `eps = switch_rate * dt = 0.025 * 0.2 = 0.005` per step, so
+  from the floor the leak reaches only ≈0.03 by step 25 — just under the 0.05
+  cut.
+
+Moving `eps` and the threshold reaches 94.2% coverage, and reaches 83.8% at mean
+`|P|` 2.07 — better coverage at *lower* planner cost than the best `sigma`-only
+point (73.6% at 2.17). The cost of coverage is `|P|`, and `|P|` is the CEM's
+multiplier, so this is a genuine accuracy/compute trade rather than a free win.
+
+Whether expert discriminability is *also* a ceiling remains **open**. Settling it
+needs the Bayes-optimal one-step classifier over held-out residuals, which
+nobody has run.
+
+### A known defect in the likelihood
+
+`GuardRouter` computes `−½‖r‖²/σ_i²` and drops the `(2πσ_i²)^(−3/2)`
+normaliser. That factor is expert-dependent and does **not** cancel in the
+renormalisation: between `sentinel` (σ 0.01714) and `lqdg_defender` (σ 0.00282)
+it is `(6.08)³ ≈ 225`, about 5.4 nats **per step**, systematically favouring the
+broad-σ expert.
+
+That artifact is visible in the per-guard latencies — switches *into* sentinel
+resolve fastest, switches *into* narrow-σ `lqdg_defender` slowest (p90 341):
+
+| switch INTO | n | median | p90 | max |
+|---|---|---|---|---|
+| pd | 281 | 3 | 40 | 196 |
+| lqdg | 248 | 1 | 4 | 175 |
+| lqdg_defender | 119 | 5 | 341 | 561 |
+| sentinel | 262 | 1 | 1 | 50 |
+| lqdg_hybrid | 216 | 2 | 64 | 311 |
+
+Restoring the normaliser is **not** a straightforward fix — tried, and coverage
+*fell* from 75.0% to 68.1% on a 60-episode subset. But the asymmetry is a
+consequence of an arbitrary formula choice, and should not be mistaken for a
+property of the guards.

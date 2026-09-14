@@ -1,0 +1,16 @@
+[package]
+name = "lbg-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "lbg"
+crate-type = ["cdylib"]
+
+[dependencies]
+lbg-dynamics = { path = "../lbg-dynamics" }
+lbg-policies = { path = "../lbg-policies" }
+lbg-env = { path = "../lbg-env" }
+serde_json = { workspace = true }
+pyo3 = { version = "0.29", features = ["extension-module", "abi3-py39"] }

@@ -1,0 +1,28 @@
+[package]
+name = "lbg-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "lbg-tool"
+path = "src/bin/lbg_tool.rs"
+
+[[bin]]
+name = "gen-endgame-data"
+path = "src/bin/gen_endgame_data.rs"
+
+[[bin]]
+name = "endgame-bench"
+path = "src/bin/endgame_bench.rs"
+
+[dependencies]
+lbg-orbital = { path = "../lbg-orbital" }
+lbg-policies = { path = "../lbg-policies" }
+lbg-env = { path = "../lbg-env" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+lbg-dynamics = { path = "../lbg-dynamics" }
+nalgebra = { workspace = true }
+rand = { workspace = true }
+rand_chacha = { workspace = true }

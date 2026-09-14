@@ -1,0 +1,16 @@
+/target
+/data
+/data_router_fixed
+/data_router_switch
+train/checkpoints/
+__pycache__/
+*.pyc
+.venv/
+# NASA imagery, fetched by crates/lbg-viz/fetch_assets.sh
+crates/lbg-viz/assets/textures/
+agent/runs/
+data_wide10k/
+data_wide10k_eval/
+
+# Replay bundles — regenerate with train/record_replay.py
+train/replay_*.json

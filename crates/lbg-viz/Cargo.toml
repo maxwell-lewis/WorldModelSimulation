@@ -1,0 +1,22 @@
+[package]
+name = "lbg-viz"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Bevy 3D visualization of the whole-planet LBG orbital game."
+
+[dependencies]
+lbg-agent = { path = "../lbg-agent" }
+lbg-env = { path = "../lbg-env" }
+lbg-orbital = { path = "../lbg-orbital" }
+lbg-policies = { path = "../lbg-policies" }
+nalgebra = { workspace = true }
+serde_json = { workspace = true }
+
+# `jpeg` is required: the NASA Blue Marble imagery ships as JPEG and is not in
+# Bevy's default image format set.
+bevy = { version = "0.19", features = ["jpeg"] }
+
+[features]
+# Faster iterative builds. Not for release.
+dev = ["bevy/dynamic_linking"]
