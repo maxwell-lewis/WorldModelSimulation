@@ -1,0 +1,20 @@
+[
+  {
+    "goal": "Scenario: lqdg_hybrid.\nGuard policy: lqdg_hybrid.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "lqdg_hybrid",
+    "success_metrics": {
+      "d_BL_min": 2.7490957510989475,
+      "d_BG_min": 83.54192927118017,
+      "score": 11963.283665207255,
+      "n_iterations": 19
+    },
+    "winning_config": {
+      "guard_policy": "lqdg_hybrid",
+      "d_min": 80,
+      "wL_vel": 2000,
+      "cbf_k1": 200
+    },
+    "specialist_used": "tuner",
+    "notes": "compare_runs errored (signature mismatch). Not needed \u2014 victory already confirmed. Budget exhausted (49/50).\n\n## Final Summary\n\n**Winning config** (lqdg_hybrid scenario, d_min=80):\n- `wL_vel = 2000`\n-"
+  }
+]

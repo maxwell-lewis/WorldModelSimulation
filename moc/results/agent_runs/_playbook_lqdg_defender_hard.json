@@ -1,0 +1,24 @@
+[
+  {
+    "goal": "Scenario: lqdg_defender_hard.\nGuard policy: lqdg_defender.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "lqdg_defender",
+    "success_metrics": {
+      "d_BL_min": 1.1815042690451605,
+      "d_BG_min": 91.22872862776232,
+      "score": 10950.853094961542,
+      "n_iterations": 14
+    },
+    "winning_config": {
+      "guard_policy": "lqdg_defender",
+      "d_min": 80,
+      "T_sim": 900,
+      "wL_pos": 200,
+      "wL_vel": 5,
+      "cbf_k0": 1,
+      "wKOZ": 1000000000000,
+      "terminal_factor": 1
+    },
+    "specialist_used": "tuner",
+    "notes": "Confirmed. d_BL_min=1.18m < 5m, d_BG_min=91.2m >= 80m. Both constraints satisfied.\n\n**Winning configuration:**\n- `wL_pos` = 200\n- `wL_vel` = 5\n- `wKOZ` = 1e12\n- `cbf_k0` = 1\n- `terminal_factor` = 1\n- "
+  }
+]

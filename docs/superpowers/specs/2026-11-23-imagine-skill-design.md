@@ -350,3 +350,44 @@ sentence, and the record had `imagine_enabled: true`, `imagine_calls: 0`,
 10 sims, no target). The prompt sentence still said "waypoints" (stale after
 the amendment); fixed. Uptake is itself a study outcome: if agents rarely
 call `imagine`, the arm measures availability, not usefulness.
+
+## Pilot result (2026-11-23)
+
+Pilot, 1 rep per cell, 25 cells per arm, `--max-parallel 2`, `OLLAMA_NUM_PARALLEL=2`.
+Arms: `results/agent_runs_imagine` (imagine on), `results/agent_runs` (off).
+
+| arm | feasible | target | sims | agent wall (sum) | Ollama 500s |
+|---|---|---|---|---|---|
+| off | 9/25 | 4/25 | 788 | 133 min | 3 |
+| imagine | 7/25 | 2/25 | 800 | 217 min | 5 |
+
+- Uptake: 23/25 cells called imagine (26 fresh calls, ~116 s each, 50 min total);
+  every call picked the matching Guard model; one agent re-asked 7 times (cache hits).
+- No sign of benefit at n=1; per-cell outcomes flip both ways. Consistent with the
+  pre-study finding that every matched expert predicts the same race capture, so the
+  prediction carries little decision signal.
+- Ollama 500s: 6x "no user query found in messages" (conversation exceeds
+  `MOC_NUM_CTX` 32768, Ollama drops oldest messages incl. the user prompt, qwen
+  template rejects); 2x malformed tool-call XML from the model. Both arms affected,
+  late in the run (~turn 28). Pre-existing agent-loop issue, not imagine-specific,
+  but imagine adds context so it may raise the rate.
+- Fixed after the pilot (2026-11-23): `moc/agent/llm_backend.py` trims context
+  client-side before each call and retries once on HTTP 500
+  (`moc/tests/test_llm_context_fit.py`). The pilot ran without this fix.
+
+## Pilot rerun with the context fix (2026-11-24)
+
+Same design; first pilot moved to `results/*_pilot1`. Off arm finished in two
+launches (memory kill after 15 cells; remaining 10 run separately).
+
+| arm | feasible | target | sims | sims_to_target | dBG target | agent wall | errors |
+|---|---|---|---|---|---|---|---|
+| off | 6/25 | 4/25 | 719 | 12, 12, 22, 42 | 3 | 142 min | 1 |
+| imagine | 7/25 | 4/25 | 799 | 13, 15, 17, 35 | 3 | 184 min | 0 |
+
+- Context fix held: zero "no user query" errors in 50 cells; 7 trims; malformed
+  tool-call XML 500s rescued by the retry except one early (turn 4, nothing to
+  trim, so no retry) in off pd/router.
+- Uptake 24/25, 28 calls. Outcomes tie; per-cell flips are as large between two
+  runs of the same arm (off feasible 9 -> 6 across pilots) as between arms.
+  Verdict at n=1: no measurable effect of `imagine`; it costs ~30% more wall.
