@@ -1,0 +1,27 @@
+# MetaAgentTest dependencies (Python 3.12+; developed on 3.14).
+# Pinned to a lower bound matching the versions the current results were produced with.
+#
+#   python -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.txt
+
+# --- Core simulator ---
+# The simulator is Rust (crates/lbg-moc), imported as the `lbg` module:
+#   cd ../crates/lbg-py && maturin develop --release
+numpy>=2.0          # arrays for Logs and the skills
+scipy>=1.13         # analysis / BO helpers only (no longer used by the simulator)
+
+# --- Oracle (CMA-ES) ---
+cma>=4.0            # CMA-ES with IPOP restarts (oracle/run_oracle.py)
+
+# --- BO baseline ---
+scikit-optimize>=0.10   # gp_minimize Gaussian-process BO (bo/run_bo.py)
+
+# --- Agent + skills ---
+PyYAML>=6.0         # SKILL.md frontmatter parsing (agent/registry.py)
+
+# --- Agent LLM backend ---
+# A local Ollama server (agent/llm_backend.py, stdlib urllib; no package needed).
+# Default model: RefinedNeuro/qwen3.8-27b-noslop:q2_k_m (override: MOC_MODEL).
+
+# --- Plotting (BO figures, archived comparison plots) ---
+matplotlib>=3.8

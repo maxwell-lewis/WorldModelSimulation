@@ -1,0 +1,151 @@
+{
+  "lqdg_interposed_near": {
+    "tier": "near",
+    "any_train_config_solves": false,
+    "per_train_config": {
+      "pd": {
+        "d_BL_min": 65.59997513450118,
+        "d_BG_min": 80.00159336641873,
+        "solved": false
+      },
+      "lqdg": {
+        "d_BL_min": 9.853207072152847,
+        "d_BG_min": 79.96434995193295,
+        "solved": false
+      },
+      "lqdg_defender_easy": {
+        "d_BL_min": 17.301487739548467,
+        "d_BG_min": 80.02012187369068,
+        "solved": false
+      },
+      "lqdg_defender_hard": {
+        "d_BL_min": 20.066026454925474,
+        "d_BG_min": 67.92312563118054,
+        "solved": false
+      }
+    },
+    "bo_solves": true,
+    "bo_budget": 300,
+    "bo_min_sims_to_feasible": 29,
+    "per_seed": [
+      {
+        "opt_seed": 0,
+        "sims_to_feasible": null,
+        "best_d_BL_min": 13.467866611716332,
+        "best_d_BG_min": 80.0474006270586
+      },
+      {
+        "opt_seed": 1,
+        "sims_to_feasible": 29,
+        "best_d_BL_min": 4.787340705231443,
+        "best_d_BG_min": 80.02323028869064
+      }
+    ],
+    "passes_screen": true,
+    "verdict": "PASS",
+    "_rescreen_note": "seed 0 missed; GATE2 re-run with extra seeds, first feasible on seed 1 at 29 sims (5-seed screen)."
+  },
+  "lqdg_interposed_mid": {
+    "tier": "mid",
+    "any_train_config_solves": false,
+    "per_train_config": {
+      "pd": {
+        "d_BL_min": 64.46302096462696,
+        "d_BG_min": 79.99934804773933,
+        "solved": false
+      },
+      "lqdg": {
+        "d_BL_min": 78.11816100218827,
+        "d_BG_min": 80.00248779362306,
+        "solved": false
+      },
+      "lqdg_defender_easy": {
+        "d_BL_min": 16.09265934281456,
+        "d_BG_min": 79.94519324651894,
+        "solved": false
+      },
+      "lqdg_defender_hard": {
+        "d_BL_min": 95.72520290462593,
+        "d_BG_min": 54.50404262244213,
+        "solved": false
+      }
+    },
+    "bo_solves": false,
+    "bo_budget": 300,
+    "bo_min_sims_to_feasible": null,
+    "per_seed": [
+      {
+        "opt_seed": 0,
+        "sims_to_feasible": null,
+        "best_d_BL_min": 36.01889586448416,
+        "best_d_BG_min": 84.06695817928792
+      },
+      {
+        "opt_seed": 1,
+        "sims_to_feasible": null,
+        "best_d_BL_min": 28.81097672292571,
+        "best_d_BG_min": 80.02681940366531
+      },
+      {
+        "opt_seed": 2,
+        "sims_to_feasible": null,
+        "best_d_BL_min": 40.36384665563845,
+        "best_d_BG_min": 86.79530806615004
+      },
+      {
+        "opt_seed": 3,
+        "sims_to_feasible": null,
+        "best_d_BL_min": 7.375295722748014,
+        "best_d_BG_min": 81.69904762205853
+      },
+      {
+        "opt_seed": 4,
+        "sims_to_feasible": null,
+        "best_d_BL_min": 21.644782098767053,
+        "best_d_BG_min": 80.00446924478238
+      }
+    ],
+    "passes_screen": false,
+    "verdict": "TOO_HARD",
+    "_rescreen_note": "GATE2 re-run with seeds 1-4; none reached feasibility (best d_BL 7.38 @ seed3). Stays TOO_HARD."
+  },
+  "lqdg_interposed_far": {
+    "tier": "far",
+    "any_train_config_solves": false,
+    "per_train_config": {
+      "pd": {
+        "d_BL_min": 107.52786958495243,
+        "d_BG_min": 80.64245382433892,
+        "solved": false
+      },
+      "lqdg": {
+        "d_BL_min": 14.861273543162898,
+        "d_BG_min": 80.15786248846068,
+        "solved": false
+      },
+      "lqdg_defender_easy": {
+        "d_BL_min": 18.49324894636949,
+        "d_BG_min": 79.96170584569737,
+        "solved": false
+      },
+      "lqdg_defender_hard": {
+        "d_BL_min": 61.25409143284878,
+        "d_BG_min": 27.774636114898573,
+        "solved": false
+      }
+    },
+    "bo_solves": true,
+    "bo_budget": 300,
+    "bo_min_sims_to_feasible": 246,
+    "per_seed": [
+      {
+        "opt_seed": 0,
+        "sims_to_feasible": 246,
+        "best_d_BL_min": 3.228334019401366,
+        "best_d_BG_min": 80.41605556559256
+      }
+    ],
+    "passes_screen": true,
+    "verdict": "PASS"
+  }
+}

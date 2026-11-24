@@ -1,0 +1,50 @@
+{
+  "pd": {
+    "wL_pos": 31.622776601683793,
+    "wL_vel": 3.1622776601683795,
+    "wU": 3.1622776601683795e-05,
+    "wKOZ": 1000000000.0,
+    "terminal_factor": 25.5,
+    "gammaK": 5.25,
+    "Kkoz": 15,
+    "buffer_extra": 100.0,
+    "cbf_k0": 0.5,
+    "cbf_k1": 10.05
+  },
+  "lqdg": {
+    "wL_pos": 30.0,
+    "wL_vel": 2000.0,
+    "wU": 5e-05,
+    "wKOZ": 100000000.0,
+    "terminal_factor": 8.0,
+    "gammaK": 2.0,
+    "Kkoz": 8,
+    "buffer_extra": 60.0,
+    "cbf_k0": 0.1,
+    "cbf_k1": 3.0
+  },
+  "lqdg_defender_easy": {
+    "wL_pos": 30.0,
+    "wL_vel": 5000.0,
+    "wU": 5e-05,
+    "wKOZ": 50000000000.0,
+    "terminal_factor": 50.0,
+    "gammaK": 0.8,
+    "Kkoz": 8,
+    "buffer_extra": 100.0,
+    "cbf_k0": 0.2,
+    "cbf_k1": 10.0
+  },
+  "lqdg_defender_hard": {
+    "wL_pos": 30.0,
+    "wL_vel": 5000.0,
+    "wU": 5e-05,
+    "wKOZ": 1000000000000.0,
+    "terminal_factor": 50.0,
+    "gammaK": 0.5,
+    "Kkoz": 8,
+    "buffer_extra": 60.0,
+    "cbf_k0": 20.0,
+    "cbf_k1": 20.0
+  }
+}

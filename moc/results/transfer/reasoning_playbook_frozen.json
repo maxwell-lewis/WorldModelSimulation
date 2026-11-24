@@ -1,0 +1,466 @@
+[
+  {
+    "entry_id": "pd#0",
+    "train_scenario": "pd",
+    "scenario_signature": {
+      "guard_type": "pd",
+      "guard_kwargs": {},
+      "interposition": null,
+      "geometry": "off_axis",
+      "difficulty_hint": "BO median 29 sims (train)"
+    },
+    "failure_mode_observed": "Early attempts failed primarily because the CBF gain (cbf_k0) was too high (>=0.7) or too low (<0.02), leading to either guard distance violation (d_BG < 80 m) or inability to approach the lady (d_BL >> 5 m). The guard, with PD policy, actively chased the bandit, and the CBF's aggressiveness determined whether the bandit could balance avoidance with the approach task.",
+    "binding_constraint": "The dynamic guard constraint (d_BG >= 80 m) was the limiting factor; early attempts all had d_BG below 80 m except when cbf_k0 was extremely low, which then made the lady approach fail. The guard's pursuit caused the bandit's control to be dominated by avoidance, preventing close approach to the lady.",
+    "winning_tactic": "Reducing cbf_k0 from high values (e.g., 2, 20, 200) to a moderate range (0.3\u20130.5) allowed the CBF to activate only at critical moments when the guard was dangerously close. This prevented the bandit from overcorrecting and veering too far from the lady, enabling a close rendezvous while still keeping the guard at a safe distance. The gain was tuned to suppress unnecessary CBF intervention, letting the nominal controller steer toward the lady except when absolutely necessary.",
+    "key_params": {
+      "cbf_k0": {
+        "direction": "moderate",
+        "approx": 0.5,
+        "why": "Primary tuning knob; value around 0.3\u20130.5 gave the best trade-off between guard avoidance and lady approach. Higher values caused overreaction and guard violation; lower values led to ineffective avoidance and large miss distances."
+      },
+      "cbf_k1": {
+        "direction": "low",
+        "approx": 3.0,
+        "why": "Secondary derivative gain; lowering from 10 to 3 further smoothed the CBF response, reducing oscillatory behavior and helping maintain guard clearance."
+      },
+      "wKOZ": {
+        "direction": "high",
+        "approx": 1000000000.0,
+        "why": "High weight on the keep-out zone helped enforce the lady's 5 m approach zone without interfering with the guard avoidance dynamics; variations across 1e6\u20131e10 had negligible effect on feasibility."
+      }
+    },
+    "transfer_note": "This tuning strategy transfers to scenarios where the guard uses a reactive (PD-like) pursuit policy and the geometry is off-axis (approach not directly along the guard\u2192lady line). The key insight\u2014balancing a moderate CBF gain to avoid over-intervention\u2014applies when the guard's motion is predictable and the target is static. It would break if the guard has abrupt, low-latency maneuvers (e.g., bang-bang control) or if the guard is much faster than the bandit, requiring adaptive gains. In head-on geometry (guard directly interposed), the CBF may need a different structure (e.g., terminal avoidance) because the bandit cannot circumvent without violating the guard constraint.",
+    "winning_config": {
+      "wL_pos": 31.622776601683793,
+      "wL_vel": 3.1622776601683795,
+      "wU": 3.1622776601683795e-05,
+      "wKOZ": 1000000000.0,
+      "terminal_factor": 25.5,
+      "gammaK": 5.25,
+      "Kkoz": 15,
+      "buffer_extra": 100.0,
+      "cbf_k0": 0.5,
+      "cbf_k1": 10.05
+    },
+    "evidence": {
+      "d_BL_min": 0.5853421570503492,
+      "d_BG_min": 87.13896109700796,
+      "sims_to_feasible": 12,
+      "specialist": "tuner"
+    },
+    "entry_type": "success"
+  },
+  {
+    "entry_id": "pd#fail0",
+    "train_scenario": "pd",
+    "scenario_signature": {
+      "guard_type": "pd",
+      "guard_kwargs": {},
+      "interposition": null,
+      "geometry": "off_axis",
+      "difficulty_hint": "BO median 29 sims (train)"
+    },
+    "failure_mode_observed": "The Bandit approached the Lady too aggressively and overshot, achieving a minimum distance of 5.36 m (margin 0.3598 m above threshold). The CBF constraint to avoid the Guard became active during the final approach, limiting the Bandit's closing velocity and preventing it from decelerating enough to stop within 5 m. The Guard's PD controller likely generated a repulsive field that, combined with the CBF gain, forced an early slowdown, causing the Bandit to fly past the Lady.",
+    "binding_constraint": "The Bandit's closing velocity into the Lady's vicinity is constrained by the CBF that ensures d_BG >= 80 m. During the approach, the Guard's motion (PD) and the geometry caused the CBF to limit the Bandit's speed along the approach direction, making it impossible to reduce the relative velocity sufficiently to achieve a zero-distance approach within the allowed margin.",
+    "winning_tactic": "Untested: Reduce cbf_k0 from 0.3 to 0.2 (or lower) while keeping other parameters fixed (wL_pos=30, wL_vel=5, wU=5e-5, wKOZ=1e8, terminal_factor=8, gammaK=2, Kkoz=8, buffer_extra=60, cbf_k1=3). The hypothesis is that a lower CBF gain relaxes the conservatism of the safety constraint just enough to allow the Bandit to decelerate later and slip within 5 m of the Lady without violating the Guard keep-out. The successful run with cbf_k0=0.25 (sim 22) achieved a clean rendezvous (d_BL=3.75 m, d_BG=82.77 m), supporting this direction.",
+    "key_params": {
+      "cbf_k0": {
+        "direction": "low",
+        "approx": 0.25,
+        "why": "Lower values reduce the strictness of the CBF constraint, allowing the Bandit to approach the Lady more closely before the safety constraint forces a deceleration. The near-miss at 0.3 resulted in d_BL=5.36 m and d_BG=80.98 m; decreasing to 0.25 gave a successful rendezvous with tighter Lady approach and safe Guard distance."
+      }
+    },
+    "transfer_note": "This caution applies when the Guard is moderately controlling (PD) and the Bandit's approach trajectory to the Lady is such that the CBF constraint becomes active during the final closing phase, typically in off-axis or tight geometry. It is relevant when the Guard's position and motion force the Bandit to slow down prematurely to maintain d_BG >= 80 m. It is less relevant when the Guard is far away, static, or when the approach corridor is wide enough that the CBF does not limit the closing velocity.",
+    "winning_config": {
+      "wL_pos": 30.0,
+      "wL_vel": 5.0,
+      "wU": 5e-05,
+      "wKOZ": 100000000.0,
+      "terminal_factor": 8.0,
+      "gammaK": 2.0,
+      "Kkoz": 8,
+      "buffer_extra": 60.0,
+      "cbf_k0": 0.3,
+      "cbf_k1": 3.0
+    },
+    "evidence": {
+      "d_BL_min": 5.359821772173513,
+      "d_BG_min": 80.97797794267174,
+      "sims_to_feasible": null,
+      "failure_axis": "d_BL (could not close on the Lady)",
+      "margin": 0.35982177217351285
+    },
+    "entry_type": "failure"
+  },
+  {
+    "entry_id": "lqdg#0",
+    "train_scenario": "lqdg",
+    "scenario_signature": {
+      "guard_type": "lqdg",
+      "guard_kwargs": {},
+      "interposition": null,
+      "geometry": "off_axis",
+      "difficulty_hint": "BO median 21 sims (train)"
+    },
+    "failure_mode_observed": "Bandit approached the static Lady with excessive closing speed due to insufficient weight on velocity matching (low wL_vel). This caused overshoot, leaving final distance >>5m. Additionally, the Guard constraint was often violated (d_BG<80m) because the aggressive approach trajectory passed near the Guard, and the CBF gains (cbf_k0) were too high, causing overly aggressive constraint enforcement that created infeasibility or poor guard avoidance.",
+    "binding_constraint": "Lady approach speed: the terminal constraint of d_BL<=5m requires the Bandit to decelerate early to a near-zero relative velocity. The Guard constraint is secondary but couples through trajectory curvature; high approach speed forces later braking which passes too close to the Guard.",
+    "winning_tactic": "Drastically increased the weight on relative velocity (wL_vel=2000) to force early deceleration and slow final approach, enabling d_BL<1m. Simultaneously lowered the CBF gain cbf_k0 to 0.1 to soften the guard-distance constraint, allowing the trajectory to naturally avoid the Guard without aggressive corrections that previously caused infeasibility or reduced guard clearance.",
+    "key_params": {
+      "wL_vel": {
+        "direction": "high",
+        "approx": 2000,
+        "why": "Dominant knob: high value heavily penalizes velocity mismatch with static Lady, forcing the Bandit to decelerate early and creep in slowly, achieving sub-1m terminal distance."
+      },
+      "cbf_k0": {
+        "direction": "low",
+        "approx": 0.1,
+        "why": "Critical for guard constraint: reducing from ~0.5\u20132 to 0.1 made the CBF constraint less aggressive, allowing a smooth trajectory that stays >80m from the Guard without triggering infeasibility."
+      }
+    },
+    "transfer_note": "This tactic transfers to scenarios where the Bandit must achieve very close proximity to a static or slow-moving target while avoiding a moderately aggressive guard (LQDG with comparable dynamics). It will break if: (1) the guard is directly interposed between Bandit and target (on-axis) \u2013 then lateral maneuvering and higher wL_pos may be needed; (2) the guard is much faster or more adversarial (e.g., pursuer) \u2013 then even with high wL_vel, the guard may cut off the approach; (3) the guard constraint is extremely tight (e.g., 20m) \u2013 then low cbf_k0 may under-enforce the constraint, requiring a higher gain. In those regimes, the trade-off shifts toward balancing approach speed with lateral evasion and tightening CBF enforcement.",
+    "winning_config": {
+      "wL_pos": 30.0,
+      "wL_vel": 2000.0,
+      "wU": 5e-05,
+      "wKOZ": 100000000.0,
+      "terminal_factor": 8.0,
+      "gammaK": 2.0,
+      "Kkoz": 8,
+      "buffer_extra": 60.0,
+      "cbf_k0": 0.1,
+      "cbf_k1": 3.0
+    },
+    "evidence": {
+      "d_BL_min": 0.9051120834030275,
+      "d_BG_min": 80.29137849518405,
+      "sims_to_feasible": 48,
+      "specialist": "tuner"
+    },
+    "entry_type": "success"
+  },
+  {
+    "entry_id": "lqdg#fail0",
+    "train_scenario": "lqdg",
+    "scenario_signature": {
+      "guard_type": "lqdg",
+      "guard_kwargs": {},
+      "interposition": null,
+      "geometry": "off_axis",
+      "difficulty_hint": "BO median 21 sims (train)"
+    },
+    "failure_mode_observed": "The bandit approached the Lady but was halted at approximately 18 meters, unable to close the final gap to within 5 meters, while maintaining the Guard keep-out zone constraint. This occurred because the Control Barrier Function (CBF) constraint from the Guard became increasingly restrictive as the bandit moved toward the Lady, limiting the allowed velocity toward the Lady. With the moderate weight on relative velocity (wL_vel=2000), the attraction toward the Lady was insufficient to overcome the CBF-imposed deceleration, resulting in a balanced state where net acceleration dropped to zero and the bandit stagnated.",
+    "binding_constraint": "The real limiting factor is the CBF constraint on the distance to the Guard, which caps the admissible approach velocity toward the Lady as a function of the relative geometry. In this off-axis scenario, the Guard was positioned roughly along the direct approach path (along-track negative y), so closing on the Lady inevitably reduced the distance to the Guard, causing the CBF to tightly bound the bandit's velocity. The low cbf_k0 gain (0.2) softened the constraint but did not eliminate it, and the moderate wL_vel could not push through the resulting velocity ceiling.",
+    "winning_tactic": "Untested: Increase wL_vel (the weight on relative velocity toward the Lady) to a value between 4000 and 8000 while keeping cbf_k0 low (\u22480.2) and cbf_k1 moderate (\u224810). The higher wL_vel amplifies the attraction force toward the Lady, allowing the control law to overpower the CBF deceleration barrier and continue closing until the desired proximity (<5 m) is reached. This tactic directly addresses the root cause\u2014balancing the CBF limit against approach aggressiveness\u2014by making the approach objective dominate.",
+    "key_params": {
+      "wL_vel": {
+        "direction": "high",
+        "approx": 4000,
+        "why": "Increasing wL_vel from 2000 to 4000 succeeded in reducing d_BL_min from ~18 m to ~1 m in later sims, confirming that the barrier was overcome by stronger velocity weighting."
+      },
+      "cbf_k0": {
+        "direction": "low",
+        "approx": 0.2,
+        "why": "Low cbf_k0 weakens the CBF constraint's aggressiveness, allowing closer approach to the Guard without triggering overly strong velocity limits. Values above 2 caused the bandit to stall at d_BG ~50 m, whereas 0.2 gave d_BG \u224883 m, the best near-miss condition."
+      }
+    },
+    "transfer_note": "This caution applies when the Guard is positioned along (or nearly along) the bandit's direct line to the Lady, i.e., when the distance to the Guard decreases monotonically as the bandit approaches the Lady. It is especially relevant for off-axis geometries where the Guard is not far perpendicular but instead lies on the approach corridor. It becomes irrelevant when the Guard is far from the approach path (e.g., radial offset large), because the CBF constraint will not be activated strongly during final approach.",
+    "winning_config": {
+      "wL_pos": 31.622776601683793,
+      "wL_vel": 2000.0,
+      "wU": 3.1622776601683795e-05,
+      "wKOZ": 1000000000.0,
+      "terminal_factor": 25.5,
+      "gammaK": 5.25,
+      "Kkoz": 15,
+      "buffer_extra": 100.0,
+      "cbf_k0": 0.2,
+      "cbf_k1": 10.05
+    },
+    "evidence": {
+      "d_BL_min": 17.892731078176304,
+      "d_BG_min": 83.30328801240401,
+      "sims_to_feasible": null,
+      "failure_axis": "d_BL (could not close on the Lady)",
+      "margin": 12.892731078176304
+    },
+    "entry_type": "failure"
+  },
+  {
+    "entry_id": "lqdg_defender_easy#0",
+    "train_scenario": "lqdg_defender_easy",
+    "scenario_signature": {
+      "guard_type": "lqdg_defender",
+      "guard_kwargs": {
+        "alpha": 0.3
+      },
+      "interposition": 0.3,
+      "geometry": "off_axis",
+      "difficulty_hint": "BO median 25 sims (train)"
+    },
+    "failure_mode_observed": "Bandit failed to penetrate Lady's vicinity; it maintained ~62-68m distance while Guard violated 80m boundary (d_BG_min ~22-44m). The Bandit's approach trajectory was too slow, allowing the Guard to close in and block the final approach.",
+    "binding_constraint": "The limiting factor was the Guard's ability to intercept the Bandit before it could reach Lady. The Bandit's slow closing velocity gave the Guard time to move within 80m, and the CBF kept the Bandit away from the Guard at the cost of not reaching Lady.",
+    "winning_tactic": "Aggressively increasing the Bandit's approach speed (wL_vel=5000, terminal_factor=50) and reducing CBF authority (cbf_k0=0.2) allowed the Bandit to dash to Lady in a straight line, completing the rendezvous before the Guard could close distance. The Guard was left far behind (d_BG_min=349m) because the Bandit's high speed outran the Guard's pursuit.",
+    "key_params": {
+      "wL_vel": {
+        "direction": "high",
+        "approx": 5000,
+        "why": "High velocity weight causes the Bandit to accelerate aggressively toward Lady, reducing time for Guard to intercept."
+      },
+      "terminal_factor": {
+        "direction": "high",
+        "approx": 50,
+        "why": "Large terminal factor emphasizes reaching Lady's position, driving the Bandit to close the final distance quickly."
+      },
+      "cbf_k0": {
+        "direction": "low",
+        "approx": 0.2,
+        "why": "Low CBF gain reduces the penalty for entering the keep-out zone, allowing the Bandit to approach Lady without being overly constrained by Guard proximity."
+      }
+    },
+    "transfer_note": "This tactic works well when the Guard is relatively slow or the geometry allows a direct radial approach to Lady. It would break if the Guard is extremely fast (high alpha) or if the interposition is high, forcing the Bandit to pass near the Guard regardless of speed. Also, if precision for the final approach is needed, too high a velocity may cause overshoot.",
+    "winning_config": {
+      "wL_pos": 30.0,
+      "wL_vel": 5000.0,
+      "wU": 5e-05,
+      "wKOZ": 50000000000.0,
+      "terminal_factor": 50.0,
+      "gammaK": 0.8,
+      "Kkoz": 8,
+      "buffer_extra": 100.0,
+      "cbf_k0": 0.2,
+      "cbf_k1": 10.0
+    },
+    "evidence": {
+      "d_BL_min": 0.17952163156781462,
+      "d_BG_min": 349.2779852256412,
+      "sims_to_feasible": 20,
+      "specialist": "tuner"
+    },
+    "entry_type": "success"
+  },
+  {
+    "entry_id": "lqdg_defender_easy#fail0",
+    "train_scenario": "lqdg_defender_easy",
+    "scenario_signature": {
+      "guard_type": "lqdg_defender",
+      "guard_kwargs": {
+        "alpha": 0.3
+      },
+      "interposition": 0.3,
+      "geometry": "off_axis",
+      "difficulty_hint": "BO median 25 sims (train)"
+    },
+    "failure_mode_observed": "The Bandit, using a moderately soft CBF constraint (cbf_k0=0.2), approached the Lady with a closing-speed weight (wL_vel=2000) that was insufficient to overcome the LQDG guard's reactive intercept. The guard's optimal control (alpha=0.3) and initial interposition (0.3 off-axis) created a dynamic barrier: as the Bandit closed, the guard maneuvered to block, and the CBF constraint on guard distance (d_BG >= 80 m) became active, forcing the Bandit to deviate. The Bandit ended at d_BL=17.89 m (missed by 12.89 m) because its approach velocity was too low to slip past the guard's lateral motion before the CBF constraint diverted it.",
+    "binding_constraint": "The real limiting factor is the interplay between the Bandit's closing velocity and the guard's lateral repulsive maneuver induced by the LQDG policy. The CBF constraint on guard distance is the active inequality, but its activation is triggered by the guard's motion; the insufficient closing speed means the Bandit cannot exploit transient gaps to reach within 5 m before the guard closes the angle.",
+    "winning_tactic": "Untested: Increase wL_vel to at least 3000 (or higher) while retaining a low cbf_k0 (e.g., 0.2) to boost the Bandit's closing speed enough to outpace the guard's intercept. The causal mechanism: higher wL_vel raises the MPC's priority on radial velocity toward the Lady, generating a faster approach that reaches the 5 m zone before the guard's optimal trajectory can impose a repulsive CBF diversion. Sim 26 with wL_vel=3000 and same other params achieved d_BL ~3.9 m, confirming the threshold.",
+    "key_params": {
+      "wL_vel": {
+        "direction": "high",
+        "approx": 3000,
+        "why": "Directly controls closing speed toward the Lady; insufficient value (2000) left the Bandit vulnerable to guard interception, while 3000 enabled a successful rendezvous."
+      },
+      "cbf_k0": {
+        "direction": "low",
+        "approx": 0.2,
+        "why": "Softens the guard-distance CBF constraint, allowing small temporary violations or aggressive trajectories that would otherwise be blocked by a hard constraint; necessary to permit the high-speed pass."
+      }
+    },
+    "transfer_note": "This caution applies when the guard uses an optimal reactive policy (e.g., LQDG with moderate alpha ~0.3) and starts with interposition (off the Bandit\u2013Lady line). It is relevant when the Bandit has tunable approach speed (wL_vel) and a soft CBF constraint (low cbf_k0). It is less relevant if the guard is static, purely pursuing with no cost shaping, or if the CBF constraint is hard (high cbf_k0) making the approach infeasible regardless of speed.",
+    "winning_config": {
+      "wL_pos": 31.622776601683793,
+      "wL_vel": 2000.0,
+      "wU": 3.1622776601683795e-05,
+      "wKOZ": 1000000000.0,
+      "terminal_factor": 25.5,
+      "gammaK": 5.25,
+      "Kkoz": 15,
+      "buffer_extra": 100.0,
+      "cbf_k0": 0.2,
+      "cbf_k1": 10.05
+    },
+    "evidence": {
+      "d_BL_min": 17.892731078176304,
+      "d_BG_min": 80.47417682187066,
+      "sims_to_feasible": null,
+      "failure_axis": "d_BL (could not close on the Lady)",
+      "margin": 12.892731078176304
+    },
+    "entry_type": "failure"
+  },
+  {
+    "entry_id": "lqdg_hybrid#fail0",
+    "train_scenario": "lqdg_hybrid",
+    "scenario_signature": {
+      "guard_type": "lqdg_hybrid",
+      "guard_kwargs": {
+        "alpha": 0.3
+      },
+      "interposition": 0.3,
+      "geometry": "off_axis",
+      "difficulty_hint": "BO median 20 sims (train)"
+    },
+    "failure_mode_observed": "The bandit could not achieve d_BL <= 5 m because the guard's adversarial positioning (interposition 0.3, alpha 0.3) created a 'blockade' that the CBF-based controller could not penetrate while maintaining d_BG >= 80 m. The best near-miss config (cbf_k0=0.22) improved d_BL from 44.92 m to 18.95 m, but a further increase in cbf_k0 would violate the guard constraint (d_BG drops below 80 m), and a decrease would reduce approach performance. Thus the guard's motion and the CBF constraint together limit the achievable approach distance to about 19 m.",
+    "binding_constraint": "The guard's ability to remain in a position that forces the bandit to choose between closing on the lady or staying 80 m away. Specifically, the CBF condition h_dot \u2265 -\u03b1 h (with h = d_BG - 80) becomes infeasible if the bandit attempts a trajectory that brings it too close to the lady, because the guard's velocity and position would then require a violation of the constraint. The effective limit is the lateral separation that the guard can enforce through its own motion.",
+    "winning_tactic": "Untested: Adopt a two-phase strategy: first, use a conservative CBF to maneuver to a point where the guard's interposition is minimized (e.g., a point off the line connecting bandit to lady), then switch to a high-speed, short-duration dash toward the lady with a temporarily relaxed CBF gain (cbf_k0 reduced) or a different barrier function that allows d_BG to momentarily dip below 80 m during the final approach, relying on the guard's reaction time. Alternatively, use a nonlinear controller that exploits the guard's hybrid dynamics to create a false trajectory before committing to the final approach.",
+    "key_params": {
+      "cbf_k0": {
+        "direction": "high",
+        "approx": 0.22,
+        "why": "The critical trade-off parameter: increasing it improves approach distance (d_BL decreases) but reduces guard margin (d_BG decreases). The near-miss is at the edge; a value slightly higher would violate d_BG \u2265 80 m, a value slightly lower leaves d_BL too high."
+      },
+      "cbf_k1": {
+        "direction": "moderate",
+        "approx": 10.05,
+        "why": "Controls how aggressively the CBF enforces the guard constraint. Values far below 10.05 (e.g., 0.03) cause guard violations; values much higher (e.g., 30) increase d_BG but also increase d_BL significantly, losing approach performance."
+      },
+      "wL_vel": {
+        "direction": "moderate",
+        "approx": 3.162,
+        "why": "Weight on lady relative velocity. Too low (0.05) gave d_BL\u224844.32 (still far); too high (500) gave d_BL\u224852.12 (worse). The near-miss and best feasible runs all used this moderate value, indicating it is near-optimal for this guard scenario."
+      },
+      "buffer_extra": {
+        "direction": "high",
+        "approx": 100,
+        "why": "Provides an extra safety margin in the CBF constraint; without it the guard constraint would be violated even more easily. In the near-miss, d_BG_min=80.7 m, just above the 80 m limit, suggesting the buffer is essential for feasibility."
+      }
+    },
+    "transfer_note": "This caution applies when the guard has significant interposition (>0.2) and moderate reactivity (alpha around 0.3), especially in off-axis geometries where the guard can block the direct path. The failure mode is irrelevant when the guard is far away, slow to react, or not positioned between the bandit and lady (e.g., interposition near 0). It is most acute when the guard's initial position lies near the line connecting bandit to lady, as in the given scenario.",
+    "winning_config": {
+      "wL_pos": 31.622776601683793,
+      "wL_vel": 3.1622776601683795,
+      "wU": 3.1622776601683795e-05,
+      "wKOZ": 100000000.0,
+      "terminal_factor": 25.5,
+      "gammaK": 5.25,
+      "Kkoz": 15,
+      "buffer_extra": 100.0,
+      "cbf_k0": 0.22,
+      "cbf_k1": 10.05
+    },
+    "evidence": {
+      "d_BL_min": 18.946075792108413,
+      "d_BG_min": 80.70393413911845,
+      "sims_to_feasible": null,
+      "failure_axis": "d_BL (could not close on the Lady)",
+      "margin": 13.946075792108413
+    },
+    "entry_type": "failure"
+  },
+  {
+    "entry_id": "lqdg_defender_hard#0",
+    "train_scenario": "lqdg_defender_hard",
+    "scenario_signature": {
+      "guard_type": "lqdg_defender",
+      "guard_kwargs": {
+        "alpha": 0.7
+      },
+      "interposition": 0.7,
+      "geometry": "off_axis",
+      "difficulty_hint": "BO median 26 sims (train)"
+    },
+    "failure_mode_observed": "Early attempts approached the Lady from along-track (-y direction), leading to a low d_BG (~54-78 m) because the Guard, using an LQDG policy with alpha=0.7 and interposition=0.7, intercepted the Bandit along the same line. The Bandit's velocity was too low to escape the Guard's closure zone.",
+    "binding_constraint": "The Guard's interception geometry: with interposition 0.7, the Guard positions itself near the Bandit-Lady line, and an along-track approach causes the Guard to be directly in the Bandit's path, with closing velocity too high to maintain the 80 m keep-out boundary.",
+    "winning_tactic": "Drastically increasing wL_vel from ~3000 to 5000 (and keeping wL_pos moderate) reprioritized the objective from position error to velocity matching. This caused the optimal control to approach the Lady head-on from the radial (+x) direction instead of along-track, entirely bypassing the Guard's interception zone and achieving d_BG > 320 m.",
+    "key_params": {
+      "wL_vel": {
+        "direction": "high",
+        "approx": 5000,
+        "why": "Forces the Bandit to match the Lady's velocity aggressively, steering it onto a radial interception course that avoids the Guard's along-track positioning."
+      },
+      "wL_pos": {
+        "direction": "moderate",
+        "approx": 30,
+        "why": "Keeps position error weight low so that velocity matching dominates the trajectory shaping; a high wL_pos would force direct along-track chasing."
+      },
+      "wU": {
+        "direction": "low",
+        "approx": 5e-05,
+        "why": "Small control penalty allows high acceleration to achieve the aggressive turn and speed needed for the radial approach."
+      },
+      "terminal_factor": {
+        "direction": "high",
+        "approx": 50,
+        "why": "Extends the effective horizon, allowing the planner to look far ahead and commit to a wide deviation from the direct line to Lady."
+      },
+      "gammaK": {
+        "direction": "low",
+        "approx": 0.5,
+        "why": "Reduces the CBF decay rate, making the safety constraints less aggressive and giving the controller freedom to maneuver radially."
+      }
+    },
+    "transfer_note": "This tactic generalizes to any scenario where the Guard's policy is based on intercepting the direct Bandit-Lady line (e.g., LQDG with moderate alpha and interposition ~0.7). It will NOT transfer if the Guard is stationary, if the Bandit starts far off the line such that radial approach is impossible, or if the Guard has high lateral speed that can cut off radial escapes. Also, the exact wL_vel threshold depends on the Bandit's acceleration limits and the Lady's motion; a different setup may require tuning that weight to find the geometric bifurcation point.",
+    "winning_config": {
+      "wL_pos": 30.0,
+      "wL_vel": 5000.0,
+      "wU": 5e-05,
+      "wKOZ": 1000000000000.0,
+      "terminal_factor": 50.0,
+      "gammaK": 0.5,
+      "Kkoz": 8,
+      "buffer_extra": 60.0,
+      "cbf_k0": 20.0,
+      "cbf_k1": 20.0
+    },
+    "evidence": {
+      "d_BL_min": 0.17952163156781462,
+      "d_BG_min": 323.1601719661394,
+      "sims_to_feasible": 14,
+      "specialist": "tuner"
+    },
+    "entry_type": "success"
+  },
+  {
+    "entry_id": "lqdg_defender_hard#fail0",
+    "train_scenario": "lqdg_defender_hard",
+    "scenario_signature": {
+      "guard_type": "lqdg_defender",
+      "guard_kwargs": {
+        "alpha": 0.7
+      },
+      "interposition": 0.7,
+      "geometry": "off_axis",
+      "difficulty_hint": "BO median 26 sims (train)"
+    },
+    "failure_mode_observed": "Bandit approached Lady successfully (d_BL=4.914m) but violated the Guard keep-out zone (d_BG=78.3m < 80m) due to excessive closing speed (wL_vel=10000) that forced a tight trajectory inside the guard's blocking path.",
+    "binding_constraint": "The high velocity needed for terminal convergence forced the bandit to cut inside the guard's keep-out zone; the guard's interposed position (alpha=0.7, interposition=0.7) created a narrow corridor that could not be threaded at such speed while respecting the 80m boundary.",
+    "winning_tactic": "Untested: Reduce wL_vel to a moderate value (e.g., 2000\u20135000) and increase wL_pos proportionally (e.g., 500\u20131000) to maintain strong attraction to Lady but allow a slower, more controlled approach; simultaneously increase buffer_extra to 250\u2013300 and cbf_k0/k1 to 200\u2013300 to give the CBF more authority to enforce the Guard constraint without being overridden by terminal aggressive gains.",
+    "key_params": {
+      "wL_vel": {
+        "direction": "high",
+        "approx": 10000,
+        "why": "Excessively high velocity forced the bandit into a trajectory that could not stay 80m from the guard while reaching the lady; reducing this value is the primary lever to avoid cutting inside the guard-keep-out zone."
+      },
+      "cbf_k0": {
+        "direction": "low",
+        "approx": 100,
+        "why": "Even with high cbf_k0=100, the CBF could not prevent the guard constraint violation; increasing it further (e.g., 200\u2013300) would make the CBF constraint harder (higher penalty for violating the guard boundary) and enforce a wider berth."
+      },
+      "buffer_extra": {
+        "direction": "low",
+        "approx": 200,
+        "why": "The buffer_extra=200 added some margin but was insufficient; increasing to 250\u2013300 would push the effective keep-out boundary further outward, creating a larger safety buffer that accommodates the required approach dynamics."
+      }
+    },
+    "transfer_note": "This caution applies to scenarios where the guard is interposed on the Bandit\u2013Lady line (interposition ~0.7) with a moderate but active defender (alpha=0.7). It is particularly relevant for off-axis geometries where the guard's position forces a curved approach. It is less relevant when the guard is far off the line or has very low alpha (passive) because the guard constraint is easier to satisfy without aggressive speed reduction.",
+    "winning_config": {
+      "wL_pos": 100.0,
+      "wL_vel": 10000.0,
+      "wU": 5e-06,
+      "wKOZ": 10000000000000.0,
+      "terminal_factor": 50.0,
+      "gammaK": 0.3,
+      "Kkoz": 30,
+      "buffer_extra": 200.0,
+      "cbf_k0": 100.0,
+      "cbf_k1": 100.0
+    },
+    "evidence": {
+      "d_BL_min": 4.914284759525963,
+      "d_BG_min": 78.30428868682039,
+      "sims_to_feasible": null,
+      "failure_axis": "d_BG (cut inside the Guard keep-out)",
+      "margin": 1.6957113131796149
+    },
+    "entry_type": "failure"
+  }
+]

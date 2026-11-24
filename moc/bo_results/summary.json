@@ -1,0 +1,408 @@
+{
+  "objective": "constrained",
+  "budget": 300,
+  "tol": 0.05,
+  "opt_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_initial_points": 12,
+  "library": "scikit-optimize",
+  "surrogate": "GP (Matern)",
+  "acquisition": "EI",
+  "scenarios": {
+    "pd": {
+      "oracle_best_raw_score": 6788.572728387903,
+      "final_best_raw_score": {
+        "mean": 5894.883356535524,
+        "std": 935.2581562287401,
+        "min": 5140.528773156406,
+        "max": 7261.092638763008,
+        "pct_of_oracle": 0.8683538635278634
+      },
+      "opt_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "budget": 300,
+      "sims_to_capture": {
+        "raw": [
+          291,
+          null,
+          76,
+          101,
+          246
+        ],
+        "n_reached": 4,
+        "n_total": 5,
+        "mean": 178.5,
+        "std": 91.82183836103479,
+        "median": 173.5,
+        "min": 76,
+        "max": 291
+      },
+      "sims_to_dBG_target": {
+        "raw": [
+          291,
+          null,
+          76,
+          101,
+          246
+        ],
+        "n_reached": 4,
+        "n_total": 5,
+        "mean": 178.5,
+        "std": 91.82183836103479,
+        "median": 173.5,
+        "min": 76,
+        "max": 291
+      },
+      "final_best_capture_d_BG_min": {
+        "n_captured": 4,
+        "mean": 182.6243546489091,
+        "std": 20.46681118088305,
+        "min": 147.1747978147009,
+        "max": 194.44087374322797,
+        "pct_of_oracle": 1.2404906376901763
+      },
+      "targets": {
+        "capture_radius": 1.0,
+        "feasibility_threshold": 80.0,
+        "oracle_best_capture_d_BG_min": 147.21945422253253,
+        "d_BG_target": 139.8584815114059
+      },
+      "elapsed_s": 4871.844483375549
+    },
+    "lqdg": {
+      "oracle_best_raw_score": 3434.952123540258,
+      "final_best_raw_score": {
+        "mean": 3456.2632440692214,
+        "std": 27.310139200858,
+        "min": 3440.681751473581,
+        "max": 3510.779645706457,
+        "pct_of_oracle": 1.0062041972529734
+      },
+      "opt_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "budget": 300,
+      "sims_to_capture": {
+        "raw": [
+          20,
+          25,
+          24,
+          125,
+          24
+        ],
+        "n_reached": 5,
+        "n_total": 5,
+        "mean": 43.6,
+        "std": 40.73622466552344,
+        "median": 24.0,
+        "min": 20,
+        "max": 125
+      },
+      "sims_to_dBG_target": {
+        "raw": [
+          20,
+          25,
+          24,
+          125,
+          24
+        ],
+        "n_reached": 5,
+        "n_total": 5,
+        "mean": 43.6,
+        "std": 40.73622466552344,
+        "median": 24.0,
+        "min": 20,
+        "max": 125
+      },
+      "final_best_capture_d_BG_min": {
+        "n_captured": 5,
+        "mean": 289.3068704712458,
+        "std": 2.265100479759914,
+        "min": 284.7865005080114,
+        "max": 290.6068318686897,
+        "pct_of_oracle": 0.9938998091376172
+      },
+      "targets": {
+        "capture_radius": 1.0,
+        "feasibility_threshold": 80.0,
+        "oracle_best_capture_d_BG_min": 291.0825294576426,
+        "d_BG_target": 276.5284029847604
+      },
+      "elapsed_s": 6509.7635843753815
+    },
+    "lqdg_defender_easy": {
+      "oracle_best_raw_score": 2939.177303503738,
+      "final_best_raw_score": {
+        "mean": 6021.60919916543,
+        "std": 3803.7907541673317,
+        "min": 2942.505320461817,
+        "max": 11452.325456253351,
+        "pct_of_oracle": 2.0487396905206037
+      },
+      "opt_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "budget": 300,
+      "sims_to_capture": {
+        "raw": [
+          213,
+          80,
+          null,
+          null,
+          155
+        ],
+        "n_reached": 3,
+        "n_total": 5,
+        "mean": 149.33333333333334,
+        "std": 54.44467120134185,
+        "median": 155.0,
+        "min": 80,
+        "max": 213
+      },
+      "sims_to_dBG_target": {
+        "raw": [
+          213,
+          80,
+          null,
+          null,
+          155
+        ],
+        "n_reached": 3,
+        "n_total": 5,
+        "mean": 149.33333333333334,
+        "std": 54.44467120134185,
+        "median": 155.0,
+        "min": 80,
+        "max": 213
+      },
+      "final_best_capture_d_BG_min": {
+        "n_captured": 3,
+        "mean": 339.56343735089735,
+        "std": 0.15195825165995347,
+        "min": 339.45596689304443,
+        "max": 339.7783387700995,
+        "pct_of_oracle": 0.9980002250286413
+      },
+      "targets": {
+        "capture_radius": 1.0,
+        "feasibility_threshold": 80.0,
+        "oracle_best_capture_d_BG_min": 340.2438484832529,
+        "d_BG_target": 323.23165605909026
+      },
+      "elapsed_s": 5540.56333231926
+    },
+    "lqdg_hybrid": {
+      "oracle_best_raw_score": 2939.3669384641316,
+      "final_best_raw_score": {
+        "mean": 4819.05729943425,
+        "std": 3752.3048552467935,
+        "min": 2941.2088446836033,
+        "max": 12323.66642596388,
+        "pct_of_oracle": 1.6394881620163722
+      },
+      "opt_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "budget": 300,
+      "sims_to_capture": {
+        "raw": [
+          80,
+          47,
+          243,
+          99,
+          139
+        ],
+        "n_reached": 5,
+        "n_total": 5,
+        "mean": 121.6,
+        "std": 67.59763309465798,
+        "median": 99.0,
+        "min": 47,
+        "max": 243
+      },
+      "sims_to_dBG_target": {
+        "raw": [
+          175,
+          255,
+          243,
+          null,
+          139
+        ],
+        "n_reached": 4,
+        "n_total": 5,
+        "mean": 203.0,
+        "std": 47.916594202843754,
+        "median": 209.0,
+        "min": 139,
+        "max": 255
+      },
+      "final_best_capture_d_BG_min": {
+        "n_captured": 5,
+        "mean": 287.9987680758948,
+        "std": 103.47411070786914,
+        "min": 81.05077901495761,
+        "max": 339.9323510671132,
+        "pct_of_oracle": 0.8464959533212508
+      },
+      "targets": {
+        "capture_radius": 1.0,
+        "feasibility_threshold": 80.0,
+        "oracle_best_capture_d_BG_min": 340.2246247556453,
+        "d_BG_target": 323.21339351786304
+      },
+      "elapsed_s": 5656.322805404663
+    },
+    "hj_reachability": {
+      "oracle_best_raw_score": 1833.37075941014,
+      "final_best_raw_score": {
+        "mean": 1833.2420087923547,
+        "std": 0.18061173040633624,
+        "min": 1833.0495621669495,
+        "max": 1833.5732358042865,
+        "pct_of_oracle": 0.9999297738239118
+      },
+      "opt_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "budget": 300,
+      "sims_to_capture": {
+        "raw": [
+          10,
+          6,
+          8,
+          1,
+          15
+        ],
+        "n_reached": 5,
+        "n_total": 5,
+        "mean": 8.0,
+        "std": 4.604345773288535,
+        "median": 8.0,
+        "min": 1,
+        "max": 15
+      },
+      "sims_to_dBG_target": {
+        "raw": [
+          10,
+          6,
+          8,
+          1,
+          15
+        ],
+        "n_reached": 5,
+        "n_total": 5,
+        "mean": 8.0,
+        "std": 4.604345773288535,
+        "median": 8.0,
+        "min": 1,
+        "max": 15
+      },
+      "final_best_capture_d_BG_min": {
+        "n_captured": 5,
+        "mean": 545.5413121631937,
+        "std": 1.1807607340066163e-09,
+        "min": 545.5413121618407,
+        "max": 545.5413121647341,
+        "pct_of_oracle": 0.9999999999994053
+      },
+      "targets": {
+        "capture_radius": 1.0,
+        "feasibility_threshold": 80.0,
+        "oracle_best_capture_d_BG_min": 545.5413121635181,
+        "d_BG_target": 518.2642465553422
+      },
+      "elapsed_s": 4152.887950897217
+    },
+    "lqdg_defender_hard": {
+      "oracle_best_raw_score": 9365.315352337122,
+      "final_best_raw_score": {
+        "mean": 7177.79714852435,
+        "std": 3413.6686807189258,
+        "min": 3059.0144139247523,
+        "max": 10994.962925794405,
+        "pct_of_oracle": 0.7664234335401343
+      },
+      "opt_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "budget": 300,
+      "sims_to_capture": {
+        "raw": [
+          9,
+          13,
+          null,
+          58,
+          66
+        ],
+        "n_reached": 4,
+        "n_total": 5,
+        "mean": 36.5,
+        "std": 25.695330315059195,
+        "median": 35.5,
+        "min": 9,
+        "max": 66
+      },
+      "sims_to_dBG_target": {
+        "raw": [
+          20,
+          39,
+          null,
+          58,
+          66
+        ],
+        "n_reached": 4,
+        "n_total": 5,
+        "mean": 45.75,
+        "std": 17.80975856096876,
+        "median": 48.5,
+        "min": 20,
+        "max": 66
+      },
+      "final_best_capture_d_BG_min": {
+        "n_captured": 4,
+        "mean": 216.64107466237897,
+        "std": 110.21639871549766,
+        "min": 106.30729809439242,
+        "max": 326.88296622081293,
+        "pct_of_oracle": 2.030649068634262
+      },
+      "targets": {
+        "capture_radius": 1.0,
+        "feasibility_threshold": 80.0,
+        "oracle_best_capture_d_BG_min": 106.68562973713797,
+        "d_BG_target": 101.35134825028106
+      },
+      "elapsed_s": 6515.619235754013
+    }
+  }
+}

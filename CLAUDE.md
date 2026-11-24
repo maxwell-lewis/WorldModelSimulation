@@ -221,6 +221,33 @@ conventions are ever touched, that test is the one that catches it.
 
 Quick headless check: `cargo run --release -p lbg-env --bin global_probe -- <seed>`.
 
+## Mixture-of-Claws stage — `crates/lbg-moc` and `moc/`
+
+The Mixture-of-Claws study (LLM specialist agents tuning a Bandit MPC + ECBF
+controller) was moved here from `~/Downloads/MetaAgentTest`, the original
+Python reference:
+
+```
+crates/lbg-moc/   Bandit lifted-prediction MPC (Clarabel + active-set
+                  refinement), hard ECBF projection, closed loop, MoC-named
+                  guard construction; tests/python_parity.rs vs the Python
+moc/              agent, skills, oracle, BO, experiments (Python), running on
+                  the Rust sim via lbg-py (moc_simulate, moc_mpc_step, ...)
+                  and a local Ollama model; see moc/CLAUDE.md
+```
+
+Conventions specific to this stage (do not change without instruction):
+
+- **The Lady is passive** — HCW drift, no thrust. The Python original's
+  evasive impulses and frozen-Lady mode are not ported.
+- MoC `Params` (`crates/lbg-moc/src/params.rs`) keep the Python field names
+  and defaults; Bandit `u_max = 0.03`, horizon 900 s, Lady reached at 1 m.
+- `lqdg_hybrid` gained two opt-in fields (`closing_threshold`,
+  `freeze_predict_mode`) that reproduce the MoC Python law; both default off,
+  so the world-model guard bank is unchanged. `hj_reachability` (mock value
+  function) is built by `make_guard` but kept out of `known_policies()`;
+  `moc_policies()` lists the MoC five.
+
 ## Working notes for Claude Code
 
 - The three Python files (`guard_pd.py`, `guard_lqdg.py`, `guard_lqdg_defender.py`) are the behavioral spec. When in doubt about sign conventions (especially the defender gain negation and `~B = [-B_d, B_d]` ordering: Guard occupies the **top** 3 rows of K), re-read the docstrings — the sign bookkeeping is the most likely porting bug.

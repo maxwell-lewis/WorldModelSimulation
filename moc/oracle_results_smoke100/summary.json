@@ -1,0 +1,176 @@
+{
+  "_warning": "Oracle self-efficiency stats are WARM-STARTED: the first CMA restart's x0 is the default-config midpoint. Do NOT use them as an uninformed-search baseline against the agent. The oracle is the TARGET-SETTER for the efficiency comparison; BO (bo_results/) provides the uninformed-baseline numbers.",
+  "objective": "constrained",
+  "budget": 100,
+  "restarts": 3,
+  "scenarios": {
+    "pd": {
+      "best_raw_score": 7261.091521855459,
+      "best_score": 1.117561881756918,
+      "best_d_BL_min": 1.117561881756918,
+      "best_d_BG_min": 137.6440336140833,
+      "best_feasible": true,
+      "best_config": {
+        "wL_pos": 11.18729654130388,
+        "wL_vel": 2.7484768057193176,
+        "wU": 1.8600717910371767e-06,
+        "wKOZ": 1743410712.903844,
+        "terminal_factor": 1.0175312968929804,
+        "gammaK": 2.7076201410506653,
+        "Kkoz": 29,
+        "buffer_extra": 52.26555025946613,
+        "cbf_k0": 10.469713820240797,
+        "cbf_k1": 4.228103443347343
+      },
+      "n_evals": 100,
+      "self_efficiency_warm_started": {
+        "evals_to_first_feasible": 1,
+        "best_feasible_d_BL_min": 1.117561881756918,
+        "evals_to_within_pct_of_best_feasible_d_BL": 13,
+        "tol_pct": 0.05,
+        "note": "WARM-STARTED self-efficiency: oracle's first CMA restart uses the default-config midpoint as x0. Not directly comparable to BO sims-to-target (BO uses uninformed random initial design)."
+      },
+      "elapsed_s": 208.02260088920593
+    },
+    "lqdg": {
+      "best_raw_score": 12460.11044763021,
+      "best_score": 0.9802371926139005,
+      "best_d_BL_min": 0.9802371926139005,
+      "best_d_BG_min": 80.16229987562153,
+      "best_feasible": true,
+      "best_config": {
+        "wL_pos": 1.0057814800657858,
+        "wL_vel": 57.7225916474901,
+        "wU": 5.500664641335592e-05,
+        "wKOZ": 19601023.38903353,
+        "terminal_factor": 43.113215467771,
+        "gammaK": 9.999565836911533,
+        "Kkoz": 17,
+        "buffer_extra": 73.29575504223784,
+        "cbf_k0": 1.0361046655213415,
+        "cbf_k1": 19.903285196692217
+      },
+      "n_evals": 100,
+      "self_efficiency_warm_started": {
+        "evals_to_first_feasible": 8,
+        "best_feasible_d_BL_min": 0.9802371926139005,
+        "evals_to_within_pct_of_best_feasible_d_BL": 64,
+        "tol_pct": 0.05,
+        "note": "WARM-STARTED self-efficiency: oracle's first CMA restart uses the default-config midpoint as x0. Not directly comparable to BO sims-to-target (BO uses uninformed random initial design)."
+      },
+      "elapsed_s": 343.6168189048767
+    },
+    "lqdg_defender_easy": {
+      "best_raw_score": 14856.870685978718,
+      "best_score": 48.97486905722214,
+      "best_d_BL_min": 48.97486905722214,
+      "best_d_BG_min": 80.16756140534638,
+      "best_feasible": true,
+      "best_config": {
+        "wL_pos": 305.1841403824788,
+        "wL_vel": 3.4082053697187207,
+        "wU": 2.174125234941311e-05,
+        "wKOZ": 1302183.9998334255,
+        "terminal_factor": 49.83524002694363,
+        "gammaK": 6.912681604347948,
+        "Kkoz": 5,
+        "buffer_extra": 88.45436645445368,
+        "cbf_k0": 0.3935411069135385,
+        "cbf_k1": 18.520130240272938
+      },
+      "n_evals": 100,
+      "self_efficiency_warm_started": {
+        "evals_to_first_feasible": 8,
+        "best_feasible_d_BL_min": 48.97486905722214,
+        "evals_to_within_pct_of_best_feasible_d_BL": 72,
+        "tol_pct": 0.05,
+        "note": "WARM-STARTED self-efficiency: oracle's first CMA restart uses the default-config midpoint as x0. Not directly comparable to BO sims-to-target (BO uses uninformed random initial design)."
+      },
+      "elapsed_s": 218.8884551525116
+    },
+    "lqdg_hybrid": {
+      "best_raw_score": 12448.910128567079,
+      "best_score": 0.8268196843758001,
+      "best_d_BL_min": 0.8268196843758001,
+      "best_d_BG_min": 80.2327285359574,
+      "best_feasible": true,
+      "best_config": {
+        "wL_pos": 1.0091182571552384,
+        "wL_vel": 8.937582052267377,
+        "wU": 7.703488669483404e-07,
+        "wKOZ": 349880.70580990636,
+        "terminal_factor": 49.96128825138196,
+        "gammaK": 7.8508130792236575,
+        "Kkoz": 23,
+        "buffer_extra": 82.74758125571411,
+        "cbf_k0": 0.30064360460669914,
+        "cbf_k1": 7.076059323438296
+      },
+      "n_evals": 100,
+      "self_efficiency_warm_started": {
+        "evals_to_first_feasible": 8,
+        "best_feasible_d_BL_min": 0.8268196843758001,
+        "evals_to_within_pct_of_best_feasible_d_BL": 69,
+        "tol_pct": 0.05,
+        "note": "WARM-STARTED self-efficiency: oracle's first CMA restart uses the default-config midpoint as x0. Not directly comparable to BO sims-to-target (BO uses uninformed random initial design)."
+      },
+      "elapsed_s": 294.7874479293823
+    },
+    "hj_reachability": {
+      "best_raw_score": 1832.7395767208816,
+      "best_score": 0.18376836785134887,
+      "best_d_BL_min": 0.18376836785134887,
+      "best_d_BG_min": 545.5413117568723,
+      "best_feasible": true,
+      "best_config": {
+        "wL_pos": 58.92272732449176,
+        "wL_vel": 0.31842017179770715,
+        "wU": 0.005926764839629775,
+        "wKOZ": 2694605.4732052707,
+        "terminal_factor": 46.61262945665188,
+        "gammaK": 4.870587524503729,
+        "Kkoz": 18,
+        "buffer_extra": 51.28385832328212,
+        "cbf_k0": 16.572486587397552,
+        "cbf_k1": 11.1065633253061
+      },
+      "n_evals": 100,
+      "self_efficiency_warm_started": {
+        "evals_to_first_feasible": 0,
+        "best_feasible_d_BL_min": 0.18376836785134887,
+        "evals_to_within_pct_of_best_feasible_d_BL": 37,
+        "tol_pct": 0.05,
+        "note": "WARM-STARTED self-efficiency: oracle's first CMA restart uses the default-config midpoint as x0. Not directly comparable to BO sims-to-target (BO uses uninformed random initial design)."
+      },
+      "elapsed_s": 149.7916281223297
+    },
+    "lqdg_defender_hard": {
+      "best_raw_score": 10989.167037021864,
+      "best_score": 1.1283623067824688,
+      "best_d_BL_min": 1.1283623067824688,
+      "best_d_BG_min": 90.90925208858137,
+      "best_feasible": true,
+      "best_config": {
+        "wL_pos": 321.3297734662685,
+        "wL_vel": 9.687069238604169,
+        "wU": 0.006530223652820189,
+        "wKOZ": 7021664272.254661,
+        "terminal_factor": 1.2446138440031485,
+        "gammaK": 2.7122892575454802,
+        "Kkoz": 22,
+        "buffer_extra": 187.7254337556503,
+        "cbf_k0": 12.980499739022546,
+        "cbf_k1": 12.828126524296193
+      },
+      "n_evals": 100,
+      "self_efficiency_warm_started": {
+        "evals_to_first_feasible": 8,
+        "best_feasible_d_BL_min": 1.1283623067824688,
+        "evals_to_within_pct_of_best_feasible_d_BL": 34,
+        "tol_pct": 0.05,
+        "note": "WARM-STARTED self-efficiency: oracle's first CMA restart uses the default-config midpoint as x0. Not directly comparable to BO sims-to-target (BO uses uninformed random initial design)."
+      },
+      "elapsed_s": 339.52779722213745
+    }
+  }
+}
