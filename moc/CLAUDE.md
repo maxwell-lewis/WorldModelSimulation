@@ -52,7 +52,9 @@ passes `num_ctx - 4096`, it trims to 60% of that, stubbing old tool results
 oldest-first (newest 2 spared), then dropping whole old turns; system and user
 prompt never touched. Estimate = digits as 1 token each (qwen splits digits)
 plus other chars / 3.5 (errs ~10-20% high vs measured prompts). An HTTP 500
-gets one harder trim and one retry. Test: `tests/test_llm_context_fit.py`.
+gets one retry, after a harder trim when anything can be trimmed (a 500 can
+also be a malformed tool call, which a resample usually fixes). Test:
+`tests/test_llm_context_fit.py`.
 
 Tests are plain scripts (no pytest):
 
@@ -74,8 +76,27 @@ Pipeline (oracle -> BO -> agent):
 .venv/bin/python experiments/run_oracle.py --scenario all --budget 2000
 .venv/bin/python experiments/run_bo.py --scenario all --opt_seeds 5 --budget 300
 .venv/bin/python experiments/run_agent.py "The guard is a pd guard. Intercept Lady within 5 meters while keeping d_BG above 80m." --no-playbook
-.venv/bin/python experiments/launch_study.py --mode pilot --max-parallel 8
+.venv/bin/python experiments/launch_study.py --mode pilot --max-parallel 2
 ```
+
+Main study (250 cells, imagine off, ~11 h): `experiments/run_main_study.sh`,
+run detached (`setsid nohup moc/experiments/run_main_study.sh >/dev/null 2>&1 &`),
+log `results/main_study.log`. It starts Ollama if needed, launches
+`--mode full --max-parallel 2 --skip-existing` and runs `analyze_study.py` at
+the end. Rerunning it resumes. `launch_study.py` refuses to start without
+Ollama, stops starting cells after an infrastructure error (connection
+refused / server died / timeout; earlyoom prefers killing Ollama) and exits 2;
+those records count as not done. E chains go first (longest jobs). Use
+`--max-parallel 2`: 4 was slower per cell (GPU serialises the LLM) and ran
+the machine out of memory. Pilot results: `results/*_pilot1`, `*_pilot2`.
+
+Playbook (condition E): `agent/mixture.py` saves only when a run's *last*
+sim succeeded, and never when the run hits the sim cap (the cap exception
+leaves `run_mixture` first), so in the pilots most E chains kept an empty
+playbook. Since 2026-11-24 `study_lib.run_one_cell` saves the run's best
+feasible sim (`playbook_fallback_entry`) whenever mixture saved nothing;
+records carry `playbook_fallback_saved`. The pilots ran without this, so
+their E numbers are not comparable. Test: `tests/test_playbook_fallback.py`.
 
 One `simulate()` is ~1.5-5 s in Rust (was ~9 s in Python).
 

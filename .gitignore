@@ -27,3 +27,5 @@ moc/bench_log_*.txt
 export/*.zip
 export/*.tar.xz
 export/guard_moe/guard_moe.egg-info/
+moc/results/main_study.log
+moc/results/ollama_serve.log

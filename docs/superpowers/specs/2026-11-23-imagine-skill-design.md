@@ -377,7 +377,7 @@ Arms: `results/agent_runs_imagine` (imagine on), `results/agent_runs` (off).
 
 ## Pilot rerun with the context fix (2026-11-24)
 
-Same design; first pilot moved to `results/*_pilot1`. Off arm finished in two
+Same design; first pilot in `results/*_pilot1`, this rerun in `results/*_pilot2`. Off arm finished in two
 launches (memory kill after 15 cells; remaining 10 run separately).
 
 | arm | feasible | target | sims | sims_to_target | dBG target | agent wall | errors |

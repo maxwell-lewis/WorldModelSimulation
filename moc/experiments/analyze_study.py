@@ -396,7 +396,10 @@ def print_report(summary: dict, scenarios: list[str]):
                     f"(median {best_med:.0f} sims to feasible)")
             try:
                 bo_v = float(bo_med)
-                line += f"  — beats BO by {bo_v / best_med:.1f}x" if best_med > 0 else ""
+                if best_med > 0:
+                    r = bo_v / best_med
+                    line += (f"  — beats BO by {r:.1f}x" if r > 1 else
+                             f"  — BO is {1 / r:.1f}x faster" if r < 1 else "  — ties BO")
             except ValueError:
                 line += "  — BO never reached feasible within budget"
             print(line)
