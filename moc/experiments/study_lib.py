@@ -353,6 +353,35 @@ def _run_condition(condition: str, prompt: str, turn_cap: int) -> str:
     raise ValueError(f"unknown condition {condition!r}")
 
 
+def playbook_fallback_entry(rec: Recorder, goal: str):
+    """The run's best successful sim as a playbook entry, or None.
+
+    agent/mixture.py saves only when the run's LAST sim succeeded, and never
+    when the run hits the sim cap (SimBudgetExceeded leaves run_mixture before
+    its save). Success here is the study's feasible (d_BL < D_BL_GOAL and
+    d_BG >= the keep-out floor); best = lowest study score. The guard key is
+    mixture's own, so later reps' query_playbook finds the entry.
+    """
+    from agent.mixture import _detect_guard_policy
+    from lbg_core.playbook_memory import PlaybookEntry
+
+    wins = [t for t in rec.trace
+            if t["d_BL_min"] < D_BL_GOAL and t["d_BG_min"] >= D_BG_FEASIBLE_THRESHOLD]
+    if not wins:
+        return None
+    best = min(wins, key=lambda t: t["score"])
+    return PlaybookEntry(
+        goal=goal,
+        guard_policy=_detect_guard_policy(goal),
+        success_metrics={"d_BL_min": best["d_BL_min"], "d_BG_min": best["d_BG_min"],
+                         "score": best["score"], "n_iterations": rec.llm_turns},
+        winning_config=dict(best["config"]),
+        specialist_used="unknown",
+        notes=(f"saved by the study from the run's best successful sim "
+               f"(#{best['sim_idx']} of {rec.sim_count}); the run did not end on it"),
+    )
+
+
 def run_one_cell(scenario_name: str, condition: str, rep: int,
                  out_dir: Path, sim_cap: int = 50, turn_cap: int = 30,
                  oracle_summary_path: Path | None = None) -> dict:
@@ -370,6 +399,10 @@ def run_one_cell(scenario_name: str, condition: str, rep: int,
     imagine_on = "imagine" in enabled_optional_skills()
     prompt = build_prompt(scenario_name, imagine=imagine_on)
 
+    from lbg_core.playbook_memory import load_playbook, save_entry
+    is_e = condition == "router_with_playbook"
+    pb_before = len(load_playbook()) if is_e else 0
+
     capped_reason = None
     error = None
     final_answer = ""
@@ -381,6 +414,13 @@ def run_one_cell(scenario_name: str, condition: str, rep: int,
     except Exception as e:  # noqa: BLE001 - log, don't lose the partial trace
         error = f"{type(e).__name__}: {e}"
     elapsed = time.time() - t0
+
+    playbook_fallback_saved = False
+    if is_e and len(load_playbook()) == pb_before:
+        entry = playbook_fallback_entry(rec, prompt)
+        if entry is not None:
+            save_entry(entry)
+            playbook_fallback_saved = True
 
     if capped_reason is None and rec.llm_turns >= turn_cap and rec.sims_to_target is None:
         capped_reason = "turn_cap"
@@ -415,6 +455,7 @@ def run_one_cell(scenario_name: str, condition: str, rep: int,
         "sim_cap": sim_cap,
         "turn_cap": turn_cap,
         "capped": capped_reason,
+        "playbook_fallback_saved": playbook_fallback_saved,
         "error": error,
         "outcome": ("reached_target" if reached_target
                     else "reached_feasible" if reached_feasible
