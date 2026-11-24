@@ -1052,3 +1052,22 @@ behaviour by trial in an episode where most trials end in intercept.
 PPO is far cheaper to run: one MLP forward per second of flight, so 125
 episodes evaluate in about 6 s. The planner runs a 256 x 6 CEM search at each
 replan, twice when contested.
+
+## Imagination for the MoC agent (`imagine.py`, 2026-11-23)
+
+`imagine.py` flies the world-model planner in imagination under MoC rules
+(`u_max` 0.03, 80 m keep-out as the imagined loss, 900 s) against a learned
+Guard model, and returns the predicted outcome plus a Guard threat timeline
+(`t_min_d_GB_s`, `d_BL_at_min_d_GB_m`, `max_closing_speed_GB_mps`,
+`t_first_inside_m`). The CLI output also carries Lady-relative waypoints and a
+sampled path as diagnostics; the MoC skill does not pass those to the agent.
+The MoC agent calls it as the optional `imagine` skill. It reads one JSON
+request on stdin and writes one JSON result on stdout (run from `train/`):
+
+```bash
+print -r -- '{"x_b":[0,0,0,0,0,0],"x_l":[800,200,-50,0,0,0],"x_g":[-500,-200,100,0,0,0],"guard_model":"pd"}' | ../.venv/bin/python imagine.py
+```
+
+It patches `eval_task` module globals, so run it only as its own process.
+Design, effort levels and the first end-to-end check:
+`../docs/superpowers/specs/2026-11-23-imagine-skill-design.md`.

@@ -507,27 +507,28 @@ class PhysicsRollout:
         return home_value(None, None, d_bl, float(threat(d_gb, closing)), THREAT_W)
 
 
-def run_episode(guard, planner, seed, args, model_rollout=None, log=None):
-    env = lbg.Env(
-        guard_policy=guard,
-        guard_params=args.guard_params,
-        t_max=args.t_max,
-        r_capture=args.r_capture,
-        dock_time=args.dock_time,
-        r_intercept=args.r_intercept,
-        guard_frac_min=args.guard_frac_min,
-        guard_frac_max=args.guard_frac_max,
-        guard_jitter=args.guard_jitter,
-        bandit_range_min=args.bandit_range_min,
-        bandit_range_max=args.bandit_range_max,
-        lady_evasion_interval=args.lady_evasion_interval,
-        lady_evasion_dv=args.lady_evasion_dv,
-        switch_interval=args.switch_interval,
-        switch_pool=args.switch_pool,
-        max_separation=args.max_separation,
-        guard_u_max=args.guard_u_max,
-    )
-    env.reset(seed)
+def run_episode(guard, planner, seed, args, model_rollout=None, log=None, env=None):
+    if env is None:
+        env = lbg.Env(
+            guard_policy=guard,
+            guard_params=args.guard_params,
+            t_max=args.t_max,
+            r_capture=args.r_capture,
+            dock_time=args.dock_time,
+            r_intercept=args.r_intercept,
+            guard_frac_min=args.guard_frac_min,
+            guard_frac_max=args.guard_frac_max,
+            guard_jitter=args.guard_jitter,
+            bandit_range_min=args.bandit_range_min,
+            bandit_range_max=args.bandit_range_max,
+            lady_evasion_interval=args.lady_evasion_interval,
+            lady_evasion_dv=args.lady_evasion_dv,
+            switch_interval=args.switch_interval,
+            switch_pool=args.switch_pool,
+            max_separation=args.max_separation,
+            guard_u_max=args.guard_u_max,
+        )
+        env.reset(seed)
     ecbf = None
     if args.ecbf_radius > 0.0:
         from safety import EcbfFilter
@@ -711,7 +712,10 @@ def _job(job):
     return run_episode(guard, planner, seed, _ARGS, mr, log), log
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
+    """eval_task's full CLI surface. Shared by main() and by callers that
+    drive the planner programmatically (train/imagine.py), so they get every
+    default instead of a hand-copied namespace that drifts."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default="checkpoints/v0_long.pt")
     ap.add_argument("--episodes", type=int, default=10)
@@ -809,6 +813,11 @@ def main() -> None:
     ap.add_argument("--fight-horizon", type=int, default=100, help="shortest fight plan, steps")
     ap.add_argument("--fight-home", type=float, default=60.0,
                     help="s of imagined fly-home used to compare modes")
+    return ap
+
+
+def main() -> None:
+    ap = build_parser()
     args = ap.parse_args()
 
     # The router's experts ARE the physics model's GuardNet heads: it reads

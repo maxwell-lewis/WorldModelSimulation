@@ -28,7 +28,7 @@ TACTICIAN = SpecialistProfile(
     skill_subset=[
         "analyze_geometry", "scenario_classify", "propose_tactic",
         "plan_waypoints", "lbg_simulate", "diagnose_run",
-        "refine_to_boundary",
+        "refine_to_boundary", "imagine",
     ],
     system_prompt_bias=(
         "You are the TACTICIAN specialist. Your strength is rapid tactical "
@@ -51,7 +51,7 @@ TUNER = SpecialistProfile(
     ),
     skill_subset=[
         "lbg_simulate", "sweep_parameters", "compare_runs",
-        "diagnose_run", "analyze_geometry", "refine_to_boundary",
+        "diagnose_run", "analyze_geometry", "refine_to_boundary", "imagine",
     ],
     system_prompt_bias=(
         "You are the TUNER specialist. Your strength is methodical search "
@@ -75,7 +75,7 @@ GEOMETER = SpecialistProfile(
     ),
     skill_subset=[
         "analyze_geometry", "hcw_propagate", "mpc_solve", "safety_check",
-        "lbg_simulate", "diagnose_run",
+        "lbg_simulate", "diagnose_run", "imagine",
     ],
     system_prompt_bias=(
         "You are the GEOMETER specialist. Your strength is reasoning about "

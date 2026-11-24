@@ -122,6 +122,39 @@ and were unreachable noise with the passive Lady.
   everywhere, so after capture CMA-ES/BO chased landing noise; results
   from that objective are not comparable.
 
+## The `imagine` skill (optional study factor)
+
+`skills/imagine/` runs `../train/imagine.py` under the repo-root venv (torch)
+as a subprocess: the world-model planner flies the pinned scenario against a
+learned Guard model the agent picks (pd, lqdg, lqdg_defender, sentinel,
+lqdg_hybrid, zem_dg) and returns a **predictor** summary, no waypoints:
+predicted outcome plus a Guard threat timeline (`min_d_GB_m`, `t_min_d_GB_s`,
+`d_BL_at_min_d_GB_m`, `max_closing_speed_GB_mps`, `t_first_inside_m` at
+300/150/80 m). The agent turns that into tactic and MPC/ECBF settings. The
+full CLI output (waypoints, sampled path, checkpoint sha) goes only to
+`Recorder.imagine_log`, never to the agent.
+It is `optional: true`: loaded only when `MOC_OPTIONAL_SKILLS` contains
+`imagine` (`launch_study.py --imagine` / `run_one_agent_cell.py --imagine`
+set it; `launch_study.py --imagine` suffixes both the out and logs dirs
+(`results/agent_runs_imagine`, `results/agent_logs_imagine`), and
+`run_one_agent_cell.py --imagine` defaults its out dir the same way; analyse
+with `analyze_study.py --agent-dir results/agent_runs_imagine`). Own budget:
+5 calls per run, never counted as sims; identical calls are cached free,
+`truncated` results are not cached (a repeat runs again and counts). Records carry `imagine_enabled`, `imagine_calls`, `imagine_wall_s` and
+`imagine_log`. Env: `LBG_TRAIN_PYTHON` (default `../.venv/bin/python`).
+Effort `quick` (default) takes ~80 s wall for a ~270 s imagined capture
+alone, ~110-150 s with six running at once; `normal` ~110 s alone. Deadline
+240 s, subprocess timeout 300 s, so load does not change results (a 100 s
+deadline truncated every call under 6-way contention). Four
+MoC scenario Guards are outside the learned bank (defender alpha 0.3, alpha
+0.7, gated hybrid, hj): that mismatch is part of the experiment. End-to-end
+check: the imagined outcome matched the real closed loop. For lqdg `t_end`
+matched exactly and min d_GB was within 2.3 m; for pd the outcome matched but
+the real Guard came 57 m closer and capture took 491 s vs 272 s. Lady-relative
+waypoints could not carry the plan into MoC, hence the predictor-only output.
+Spec:
+`../docs/superpowers/specs/2026-11-23-imagine-skill-design.md`.
+
 ## Hard constraints
 
 - `evaluate()`, `BOUNDS`, `SCENARIOS`, the `lbg_simulate` schema and the

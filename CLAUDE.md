@@ -247,6 +247,11 @@ Conventions specific to this stage (do not change without instruction):
   so the world-model guard bank is unchanged. `hj_reachability` (mock value
   function) is built by `make_guard` but kept out of `known_policies()`;
   `moc_policies()` lists the MoC five.
+- `imagine` (skill 12) bridges the layers: `train/imagine.py` flies the
+  world-model planner in imagination under MoC rules (u_max 0.03, 80 m
+  keep-out as the imagined loss, 900 s) and returns a predictor summary
+  (outcome + Guard threat timeline, no waypoints). It patches `eval_task` module
+  globals, which is safe only because it always runs as its own process.
 
 ## Working notes for Claude Code
 

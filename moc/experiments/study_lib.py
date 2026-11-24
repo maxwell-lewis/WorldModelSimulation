@@ -62,7 +62,7 @@ _ORIG_SIMULATE = _sim_mod.simulate
 ACTIVE_RECORDER: "Recorder | None" = None
 
 CONDITIONS = [
-    "baseline_no_playbook",     # A: generalist single-agent loop, all 11 skills, no playbook
+    "baseline_no_playbook",     # A: generalist single-agent loop, all 11 skills (12 with the optional imagine skill), no playbook
     "tactician_no_playbook",    # B
     "tuner_no_playbook",        # C
     "geometer_no_playbook",     # D
@@ -127,6 +127,11 @@ class Recorder:
         self.sims_to_feasible: int | None = None
         self.sims_to_target: int | None = None
         self.sims_to_dBG_target: int | None = None
+        # imagine skill (optional study factor): separate budget, never a sim.
+        self.imagine_calls = 0
+        self.imagine_wall_s = 0.0
+        self.imagine_log: list[dict] = []
+        self.imagine_cache: dict = {}
 
         # v2 dedup: exact-config result cache for THIS run, and a one-shot
         # flag the budget annotator turns into a "duplicate config" note.
@@ -264,14 +269,23 @@ def install_llm_counter(rec: Recorder) -> None:
     _router.on_llm_turn = _bump
 
 
-def build_prompt(scenario_name: str) -> str:
+IMAGINE_PROMPT = (
+    "An `imagine` skill can fly a learned world-model planner through this "
+    "scenario in imagination against a Guard model you choose (no simulations "
+    "used, at most 5 calls); it returns the predicted outcome and when, "
+    "where and how fast that Guard model closes on the Bandit."
+)
+
+
+def build_prompt(scenario_name: str, imagine: bool = False) -> str:
     """The SAME programmatic prompt for every condition of a scenario. Contains
     only: scenario name, guard policy name, d_min keep-out, the passive Lady, T_sim,
-    and the objective. No solution hints."""
+    the objective, and (imagine factor only) one sentence naming the skill.
+    No solution hints."""
     scen = SCENARIOS[scenario_name]
     d_min = float(scen.get("d_min", 80.0))
     guard = scen["guard_policy"]
-    return (
+    text = (
         f"Scenario: {scenario_name}.\n"
         f"Guard policy: {guard}.\n"
         f"The Guard enforces a keep-out radius d_min = {d_min:.0f} m "
@@ -282,6 +296,7 @@ def build_prompt(scenario_name: str) -> str:
         f"Bandit-Guard distance >= 80 m.\n"
         f"Find a controller configuration that achieves this."
     )
+    return text + ("\n" + IMAGINE_PROMPT if imagine else "")
 
 
 def load_oracle_best(scenario_name: str,
@@ -316,7 +331,7 @@ def _run_condition(condition: str, prompt: str, turn_cap: int) -> str:
     May raise SimBudgetExceeded (sim cap) which the caller handles."""
     from agent.registry import SkillRegistry
     if condition == "baseline_no_playbook":
-        # Plain single-agent loop: full 11-skill registry, no specialist bias,
+        # Plain single-agent loop: full 11-skill registry (12 with optional imagine), no specialist bias,
         # no playbook (run_agent never touches it).
         from agent.loop import run_agent, AgentConfig
         registry = SkillRegistry(ROOT / "skills")
@@ -351,7 +366,9 @@ def run_one_cell(scenario_name: str, condition: str, rep: int,
     install_enforcement(rec)
     install_llm_counter(rec)
 
-    prompt = build_prompt(scenario_name)
+    from agent.registry import enabled_optional_skills
+    imagine_on = "imagine" in enabled_optional_skills()
+    prompt = build_prompt(scenario_name, imagine=imagine_on)
 
     capped_reason = None
     error = None
@@ -391,6 +408,10 @@ def run_one_cell(scenario_name: str, condition: str, rep: int,
         "target_score": rec.target,
         "target_def": "capture: d_BL_min < 1 m (run terminated) AND d_BG_min >= 80 m",
         "dBG_target_def": "capture AND d_BG_min >= 0.95 * oracle best capture d_BG_min",
+        "imagine_enabled": imagine_on,
+        "imagine_calls": rec.imagine_calls,
+        "imagine_wall_s": rec.imagine_wall_s,
+        "imagine_log": rec.imagine_log,
         "sim_cap": sim_cap,
         "turn_cap": turn_cap,
         "capped": capped_reason,

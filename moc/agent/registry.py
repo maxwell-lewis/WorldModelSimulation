@@ -22,12 +22,21 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
 import yaml
+
+
+def enabled_optional_skills() -> set[str]:
+    """Names of `optional: true` skills to load, from MOC_OPTIONAL_SKILLS
+    (comma-separated). Optional skills are study factors (e.g. `imagine`):
+    absent unless the run asks for them, so the default tool list is unchanged."""
+    raw = os.environ.get("MOC_OPTIONAL_SKILLS", "")
+    return {s.strip() for s in raw.split(",") if s.strip()}
 
 
 # -----------------------------------------------------------------------------
@@ -127,6 +136,9 @@ class SkillRegistry:
         }
         if not name or not description:
             raise ValueError("SKILL.md frontmatter must have 'name' and 'description'")
+        if (fm.get("metadata") or {}).get("optional") and name not in enabled_optional_skills():
+            print(f"  [registry] skipped optional skill: {name}")
+            return
 
         # Import the adjacent skill.py:
         skill_py = folder / "skill.py"

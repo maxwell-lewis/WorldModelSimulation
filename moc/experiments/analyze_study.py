@@ -36,7 +36,7 @@ from experiments.study_lib import (  # noqa: E402
     CONDITIONS, SCENARIO_ORDER, D_BG_FEASIBLE_THRESHOLD, D_BL_GOAL, D_BL_TARGET,
 )
 
-AGENT_DIR = ROOT / "results" / "agent_runs"
+AGENT_DIR = ROOT / "results" / "agent_runs"   # default; main() may override (--agent-dir)
 BO_DIR = ROOT / "bo_results"
 ORACLE_SUMMARY = ROOT / "oracle_results" / "summary.json"
 FIG_DIR = ROOT / "results" / "figures"
@@ -603,7 +603,11 @@ def main():
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenarios", nargs="*", default=None)
+    ap.add_argument("--agent-dir", default="results/agent_runs",
+                    help="agent run JSONs, relative to the moc root (default results/agent_runs)")
     args = ap.parse_args()
+    global AGENT_DIR
+    AGENT_DIR = ROOT / args.agent_dir
     scenarios = args.scenarios or SCENARIO_ORDER
     # Only include scenarios that actually have agent runs:
     scenarios = [s for s in scenarios if list(AGENT_DIR.glob(f"{s}__*rep*.json"))]
