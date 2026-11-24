@@ -44,6 +44,16 @@ Backend knobs (env): `MOC_MODEL`, `OLLAMA_HOST` (default
 thinking; off by default, on for `agent/reflection.py`), `MOC_TEMPERATURE`
 (0.2), `MOC_LLM_TIMEOUT` (600 s).
 
+Context fitting: past `num_ctx` Ollama silently drops the *oldest* messages,
+user prompt included, and qwen then 500s with "no user query found in
+messages" (6 of 8 errors in the 2026-11-23 imagine pilot). `llm_backend`
+now trims client-side before every call (`fit_context`): once the estimate
+passes `num_ctx - 4096`, it trims to 60% of that, stubbing old tool results
+oldest-first (newest 2 spared), then dropping whole old turns; system and user
+prompt never touched. Estimate = digits as 1 token each (qwen splits digits)
+plus other chars / 3.5 (errs ~10-20% high vs measured prompts). An HTTP 500
+gets one harder trim and one retry. Test: `tests/test_llm_context_fit.py`.
+
 Tests are plain scripts (no pytest):
 
 ```bash
