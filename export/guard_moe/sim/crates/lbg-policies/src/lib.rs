@@ -1,0 +1,111 @@
+//! Guard policies for the LBG game: `pd`, `lqdg`, `lqdg_defender`,
+//! `sentinel`, `lqdg_hybrid`, `zem_dg`.
+//!
+//! The first three are faithful ports of the Python reference
+//! implementations; the Python files are the authority for their numerical
+//! behavior. The last three have no reference and are validated by behavior.
+
+pub mod gare;
+pub mod lqdg;
+pub mod lqdg_defender;
+pub mod lqdg_hybrid;
+pub mod pd;
+pub mod sentinel;
+pub mod zem_dg;
+
+pub use gare::{solve_lqdg_riccati, GareSolution};
+pub use lqdg::LqdgGuard;
+pub use lqdg_defender::LqdgDefenderGuard;
+pub use lqdg_hybrid::LqdgHybridGuard;
+pub use pd::PdGuard;
+pub use sentinel::SentinelGuard;
+pub use zem_dg::ZemDgGuard;
+
+use lbg_dynamics::{Mat6, Mat6x3, Vec3, Vec6};
+
+pub trait GuardPolicy: Send + Sync {
+    fn name(&self) -> &'static str;
+    fn compute_acceleration(&self, x_b: &Vec6, x_l: &Vec6, x_g: &Vec6, t: f64) -> Vec3;
+    fn predict_horizon(
+        &self,
+        x_b: &Vec6,
+        x_l: &Vec6,
+        x_g: &Vec6,
+        a_d: &Mat6,
+        b_d: &Mat6x3,
+        hp: usize,
+    ) -> Vec<Vec6>;
+    fn describe(&self) -> serde_json::Value;
+}
+
+pub fn make_guard(
+    name: &str,
+    params: &serde_json::Value,
+) -> Result<Box<dyn GuardPolicy>, String> {
+    match name {
+        "pd" => {
+            let p: pd::PdParams =
+                serde_json::from_value(params.clone()).map_err(|e| e.to_string())?;
+            Ok(Box::new(PdGuard::new(p)))
+        }
+        "lqdg" => {
+            let p: lqdg::LqdgParams =
+                serde_json::from_value(params.clone()).map_err(|e| e.to_string())?;
+            Ok(Box::new(LqdgGuard::new(p)?))
+        }
+        "lqdg_defender" => {
+            let p: lqdg_defender::LqdgDefenderParams =
+                serde_json::from_value(params.clone()).map_err(|e| e.to_string())?;
+            Ok(Box::new(LqdgDefenderGuard::new(p)?))
+        }
+        "sentinel" => {
+            let p: sentinel::SentinelParams =
+                serde_json::from_value(params.clone()).map_err(|e| e.to_string())?;
+            Ok(Box::new(SentinelGuard::new(p)))
+        }
+        "lqdg_hybrid" => {
+            let p: lqdg_hybrid::LqdgHybridParams =
+                serde_json::from_value(params.clone()).map_err(|e| e.to_string())?;
+            Ok(Box::new(LqdgHybridGuard::new(p)?))
+        }
+        "zem_dg" => {
+            let p: zem_dg::ZemDgParams =
+                serde_json::from_value(params.clone()).map_err(|e| e.to_string())?;
+            Ok(Box::new(ZemDgGuard::new(p)?))
+        }
+        other => Err(format!(
+            "unknown guard policy {other:?}; known: pd, lqdg, lqdg_defender, sentinel, \
+             lqdg_hybrid, zem_dg"
+        )),
+    }
+}
+
+pub fn known_policies() -> &'static [&'static str] {
+    &["pd", "lqdg", "lqdg_defender", "sentinel", "lqdg_hybrid", "zem_dg"]
+}
+
+#[cfg(test)]
+mod registry_tests {
+    use super::*;
+
+    #[test]
+    fn zem_dg_is_registered() {
+        assert!(known_policies().contains(&"zem_dg"));
+        let g = make_guard("zem_dg", &serde_json::json!({})).unwrap();
+        assert_eq!(g.name(), "zem_dg");
+    }
+
+    #[test]
+    fn zem_dg_accepts_params() {
+        let g = make_guard("zem_dg", &serde_json::json!({"rho": 0.03})).unwrap();
+        assert_eq!(g.describe()["rho"], 0.03);
+    }
+
+    #[test]
+    fn every_known_policy_constructs_with_defaults() {
+        for name in known_policies() {
+            make_guard(name, &serde_json::json!({}))
+                .unwrap_or_else(|e| panic!("{name}: {e}"));
+        }
+    }
+}

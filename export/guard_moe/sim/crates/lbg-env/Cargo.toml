@@ -1,0 +1,14 @@
+[package]
+name = "lbg-env"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+lbg-dynamics = { path = "../lbg-dynamics" }
+lbg-policies = { path = "../lbg-policies" }
+nalgebra = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+rand = { workspace = true }
+rand_chacha = { workspace = true }

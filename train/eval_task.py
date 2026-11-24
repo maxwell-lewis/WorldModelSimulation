@@ -21,6 +21,7 @@ import torch
 
 import lbg
 from dataset import GUARD_POLICIES, POS_SCALE, U_SCALE, _state_scale
+from dogfight import FIGHT, ModeArbiter, fight_seeds, home_value
 from model import DeltaMLP
 from robust import RobustRollout
 
@@ -76,6 +77,81 @@ def score_summary(s: dict) -> float:
     return val
 
 
+THREAT_W = 1000.0   # penalty for the worst predicted Guard threat in the horizon
+THREAT_TAU = 8.0    # s of Guard closing that count as danger distance
+THREAT_M0 = 4.0     # danger margin above the intercept sphere when the Guard is not closing
+CPA_W = 0.0         # penalty for a small Guard miss distance projected past the horizon
+CPA_M = 30.0        # miss distance, m above the intercept sphere, at which the penalty ends
+CPA_T = 300.0       # s: closest approaches further out than this are ignored
+
+
+def threat(d_gb, closing):
+    """Guard threat in [0, 1]: 1 at the intercept sphere, 0 outside a danger
+    radius that grows with the Guard's closing speed. A Guard that sits still
+    or drifts away only threatens within THREAT_M0 of the sphere, so a Guard
+    parked beside Lady does not scare the Bandit off the dock."""
+    reach = THREAT_M0 + THREAT_TAU * np.maximum(closing, 0.0)
+    return np.clip(1.0 - (d_gb - R_INTERCEPT) / reach, 0.0, 1.0) ** 2
+
+
+def score_race(s: dict) -> float:
+    """Capture-seeking score: the legacy rendezvous shaping, with the static
+    keep-out replaced by a closing-speed-aware threat penalty.
+
+    Outcomes inside the horizon still dominate (+1e5 capture, -1e5
+    intercept). The threat term is bounded by THREAT_W, well below what a
+    capture is worth, and is zero for a Guard that is not closing, which is
+    what stops the planner hovering outside a parked Guard until timeout.
+    """
+    if s["intercepted_step"] is not None:
+        return -1e5 + s["intercepted_step"]
+    if s["captured_step"] is not None:
+        return 1e5 - 10.0 * s["captured_step"]
+    rel_r = np.asarray(s["final_rel_r"])
+    rel_v = np.asarray(s["final_rel_v"])
+    d = np.linalg.norm(rel_r)
+    v_close = -float(rel_v @ rel_r) / max(d, 1e-9)
+    v_perp = np.sqrt(max(float(rel_v @ rel_v) - v_close * v_close, 0.0))
+    v_ok = np.sqrt(2.0 * A_BRAKE * max(d - R_CAPTURE, 0.0))
+
+    val = -d - 0.2 * s["min_bl"]
+    val += URGENCY_W * min(v_close, v_ok)
+    val -= 300.0 * max(0.0, v_close - v_ok)
+    val -= 100.0 * max(0.0, v_perp - 0.1 * v_ok - 0.2)
+    val += DWELL_W * s.get("inside_steps", 0)
+    val -= THREAT_W * s["threat_max"]
+    # Past the horizon: if both craft coast from the horizon end, how close
+    # does the Guard pass? A head-on Bandit has to open this miss distance
+    # long before the 10 s horizon can see the intercept.
+    if CPA_W > 0.0 and s.get("cpa_miss") is not None:
+        val -= CPA_W * float(np.clip(1.0 - (s["cpa_miss"] - R_INTERCEPT) / CPA_M, 0.0, 1.0)) ** 2
+    return val
+
+
+FIGHT_MISS_W = 20.0   # reward per metre of projected Guard miss distance
+FIGHT_MISS_CAP = 50.0 # a miss wider than this is already won
+FIGHT_OPEN_W = 50.0   # reward per m/s of Guard range opening at the horizon end
+FIGHT_LADY_W = 0.1    # progress still counts, so a fight drifts toward Lady
+
+
+def score_fight(s: dict) -> float:
+    """FIGHT mode score: win position on the Guard rather than close on Lady.
+    Bounded, and only ever flown while the arbiter's fly-home value says it
+    beats racing."""
+    if s["intercepted_step"] is not None:
+        return -1e5 + s["intercepted_step"]
+    if s["captured_step"] is not None:
+        return 1e5 - 10.0 * s["captured_step"]
+    val = FIGHT_MISS_W * min(s["cpa_miss"], FIGHT_MISS_CAP)
+    val += FIGHT_OPEN_W * s["gb_open"]
+    val -= FIGHT_LADY_W * float(np.linalg.norm(s["final_rel_r"]))
+    val -= THREAT_W * s["threat_max"]
+    return val
+
+
+SCORE = score_summary
+
+
 def guidance_u(x_b, x_l):
     """Velocity-tracking rendezvous law: fly the braking-envelope glide
     slope toward Lady. Verified to capture standalone; used as the expert
@@ -119,6 +195,28 @@ def guidance_seeds_true(x_b, x_l, x_g, a_d, b_d, horizon, r_avoid):
     return seqs
 
 
+def dodge_seeds(x_b, x_g, horizon):
+    """Full thrust across the Guard line of sight, four ways, for half the
+    horizon then coasting. CEM refines them; without them a pop-64 search
+    around the rendezvous seeds rarely finds a sideways break."""
+    los = np.asarray(x_g[:3]) - np.asarray(x_b[:3])
+    n = np.linalg.norm(los)
+    if n < 1e-9:
+        return []
+    los = los / n
+    a = np.cross(los, [0.0, 0.0, 1.0])
+    if np.linalg.norm(a) < 1e-6:
+        a = np.cross(los, [1.0, 0.0, 0.0])
+    a = a / np.linalg.norm(a)
+    b = np.cross(los, a)
+    seeds = []
+    for d in (a, -a, b, -b):
+        seq = np.zeros((horizon, 3))
+        seq[: horizon // 2] = np.clip(U_MAX * d / np.abs(d).max(), -U_MAX, U_MAX)
+        seeds.append(seq)
+    return seeds
+
+
 def basic_seeds(x_b, x_l, horizon):
     los = np.asarray(x_l[:3]) - np.asarray(x_b[:3])
     n = np.linalg.norm(los)
@@ -127,7 +225,8 @@ def basic_seeds(x_b, x_l, horizon):
     return [burn, np.zeros((horizon, 3))]
 
 
-def cem_plan(eval_batch, mean, horizon, pop, elites, iters, rng, seeds=()):
+def cem_plan(eval_batch, mean, horizon, pop, elites, iters, rng, seeds=(), score=None):
+    score = score or SCORE
     std = np.full((horizon, 3), 0.5 * U_MAX)
     best_seq, best_score = mean, -np.inf
     for _ in range(iters):
@@ -136,7 +235,7 @@ def cem_plan(eval_batch, mean, horizon, pop, elites, iters, rng, seeds=()):
         cand[0] = mean  # keep the warm start in the population
         for j, s in enumerate(seeds):
             cand[1 + j] = s
-        scores = np.array([score_summary(s) for s in eval_batch(cand)])
+        scores = np.array([score(s) for s in eval_batch(cand)])
         top = np.argsort(scores)[-elites:]
         if scores[top[-1]] > best_score:
             best_score = scores[top[-1]]
@@ -304,11 +403,25 @@ class PhysicsRollout:
         dwell = torch.zeros(pop, dtype=torch.long)
         inside_steps = torch.zeros(pop, dtype=torch.long)
         dock_steps = max(1, round(DOCK_TIME / DT))
+        threat_max = torch.zeros(pop, dtype=torch.float64)
+        gb_prev = torch.as_tensor(np.asarray(x_g[:3]) - np.asarray(x_b[:3]),
+                                  dtype=torch.float64).repeat(pop, 1)
+        gb_end = torch.as_tensor(np.asarray(x_g) - np.asarray(x_b),
+                                 dtype=torch.float64).repeat(pop, 1)
         k = 0
         for xb, xl, xg in self._rollout(x_b, x_l, x_g, u_seq, guard_index):
             k += 1
             d_bl = torch.linalg.norm(xb[:, :3] - xl[:, :3], dim=1)
-            d_gb = torch.linalg.norm(xg[:, :3] - xb[:, :3], dim=1)
+            gb = xg[:, :3] - xb[:, :3]
+            # Segment minimum over the step, as the env's intercept check does:
+            # a fast head-on pass can tunnel the 1 m sphere between samples.
+            w = gb - gb_prev
+            t_min = (-(gb_prev * w).sum(1) / (w * w).sum(1).clamp_min(1e-18)).clamp(0.0, 1.0)
+            d_gb = torch.linalg.norm(gb_prev + t_min[:, None] * w, dim=1)
+            gb_prev = gb
+            closing = -((xg[:, 3:] - xb[:, 3:]) * gb).sum(1) / d_gb.clamp_min(1e-9)
+            th = torch.as_tensor(threat(d_gb.numpy(), closing.numpy()))
+            threat_max = torch.where(alive, torch.maximum(threat_max, th), threat_max)
             min_bl = torch.minimum(min_bl, torch.where(alive, d_bl, min_bl))
             min_gb = torch.minimum(min_gb, torch.where(alive, d_gb, min_gb))
             final_bl = torch.where(alive, d_bl, final_bl)
@@ -323,6 +436,11 @@ class PhysicsRollout:
             hit_cap = alive & (dwell >= dock_steps)
             captured[hit_cap] = k
             alive = alive & ~hit_cap
+            gb_end = torch.where(alive[:, None], torch.cat([gb, xg[:, 3:] - xb[:, 3:]], 1), gb_end)
+        r, v = gb_end[:, :3], gb_end[:, 3:]
+        t_cpa = (-(r * v).sum(1) / (v * v).sum(1).clamp_min(1e-12)).clamp(0.0, CPA_T)
+        cpa_miss = torch.linalg.norm(r + t_cpa[:, None] * v, dim=1)
+        gb_open = (r * v).sum(1) / torch.linalg.norm(r, dim=1).clamp_min(1e-9)
         return [
             {
                 "min_bl": float(min_bl[i]),
@@ -334,6 +452,9 @@ class PhysicsRollout:
                 "captured_step": int(captured[i]) if captured[i] >= 0 else None,
                 "intercepted_step": int(intercepted[i]) if intercepted[i] >= 0 else None,
                 "inside_steps": int(inside_steps[i]),
+                "threat_max": float(threat_max[i]),
+                "cpa_miss": float(cpa_miss[i]),
+                "gb_open": float(gb_open[i]),
             }
             for i in range(pop)
         ]
@@ -358,8 +479,35 @@ class PhysicsRollout:
             seqs.append(seq)
         return seqs
 
+    @torch.no_grad()
+    def imagine_home(self, x_b, x_l, x_g, seq, home_steps, r_avoid=41.0) -> float:
+        """Fly `seq`, then fly home on the evade law, all against the learned
+        Guard, and return the home_value of where that ends up."""
+        xb, xl, xg = (np.asarray(v, dtype=float) for v in (x_b, x_l, x_g))
+        dock_steps = max(1, round(DOCK_TIME / DT))
+        dwell = 0
+        gb_prev = xg[:3] - xb[:3]
+        for k in range(len(seq) + home_steps):
+            u = seq[k] if k < len(seq) else evade_u(xb, xl, xg, r_avoid)
+            step_u = torch.as_tensor(np.clip(u, -U_MAX, U_MAX), dtype=torch.float64)[None, None, :]
+            for nb, nl, ng in self._rollout(xb, xl, xg, step_u):
+                xb, xl, xg = nb[0].numpy(), nl[0].numpy(), ng[0].numpy()
+            gb = xg[:3] - xb[:3]
+            w = gb - gb_prev
+            t_min = np.clip(-(gb_prev @ w) / max(w @ w, 1e-18), 0.0, 1.0)
+            if np.linalg.norm(gb_prev + t_min * w) < self.r_intercept:
+                return home_value(None, k + 1, 0.0, 0.0)
+            gb_prev = gb
+            d_bl = np.linalg.norm(xb[:3] - xl[:3])
+            dwell = dwell + 1 if d_bl < self.r_capture else 0
+            if dwell >= dock_steps:
+                return home_value(k + 1, None, d_bl, 0.0)
+        d_gb = np.linalg.norm(gb)
+        closing = -float((xg[3:] - xb[3:]) @ gb) / max(d_gb, 1e-9)
+        return home_value(None, None, d_bl, float(threat(d_gb, closing)), THREAT_W)
 
-def run_episode(guard, planner, seed, args, model_rollout=None):
+
+def run_episode(guard, planner, seed, args, model_rollout=None, log=None):
     env = lbg.Env(
         guard_policy=guard,
         guard_params=args.guard_params,
@@ -401,6 +549,11 @@ def run_episode(guard, planner, seed, args, model_rollout=None):
     rng = np.random.default_rng(seed)
     mean = np.zeros((args.horizon, 3))
     outcome = None
+    min_gb = np.inf
+    arbiter = None
+    if getattr(args, "dogfight", False):
+        arbiter = ModeArbiter(args.fight_margin, args.fight_dwell, args.fight_budget,
+                              args.fight_stay_margin)
     while True:
         x_b, x_l, x_g, _t = env.state()
         # Terminal docking phase: short horizon + fast replan. Open-loop model
@@ -410,6 +563,29 @@ def run_episode(guard, planner, seed, args, model_rollout=None):
         terminal = d_bl_now < 80.0
         horizon = 50 if terminal else args.horizon
         replan = 5 if terminal else args.replan
+        # A closing Guard: execute less of each plan open loop, so the dodge
+        # tracks the pursuer instead of committing to a 2 s old guess.
+        gb = np.asarray(x_g) - np.asarray(x_b)
+        d_gb_now = float(np.linalg.norm(gb[:3]))
+        closing_now = -float(gb[3:] @ gb[:3]) / max(d_gb_now, 1e-9)
+        threatened = threat(d_gb_now, 2.0 * closing_now) > 0.0
+        if threatened:
+            replan = min(replan, args.threat_replan)
+        # A head-on Guard pass is decided 20-40 s before contact, well past a
+        # 10 s horizon. Stretch the horizon through the predicted pass, so
+        # the intercept itself (and the progress after it) is what is scored.
+        t_contact = d_gb_now / closing_now if closing_now > 0.0 else np.inf
+        if args.pass_window > 0.0 and t_contact < args.pass_window:
+            horizon = max(horizon, min(round((t_contact + 10.0) / DT), args.pass_max_h))
+            replan = min(replan, args.pass_replan)
+            threatened = True
+        # The arbiter only spends planning time on a Guard that is coming, or
+        # on deciding when to break off a fight already under way.
+        contested = arbiter is not None and arbiter.allowed and (
+            arbiter.mode == FIGHT or t_contact < args.fight_window)
+        if contested:
+            threatened = True
+            replan = min(replan, args.pass_replan)
         if len(mean) != horizon:
             mean = np.vstack([mean, np.zeros((max(0, horizon - len(mean)), 3))])[:horizon]
         r_avoid = args.r_intercept + 40.0
@@ -428,10 +604,33 @@ def run_episode(guard, planner, seed, args, model_rollout=None):
                 planning_rollout = model_rollout
             eval_batch = lambda cand: planning_rollout.eval_batch(x_b, x_l, x_g, cand)
             experts = model_rollout.guidance_seeds(x_b, x_l, x_g, horizon, r_avoid)
-        seq, _ = cem_plan(
-            eval_batch, mean, horizon, args.pop, args.elites, args.iters, rng,
-            seeds=experts + basic_seeds(x_b, x_l, horizon),
-        )
+        pop, elites, iters = args.pop, args.elites, args.iters
+        if threatened:
+            pop, iters = args.threat_pop or pop, args.threat_iters or iters
+            elites = max(elites, pop // 8)
+        def plan_race():
+            return cem_plan(
+                eval_batch, mean, horizon, pop, elites, iters, rng,
+                seeds=experts + basic_seeds(x_b, x_l, horizon)
+                + (dodge_seeds(x_b, x_g, horizon) if threatened and args.dodge_seeds else []),
+            )[0]
+
+        def plan_fight():
+            h = max(args.fight_horizon, min(round((min(t_contact, 1e6) + 10.0) / DT), args.pass_max_h))
+            m = np.vstack([mean, np.zeros((max(0, h - len(mean)), 3))])[:h]
+            return cem_plan(eval_batch, m, h, pop, elites, iters, rng,
+                            seeds=fight_seeds(x_b, x_g, h, U_MAX), score=score_fight)[0]
+
+        if not contested:
+            seq = plan_race()
+        elif arbiter.due(_t):
+            home = round(args.fight_home / DT)
+            seq_race, seq_fight = plan_race(), plan_fight()
+            v_race = model_rollout.imagine_home(x_b, x_l, x_g, seq_race, home, r_avoid)
+            v_fight = model_rollout.imagine_home(x_b, x_l, x_g, seq_fight, home, r_avoid)
+            seq = seq_fight if arbiter.decide(_t, v_race, v_fight) == FIGHT else seq_race
+        else:
+            seq = plan_fight() if arbiter.mode == FIGHT else plan_race()
         for u in seq[:replan]:
             if ecbf is not None:
                 xb_now, _, xg_now, _ = env.state()
@@ -439,6 +638,10 @@ def run_episode(guard, planner, seed, args, model_rollout=None):
             if router is not None:
                 xb_k, xl_k, xg_k, _ = env.state()
             r = env.step(np.asarray(u).tolist())
+            if arbiter is not None:
+                arbiter.tick(DT)
+            xb_s, _, xg_s, _ = env.state()
+            min_gb = min(min_gb, float(np.linalg.norm(np.asarray(xg_s[:3]) - np.asarray(xb_s[:3]))))
             if router is not None:
                 from router import recover_u_g
 
@@ -461,8 +664,51 @@ def run_episode(guard, planner, seed, args, model_rollout=None):
                 outcome = r["outcome"]
                 break
         if outcome is not None:
-            return outcome, env.t, env.dv[0], (ecbf.triggers if ecbf else 0)
+            if arbiter is not None and log is not None:
+                log.update(arbiter.summary())
+            return outcome, env.t, env.dv[0], (ecbf.triggers if ecbf else 0), min_gb
         mean = np.vstack([seq[replan:], np.zeros((replan, 3))])
+
+
+_ARGS = None
+_ROLLOUTS: dict = {}
+
+
+def _worker_init(args) -> None:
+    global _ARGS, R_INTERCEPT, R_CAPTURE, DOCK_TIME, ECBF_RADIUS
+    _ARGS = args
+    R_INTERCEPT, R_CAPTURE = args.r_intercept, args.r_capture
+    DOCK_TIME, ECBF_RADIUS = args.dock_time, args.ecbf_radius
+    global SCORE, THREAT_W, THREAT_TAU, THREAT_M0, CPA_W, CPA_M, CPA_T
+    SCORE = score_race if args.reward == "race" else score_summary
+    THREAT_W, THREAT_TAU, THREAT_M0 = args.threat_w, args.threat_tau, args.threat_m0
+    CPA_W, CPA_M, CPA_T = args.cpa_w, args.cpa_m, args.cpa_t
+    if args.workers > 1:
+        torch.set_num_threads(1)
+
+
+def _model_rollout(guard: str):
+    args = _ARGS
+    if guard not in _ROLLOUTS:
+        if args.model_type == "physics":
+            probe = lbg.Env(guard_policy=guard)
+            _ROLLOUTS[guard] = PhysicsRollout(
+                args.ckpt, guard, np.array(probe.a_d), np.array(probe.b_d),
+                r_intercept=args.r_intercept, r_capture=args.r_capture,
+            )
+        else:
+            _ROLLOUTS[guard] = ModelRollout(
+                args.ckpt, guard,
+                r_intercept=args.r_intercept, r_capture=args.r_capture,
+            )
+    return _ROLLOUTS[guard]
+
+
+def _job(job):
+    planner, guard, seed = job
+    mr = _model_rollout(guard) if planner == "model" else None
+    log: dict = {}
+    return run_episode(guard, planner, seed, _ARGS, mr, log), log
 
 
 def main() -> None:
@@ -526,6 +772,43 @@ def main() -> None:
     ap.add_argument("--switch-pool", default=None,
                     help="comma-separated policies to switch among "
                          "(default: the whole registry)")
+    ap.add_argument("--workers", type=int, default=1,
+                    help="episodes run in parallel processes (one torch thread each)")
+    ap.add_argument("--reward", choices=["legacy", "race"], default="legacy",
+                    help="legacy: the original score_summary. race: see score_race")
+    ap.add_argument("--threat-w", type=float, default=THREAT_W)
+    ap.add_argument("--threat-tau", type=float, default=THREAT_TAU)
+    ap.add_argument("--threat-m0", type=float, default=THREAT_M0)
+    ap.add_argument("--threat-replan", type=int, default=10**9,
+                    help="replan every N steps while the Guard threatens "
+                         "(default: off, use --replan)")
+    ap.add_argument("--cpa-w", type=float, default=CPA_W)
+    ap.add_argument("--cpa-m", type=float, default=CPA_M)
+    ap.add_argument("--cpa-t", type=float, default=CPA_T)
+    ap.add_argument("--threat-pop", type=int, default=0,
+                    help="CEM population while the Guard threatens (0 = --pop)")
+    ap.add_argument("--threat-iters", type=int, default=0,
+                    help="CEM iterations while the Guard threatens (0 = --iters)")
+    ap.add_argument("--pass-window", type=float, default=0.0,
+                    help="s: when a closing Guard is this close to contact, plan through the pass (0 = off)")
+    ap.add_argument("--pass-max-h", type=int, default=250, help="longest pass horizon, steps")
+    ap.add_argument("--pass-replan", type=int, default=5, help="replan interval during a pass, steps")
+    ap.add_argument("--dodge-seeds", action="store_true",
+                    help="add sideways-break CEM seeds while the Guard threatens")
+    ap.add_argument("--dogfight", action="store_true",
+                    help="let the world model choose between racing Lady and fighting the Guard")
+    ap.add_argument("--fight-window", type=float, default=60.0,
+                    help="s to Guard contact at which the arbiter starts comparing modes")
+    ap.add_argument("--fight-margin", type=float, default=500.0,
+                    help="imagined value FIGHT must win by before it is entered")
+    ap.add_argument("--fight-stay-margin", type=float, default=500.0,
+                    help="imagined value FIGHT must keep winning by to continue")
+    ap.add_argument("--fight-dwell", type=float, default=5.0, help="s between mode decisions")
+    ap.add_argument("--fight-budget", type=float, default=300.0,
+                    help="s of fighting allowed per episode")
+    ap.add_argument("--fight-horizon", type=int, default=100, help="shortest fight plan, steps")
+    ap.add_argument("--fight-home", type=float, default=60.0,
+                    help="s of imagined fly-home used to compare modes")
     args = ap.parse_args()
 
     # The router's experts ARE the physics model's GuardNet heads: it reads
@@ -539,6 +822,13 @@ def main() -> None:
             "experts are the physics world model's guard heads, which the delta "
             "model does not have"
         )
+
+    if args.reward == "race" and (args.model_type != "physics"
+                                  or "sim" in args.planners.split(",")):
+        ap.error("--reward race needs --planners model --model-type physics; "
+                 "only PhysicsRollout reports the Guard threat it scores")
+    if args.dogfight and (args.reward != "race" or args.router != "oracle"):
+        ap.error("--dogfight needs --reward race and --router oracle")
 
     if args.challenge:
         import json as _json
@@ -561,31 +851,34 @@ def main() -> None:
 
     print(
         f"CEM: horizon={args.horizon} replan={args.replan} pop={args.pop} "
-        f"elites={args.elites} iters={args.iters}; {args.episodes} episodes/guard"
+        f"elites={args.elites} iters={args.iters}; {args.episodes} episodes/guard; "
+        f"reward={args.reward}"
     )
+    jobs = [(planner, guard, args.seed + i)
+            for planner in args.planners.split(",")
+            for guard in args.guards.split(",")
+            for i in range(args.episodes)]
+    if args.workers > 1:
+        import multiprocessing as mp
+        with mp.get_context("fork").Pool(args.workers, _worker_init, (args,)) as pool:
+            results = pool.map(_job, jobs, chunksize=1)
+    else:
+        _worker_init(args)
+        results = [_job(j) for j in jobs]
+    by_key = dict(zip(jobs, results))
+
     for planner in args.planners.split(","):
         for guard in args.guards.split(","):
-            mr = None
-            if planner == "model":
-                if args.model_type == "physics":
-                    probe = lbg.Env(guard_policy=guard)
-                    mr = PhysicsRollout(
-                        args.ckpt, guard, np.array(probe.a_d), np.array(probe.b_d),
-                        r_intercept=args.r_intercept, r_capture=args.r_capture,
-                    )
-                else:
-                    mr = ModelRollout(
-                        args.ckpt, guard,
-                        r_intercept=args.r_intercept, r_capture=args.r_capture,
-                    )
             counts: Counter = Counter()
             cap_times, dvs, trigs = [], [], []
             for i in range(args.episodes):
-                outcome, t, dv, ntrig = run_episode(guard, planner, args.seed + i, args, mr)
+                (outcome, t, dv, ntrig, min_gb), log = by_key[(planner, guard, args.seed + i)]
                 if args.per_episode:
+                    fight = (f"  fought {log['fight_s']:5.1f}s in {log['engagements']} engagements"
+                             if log else "")
                     print(
-                        f"  seed {args.seed + i}  {outcome:<9} t {t:7.1f}s  "
-                        f"Δv_B {dv:6.2f} m/s",
+                        f"  {guard:<14} seed {args.seed + i}  {outcome:<9} t {t:7.1f}s  "
+                        f"Δv_B {dv:6.2f} m/s  min_gb {min_gb:7.1f} m{fight}",
                         flush=True,
                     )
                 counts[outcome] += 1

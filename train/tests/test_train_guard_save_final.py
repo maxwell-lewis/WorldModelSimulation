@@ -92,6 +92,36 @@ def test_moe_arch_round_trips_through_main_and_load_guard_net(tmp_path):
         assert net(state, onehot).shape == (5, 3)
 
 
+def test_dsmoe_arch_round_trips_through_main_and_load_guard_net(tmp_path):
+    """--arch dsmoe end to end, including the head list and shared width."""
+    from moe_guard import DeepSeekMoEGuardNet
+
+    out = _run(tmp_path, ["--arch", "dsmoe", "--n-experts", "6", "--top-k", "3",
+                          "--n-shared", "2", "--shared-hidden", "12",
+                          "--heads", "linear", "unit"])
+    net = load_guard_net(str(out))
+    assert isinstance(net, DeepSeekMoEGuardNet)
+    assert (net.n_experts, net.top_k, len(net.shared)) == (6, 3, 2)
+    assert net.heads == ("linear", "unit")
+    assert net.shared[0][0].out_features == 12
+    assert net.routed[0][0].out_features == 8
+
+    state = torch.randn(5, 18)
+    onehot = torch.eye(6)[torch.randint(0, 6, (5,))]
+    with torch.no_grad():
+        assert net(state, onehot).shape == (5, 3)
+
+
+def test_npz_cache_loads_the_same_pairs_as_the_jsonl(tmp_path):
+    data_dir = tmp_path / "data"
+    _write_tiny_corpus(data_dir)
+    s, o, u, e = train_guard.load_pairs(data_dir)
+    np.savez(tmp_path / "pairs.npz", states=s, onehots=o, u_gs=u, eps=e)
+    cached = train_guard.load_pairs(str(tmp_path / "pairs.npz"))
+    for a, b in zip((s, o, u, e), cached):
+        assert np.array_equal(a, b)
+
+
 def test_no_save_final_flag_writes_no_extra_file(tmp_path):
     out = _run(tmp_path, [])
     assert out.exists()
@@ -131,3 +161,103 @@ def test_save_final_holds_the_final_epoch_not_the_best_epoch(tmp_path):
     assert any(
         not torch.allclose(best_sd[k], final_sd[k]) for k in best_sd
     ), "best-val and final-epoch weights are identical; --save-final is not tracking the final model"
+
+
+def test_cache_pairs_matches_load_pairs_and_strides_within_episodes(tmp_path):
+    import cache_pairs
+
+    data_dir = tmp_path / "data"
+    _write_tiny_corpus(data_dir)
+    ref = train_guard.load_pairs(data_dir)
+    got = cache_pairs.convert([str(data_dir)])
+    for a, b in zip(ref, got):
+        assert np.array_equal(a, b)
+
+    # 6 steps -> 5 pairs per episode; stride 2 keeps pairs 0, 2, 4 of each
+    s2, o2, u2, e2 = cache_pairs.convert([str(data_dir)], stride=2)
+    keep = np.concatenate([np.arange(0, 5, 2) + 5 * i for i in range(12)])
+    assert np.array_equal(s2, ref[0][keep])
+    assert np.array_equal(u2, ref[2][keep])
+    assert np.array_equal(e2, ref[3][keep])
+
+
+def _range_corpus(n_far=900, n_near=100):
+    """One guard; Bandit `n_far` times at 1 km from Lady, `n_near` at 30 m."""
+    n = n_far + n_near
+    states = np.zeros((n, 18), dtype=np.float32)
+    states[:n_far, 0] = 1.0       # km
+    states[n_far:, 0] = 0.030
+    states[:, 13] = 0.5           # guard 500 m off on y
+    onehots = np.zeros((n, 6), dtype=np.float32)
+    onehots[:, 3] = 1.0
+    return states, onehots, n_far
+
+
+def test_range_balance_alpha_zero_is_uniform():
+    states, onehots, _ = _range_corpus()
+    w = train_guard.range_balance_weights(states, onehots, alpha=0.0)
+    assert np.allclose(w, 1.0 / len(states))
+
+
+def test_range_balance_alpha_one_gives_each_cell_equal_mass():
+    states, onehots, n_far = _range_corpus()
+    w = train_guard.range_balance_weights(states, onehots, alpha=1.0)
+    assert w.sum() == pytest.approx(1.0)
+    assert w[:n_far].sum() == pytest.approx(0.5)
+    assert w[n_far:].sum() == pytest.approx(0.5)
+    # the rare shell is upweighted by exactly the count ratio
+    assert w[-1] / w[0] == pytest.approx(9.0)
+
+
+def test_range_balance_partial_alpha_upweights_by_count_ratio_to_alpha():
+    states, onehots, _ = _range_corpus()
+    w = train_guard.range_balance_weights(states, onehots, alpha=0.5)
+    assert w[-1] / w[0] == pytest.approx(3.0)
+
+
+def test_range_balance_is_per_guard():
+    """Cells are keyed by guard: one geometry under two guards is two cells,
+    so a guard's rare ranges are measured against its own distribution."""
+    states, onehots, n_far = _range_corpus(n_far=900, n_near=900)
+    onehots[n_far:] = 0.0
+    onehots[n_far:, 5] = 1.0
+    states[n_far:, 0] = 1.0      # same geometry, different guard
+    w = train_guard.range_balance_weights(states[:1000], onehots[:1000], alpha=1.0)
+    # 900 of guard 3 and 100 of guard 5 in the same range cell: separate cells
+    assert w[:900].sum() == pytest.approx(0.5)
+    assert w[900:].sum() == pytest.approx(0.5)
+
+
+def test_range_balance_flag_runs_end_to_end(tmp_path, capsys):
+    out = _run(tmp_path, ["--range-balance", "0.5"])
+    assert out.exists()
+    assert "range balance alpha 0.5" in capsys.readouterr().out
+
+
+def test_cache_pairs_dense_within_keeps_every_close_step(tmp_path):
+    """Strided far from Lady, every step once the Bandit is inside R."""
+    import cache_pairs
+
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    # Bandit walks in along x: 1000 m ... 100 m, then 90 m ... 0 m. Guard far.
+    xs = [1000.0 - 100.0 * i for i in range(10)] + [90.0 - 10.0 * i for i in range(10)]
+    steps = [{"x_b": [x, 0, 0, 0, 0, 0], "x_l": [0.0] * 6,
+              "x_g": [0, 5000.0, 0, 0, 0, 0], "u_g": [0.01 * i, 0, 0],
+              "guard_policy": "sentinel"} for i, x in enumerate(xs)]
+    with open(data_dir / "episodes_0.jsonl", "w") as fh:
+        fh.write(json.dumps({"guard_policy": "sentinel", "seed": 0,
+                             "steps": steps}) + "\n")
+
+    s, _, u, _ = cache_pairs.convert([str(data_dir)], stride=5, dense_within=50.0)
+    kept_m = np.round(s[:, 0] * 1000.0).tolist()
+    # stride picks pairs 0, 5, 10, 15 (1000, 500, 90, 40 m); the shell adds
+    # every pair under 50 m (40 ... 10 m; the last step has no successor)
+    assert kept_m == [1000.0, 500.0, 90.0, 40.0, 30.0, 20.0, 10.0]
+    # each kept state still carries the action of ITS next step
+    kept_i = [0, 5, 10, 15, 16, 17, 18]
+    assert np.allclose(u[:, 0] * 0.05, [0.01 * (i + 1) for i in kept_i])
+
+    # without the flag the same call is the plain stride
+    plain = cache_pairs.convert([str(data_dir)], stride=5)[0]
+    assert np.round(plain[:, 0] * 1000.0).tolist() == [1000.0, 500.0, 90.0, 40.0]

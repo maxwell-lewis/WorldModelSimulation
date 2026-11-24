@@ -85,7 +85,7 @@ def main() -> None:
         apply_config(cfg, eargs)
         scores = []
         for i in range(args.tune_episodes):
-            outcome, t, _dv, _tr = run_episode(
+            outcome, t, _dv, _tr, _gb = run_episode(
                 guard, "sim", args.tune_seed + i, eargs, None
             )
             budget += 1
@@ -102,7 +102,7 @@ def main() -> None:
     counts: Counter = Counter()
     times = []
     for i in range(args.eval_episodes):
-        outcome, t, _dv, _tr = run_episode(guard, "sim", args.eval_seed + i, eargs, None)
+        outcome, t, _dv, _tr, _gb = run_episode(guard, "sim", args.eval_seed + i, eargs, None)
         counts[outcome] += 1
         if outcome == "capture":
             times.append(t)

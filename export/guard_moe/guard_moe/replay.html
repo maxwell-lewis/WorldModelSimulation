@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guard Replay</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e2e2dc;
+  --earth: #dfe7f1; --lady: #6b6b66; --bandit: #d1453b; --guard: #2f6fdb; --shadow: #e08a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151514; --panel: #1f1f1d; --ink: #ececea; --muted: #9a9a94; --line: #34342f;
+          --earth: #22303f; --lady: #b5b5ae; --bandit: #ff6b5e; --guard: #6aa0ff; --shadow: #ffb13b; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+       font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.sub { color: var(--muted); margin-bottom: 16px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 12px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wide { grid-column: 1 / -1; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.card h2 { font-size: 13px; margin: 0 0 6px; font-weight: 600; }
+.card .hint { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+canvas { width: 100%; display: block; touch-action: none; }
+.controls { display: flex; gap: 10px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+.controls input[type=range] { flex: 1; min-width: 160px; }
+button, select { font: inherit; color: var(--ink); background: var(--panel);
+                 border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <div class="sub" id="sub"></div>
+  <div class="stats" id="stats"></div>
+  <div class="legend">
+    <span><i style="background:var(--bandit)"></i>Bandit</span>
+    <span><i style="background:var(--lady)"></i>Lady</span>
+    <span><i style="background:var(--guard)"></i>real Guard</span>
+    <span><i style="background:var(--shadow)"></i>shadow Guard (model)</span>
+  </div>
+  <div class="controls">
+    <button id="play">Play</button>
+    <input type="range" id="slider" min="0" value="0">
+    <span id="clock" style="font-variant-numeric:tabular-nums"></span>
+    <select id="plane"><option value="0,1">LVLH x-y (radial, along-track)</option>
+      <option value="0,2">LVLH x-z</option><option value="1,2">LVLH y-z</option></select>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>Position relative to Lady (LVLH)</h2>
+      <p class="hint">Scroll to zoom, drag to pan, double-click to reset.</p>
+      <canvas id="track" height="440"></canvas></div>
+    <div class="card"><h2>Position in ECI (orbit plane)</h2>
+      <p class="hint">Reference orbit taken as equatorial. Zoom in to separate the craft.</p>
+      <canvas id="eci" height="440"></canvas></div>
+    <div class="card wide"><h2>Speed relative to Lady, m/s</h2>
+      <p class="hint">|v &minus; v<sub>Lady</sub>| in the LVLH frame.</p>
+      <canvas id="vel" height="240"></canvas></div>
+  </div>
+</main>
+<script>
+const D = __DATA__;
+const S = D.summary, N = D.t.length;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+document.getElementById("title").textContent = `${S.guard} guard vs ${S.bandit} Bandit, seed ${S.seed}`;
+document.getElementById("sub").textContent =
+  `${S.preset} preset, real outcome ${S.outcome} at ${S.t_end} s, model ${S.ckpt}`;
+const stats = [
+  [S.rms_pct + "%", "one-step thrust error (RMS)"],
+  [S.max_pct + "%", "worst single step"],
+  [S.min_gb_true + " m", "closest real Guard-Bandit"],
+  [S.min_gb_shadow + " m", "closest shadow Guard-Bandit"],
+  [S.shadow_intercept_t === null ? "no" : S.shadow_intercept_t + " s", "shadow guard intercepts"],
+  [S.drift_end + " m", "shadow vs real Guard at end"],
+];
+document.getElementById("stats").innerHTML =
+  stats.map(([v, k]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+
+function setup(c) {
+  const r = window.devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute("height");
+  c.width = w * r; c.height = h * r; c.style.height = h + "px";
+  const g = c.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0);
+  return [g, w, h];
+}
+
+const sub3 = (a, b) => a.map((p, i) => p.map((v, j) => v - b[i][j]));
+const REL = { b: sub3(D.b, D.l), g: sub3(D.g, D.l), s: sub3(D.s, D.l), l: D.l.map(() => [0, 0, 0]) };
+const VREL = { b: sub3(D.bv, D.lv), g: sub3(D.gv, D.lv), s: sub3(D.sv, D.lv) };
+
+function toEci(p, t) {
+  const th = D.n * t, c = Math.cos(th), s = Math.sin(th), r = D.r0 + p[0];
+  return [r * c - p[1] * s, r * s + p[1] * c, p[2]];
+}
+const ECI = {};
+for (const k of "blgs") ECI[k] = D[k].map((p, i) => toEci(p, D.t[i]));
+
+let cur = 0;
+const KEYS = [["b", "--bandit", []], ["g", "--guard", []], ["s", "--shadow", [5, 4]]];
+
+function spatial(id, pts, axes, opts) {
+  const c = document.getElementById(id);
+  const panel = { view: null };
+  const fit = () => {
+    if (opts.fit) return opts.fit();
+    const ax = axes();
+    let lo = [0, 0], hi = [0, 0];
+    for (const [k] of KEYS) for (const p of pts[k]) for (let a = 0; a < 2; a++) {
+      lo[a] = Math.min(lo[a], p[ax[a]]); hi[a] = Math.max(hi[a], p[ax[a]]);
+    }
+    return { cx: (lo[0] + hi[0]) / 2, cy: (lo[1] + hi[1]) / 2,
+             span: Math.max(hi[0] - lo[0], hi[1] - lo[1]) * 1.1 + 1 };
+  };
+  panel.reset = () => { panel.view = null; };
+  panel.draw = () => {
+    const [g, w, h] = setup(c), ax = axes();
+    if (!panel.view) panel.view = fit();
+    const v = panel.view, k = Math.min(w, h) / v.span;
+    panel.k = k;
+    const X = p => w / 2 + (p[ax[0]] - v.cx) * k, Y = p => h / 2 - (p[ax[1]] - v.cy) * k;
+    if (opts.under) opts.under(g, X, Y, k);
+    g.strokeStyle = css("--line"); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X([0, 0, 0]), 0); g.lineTo(X([0, 0, 0]), h);
+    g.moveTo(0, Y([0, 0, 0])); g.lineTo(w, Y([0, 0, 0])); g.stroke();
+    const trail = (arr, col, dash) => {
+      g.strokeStyle = col; g.setLineDash(dash); g.lineWidth = 1.6; g.beginPath();
+      for (let i = 0; i <= cur; i++) i ? g.lineTo(X(arr[i]), Y(arr[i])) : g.moveTo(X(arr[i]), Y(arr[i]));
+      g.stroke(); g.setLineDash([]);
+    };
+    if (opts.ladyTrail) trail(pts.l, css("--lady"), []);
+    for (const [key, col, dash] of KEYS) trail(pts[key], css(col), dash);
+    const dot = (p, col, r) => { g.fillStyle = col; g.beginPath(); g.arc(X(p), Y(p), r, 0, 7); g.fill(); };
+    dot(pts.l[cur], css("--lady"), 6); dot(pts.b[cur], css("--bandit"), 5);
+    dot(pts.g[cur], css("--guard"), 5); dot(pts.s[cur], css("--shadow"), 4);
+    const bar = Math.pow(10, Math.floor(Math.log10(v.span / 4)));
+    g.fillStyle = css("--muted"); g.strokeStyle = css("--muted"); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(12, h - 14); g.lineTo(12 + bar * k, h - 14); g.stroke();
+    g.font = "11px system-ui"; g.fillText(bar >= 1000 ? bar / 1000 + " km" : bar + " m", 12, h - 20);
+  };
+  c.addEventListener("wheel", e => {
+    e.preventDefault(); panel.view.span *= e.deltaY > 0 ? 1.25 : 1 / 1.25; panel.draw();
+  }, { passive: false });
+  let drag = null;
+  c.onpointerdown = e => { drag = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
+  c.onpointerup = () => drag = null;
+  c.onpointermove = e => {
+    if (!drag) return;
+    panel.view.cx -= (e.clientX - drag[0]) / panel.k; panel.view.cy += (e.clientY - drag[1]) / panel.k;
+    drag = [e.clientX, e.clientY]; panel.draw();
+  };
+  c.ondblclick = () => { panel.reset(); panel.draw(); };
+  return panel;
+}
+
+const planeAxes = () => document.getElementById("plane").value.split(",").map(Number);
+const track = spatial("track", REL, planeAxes, {});
+const eci = spatial("eci", ECI, () => [0, 1], {
+  ladyTrail: true,
+  fit: () => ({ cx: 0, cy: 0, span: 2.15 * D.r0 }),
+  under: (g, X, Y, k) => {
+    const o = [0, 0, 0];
+    g.fillStyle = css("--earth"); g.beginPath(); g.arc(X(o), Y(o), 6378e3 * k, 0, 7); g.fill();
+    g.strokeStyle = css("--line"); g.setLineDash([3, 4]); g.beginPath();
+    g.arc(X(o), Y(o), D.r0 * k, 0, 7); g.stroke(); g.setLineDash([]);
+  },
+});
+
+function drawSpeed() {
+  const c = document.getElementById("vel"), [g, w, h] = setup(c);
+  const L = 44, R = 8, T = 6, B = 18, tmax = D.t[N - 1] || 1;
+  const sp = {};
+  let hi = 0;
+  for (const [k] of KEYS) { sp[k] = VREL[k].map(v => Math.hypot(...v)); hi = Math.max(hi, ...sp[k]); }
+  hi = hi * 1.1 || 1;
+  const X = t => L + (w - L - R) * t / tmax, Y = v => T + (h - T - B) * (1 - v / hi);
+  const step = Math.pow(10, Math.floor(Math.log10(hi / 2)));
+  g.font = "10px system-ui"; g.fillStyle = css("--muted"); g.strokeStyle = css("--line"); g.lineWidth = 1;
+  for (let v = 0; v <= hi; v += step) {
+    g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - R, Y(v)); g.stroke();
+    g.fillText(+v.toFixed(3) + "", 2, Y(v) + 3);
+  }
+  g.fillText(tmax.toFixed(0) + " s", w - R - 30, h - 4); g.fillText("0", L, h - 4);
+  for (const [k, col, dash] of KEYS) {
+    g.strokeStyle = css(col); g.setLineDash(dash); g.lineWidth = 1.4; g.beginPath();
+    sp[k].forEach((v, i) => i ? g.lineTo(X(D.t[i]), Y(v)) : g.moveTo(X(D.t[i]), Y(v)));
+    g.stroke(); g.setLineDash([]);
+  }
+  g.strokeStyle = css("--ink"); g.globalAlpha = 0.4; g.beginPath();
+  g.moveTo(X(D.t[cur]), T); g.lineTo(X(D.t[cur]), h - B); g.stroke(); g.globalAlpha = 1;
+}
+
+function drawAll() {
+  track.draw(); eci.draw(); drawSpeed();
+  document.getElementById("clock").textContent = D.t[cur].toFixed(1) + " s";
+}
+
+const slider = document.getElementById("slider");
+slider.max = N - 1; slider.value = N - 1; cur = N - 1;
+slider.oninput = () => { cur = +slider.value; drawAll(); };
+document.getElementById("plane").onchange = () => { track.reset(); drawAll(); };
+let timer = null;
+document.getElementById("play").onclick = e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = "Play"; return; }
+  if (cur >= N - 1) cur = 0;
+  e.target.textContent = "Pause";
+  timer = setInterval(() => {
+    cur = Math.min(N - 1, cur + Math.max(1, Math.round(N / 600)));
+    slider.value = cur; drawAll();
+    if (cur >= N - 1) { clearInterval(timer); timer = null; e.target.textContent = "Play"; }
+  }, 16);
+};
+window.onresize = drawAll;
+drawAll();
+</script>
+</body>
+</html>

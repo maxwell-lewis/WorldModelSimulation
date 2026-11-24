@@ -523,6 +523,12 @@ checkpoints/v2_moe8_d3_best.pt --data ../data_wide10k_eval`; the routing
 matrix and collapse verdict come from `tools_route_matrix.py` with its
 checkpoint path pointed at the depth-3 file.
 
+> **Superseded (2026-10-13).** The loss-mismatch diagnosis in the next
+> paragraph, and caveat 2 above, are wrong. See "The DeepSeek-style MoE, and
+> what the ceiling actually was" below: the shipped depth-3 model scores
+> `zem_dg` R² 0.830 on its own training corpus and predicts `|u|` 0.955 on the
+> held-out one. It is not regressing to zero; it is memorising 90 trajectories.
+
 `zem_dg` R² stayed negative at every setting tried here. It is bang-bang —
 `|u| = 1.0` on all 87 016 of its samples — and MSE against a direction-only
 target regresses toward the conditional mean, which for a bang-bang law is
@@ -541,6 +547,327 @@ which peak early, so it is a poor proxy for the per-guard R² the gate
 actually measures; `train_guard.py --save-final` exists to make the
 final-epoch model scoreable alongside the best-val one for exactly this
 reason.
+
+### The DeepSeek-style MoE, and what the ceiling actually was
+
+`DeepSeekMoEGuardNet` (`moe_guard.py`, `--arch dsmoe`) restructures the MoE
+along DeepSeekMoE lines and adds output heads that can represent a jump:
+
+- **shared-expert isolation**: one always-on expert `MLP(24->192->192->3)` at
+  weight one;
+- **fine-grained routing**: 16 routed experts `MLP(24->128->128->3)`, top-5,
+  renormalised gate weights, same load-balance auxiliary;
+- **output heads**: the mixture produces a latent `z`, and a second gate blends
+  `linear` (`z`), `clip` (per-axis clamp to ±1) and `unit` (`z/|z|`) over it.
+  `unit` is discontinuous at `z = 0` — a smooth `z` crossing zero flips the
+  command outright, which is what a bang-bang law does at its switching
+  surface.
+
+145 157 active parameters, **1.05x** the dense net — inside the B1 budget, so
+the pre-registered gate applies unchanged. Everything below is best-val
+checkpoint, 40 epochs, scored on `data_wide10k_eval`.
+
+**The gate passes, on three seeds of three**, on the original corpus:
+
+| guard | dense | Switch MoE d2 | dsmoe, linear head | dsmoe, 3 heads (seed 0 / 1 / 2) |
+|---|---|---|---|---|
+| pd | 0.212 | 0.150 | 0.035 | 0.780 / 0.885 / 0.721 |
+| lqdg | 0.225 | 0.337 | -0.017 | 0.664 / 0.659 / 0.638 |
+| lqdg_defender | 0.345 | -0.234 | -0.504 | 0.517 / 0.646 / 0.584 |
+| sentinel | -0.161 | 0.115 | -0.135 | 0.637 / 0.660 / 0.577 |
+| lqdg_hybrid | 0.424 | 0.146 | -0.000 | 0.525 / 0.574 / 0.579 |
+| zem_dg | -0.701 | -0.367 | -1.064 | 0.140 / 0.032 / 0.147 |
+| ALL (aggregate RMS) | 50.0% | 48.9% | 55.5% | 31.4% / 29.5% / 32.7% |
+
+No collapse in any run (max share 8.1-8.9%, 16 of 16 routed experts live).
+`zem_dg` clears zero on every seed but by a margin (0.03-0.15) comparable to
+its seed spread; it is a pass, not a comfortable one.
+
+Three things the table establishes:
+
+1. **The DeepSeek structure alone does nothing.** With the linear head only,
+   the model is worse than the Switch MoE on five of six guards. Shared
+   experts and fine-grained routing are not what fixed this.
+2. **The heads are the fix, and both are needed.** Seed 0, `zem_dg` R²:
+   linear -1.064, linear+clip -0.117, linear+unit -0.417, all three +0.140.
+   `clip` carries the five per-axis-clipped guards (`pd` 0.035 -> 0.760);
+   `unit` is what gets `zem_dg` over zero.
+3. **The head gate finds the right form unsupervised.** Mean head weights on
+   the eval corpus: the five clipped guards put ~1.00 on `clip`; `zem_dg` puts
+   0.67 on `unit`, 0.31 on `clip`, 0.02 on `linear`. Nothing tells the model
+   which guard is bang-bang.
+
+#### The earlier diagnosis was wrong: it is trajectory diversity
+
+The section above blames `zem_dg` on an MSE/bang-bang mismatch that
+"regresses toward the conditional mean, near zero". Measured on the shipped
+`v2_moe8_d3_best.pt`:
+
+| guard | R² on `data_wide10k` (train) | R² on `data_wide10k_eval` | mean predicted `\|u\|`, eval |
+|---|---|---|---|
+| zem_dg | 0.830 | -0.080 | 0.955 (target 1.000) |
+| sentinel | 0.960 | 0.141 | 0.683 (target 0.705) |
+
+The model fits the law on its training trajectories and predicts a
+full-magnitude command off them. That is a generalisation gap, not a loss
+mismatch. The cause is the corpus: 3 721 865 pairs, but from **540 episodes —
+90 per guard** — sampled 0.2 s apart along each. Seed-to-seed validation MSE
+on a 54-episode split ranges 1.6e-2 to 5.9e-2 for the same reason.
+
+The direct test holds the pair count fixed and multiplies the trajectories:
+300 episodes per (guard, bandit) from seed 0, every 10th pair kept — 4 143 543
+pairs from 5 400 episodes (`data_wide10k_x10/pairs.npz`). Same eval corpus:
+
+| model | active | pd | lqdg | lqdg_def | sentinel | lqdg_hyb | zem_dg | agg. RMS |
+|---|---|---|---|---|---|---|---|---|
+| dense `GuardNet` | 1.00x | 0.985 | 0.975 | 0.970 | 0.909 | 0.927 | 0.489 | 15.3% |
+| Switch MoE d2 | 1.06x | 0.898 | 0.935 | 0.914 | 0.879 | 0.885 | 0.388 | 20.0% |
+| dsmoe, linear head | 1.05x | 0.963 | 0.900 | 0.928 | 0.890 | 0.897 | 0.380 | 18.6% |
+| dsmoe, 3 heads | 1.05x | 0.997 | 0.996 | 0.970 | 0.948 | 0.906 | 0.525 | 13.5% |
+| dsmoe, 3 heads + `--gate-geometry` | 1.05x | 0.998 | 0.998 | 0.992 | 0.966 | 0.964 | 0.551 | **12.2%** |
+
+**The unmodified dense net passes the gate on diverse data, and beats both
+MoEs that lack heads.** Aggregate RMS 50.0% -> 15.3% from data alone; the best
+architecture takes it to 12.2%. So the ordering of levers is: trajectory
+diversity (large), output heads (moderate, and the only thing that passes the
+gate on the thin corpus), mixture structure (none measurable). "Capacity, not
+routing, was the wide10k ceiling" above should be read in that light — the
+depth-3 gains were more memorisation capacity on a 540-episode corpus. One
+seed per row here; the 10x rows are not seed-replicated.
+
+`--gate-geometry` feeds the three inter-craft ranges (km and log10 metres) to
+both gates and not to the experts. Guard-agnostic. It helps on the 10x corpus
+and does nothing on the thin one (`zem_dg` 0.037, aggregate 32.4%).
+
+#### What is still not solved: the inside of the branch
+
+`sentinel` switches law at a Bandit-Lady range of 50 m. RMS error within 5 m
+of that surface, % of `u_clip`:
+
+| model | corpus | all | within 5 m of switch | > 50 m from it |
+|---|---|---|---|---|
+| dense `v2_guard6.pt` | thin | 58.4% | 47.7% | 60.9% |
+| dsmoe 3 heads | thin | 32.6% | 49.0% | 33.6% |
+| dsmoe 3 heads | 10x | 12.4% | 48.6% | 11.3% |
+| dsmoe 3 heads + geometry | 10x | 10.1% | 47.9% | 8.7% |
+
+**Nothing here moved it.** Every gain reported above is away from the switch.
+The best model's error by range locates the residue: 23.2% at 50-55 m, 64.7%
+at 45-50 m, 53.1% at 40-45 m, 34.7% at 25-40 m, against 3-11% beyond 100 m.
+The step across 50 m shows the model does place the boundary; what it cannot
+fit is the law on the *inside* — the intercept branch, 2 053 of 199 660 eval
+samples (1.0%) between 25 and 50 m. That is a sample-share problem under an
+unweighted MSE, and the indicated next experiment is to oversample or
+upweight the 25-50 m shell (or generate rollouts that dwell there), not
+another architecture. `lqdg_hybrid` near its 250/350 m hysteresis band sits
+at 22-24% on the 10x corpus against 4% away from it; that one carries hidden
+state and has a floor no memoryless model removes.
+
+#### Oversampling the shell: a partial result
+
+`train_guard.py --range-balance ALPHA` resamples the training set so that
+rare ranges are seen more often. Each pair is binned by guard and by
+(log10 Bandit-Lady range, log10 Guard-Bandit range) on a 24 x 24 grid, and
+drawn with probability proportional to `count(cell) ** -ALPHA` — 0 is uniform,
+1 gives every occupied cell equal mass. No guard threshold enters it.
+Validation stays unweighted.
+
+Three-head dsmoe with `--gate-geometry`, 10x corpus, seed 0, one run each.
+`sentinel` RMS as % of `u_clip`, by Bandit-Lady range:
+
+| range (m) | n | ALPHA 0 | ALPHA 0.5 | ALPHA 1.0 |
+|---|---|---|---|---|
+| 0-10 | 8 266 | 6.3 | 4.2 | 4.9 |
+| 10-25 | 2 783 | 14.6 | 12.9 | 13.7 |
+| 25-40 | 1 212 | 34.7 | 27.3 | 26.9 |
+| 40-45 | 378 | 53.1 | 43.3 | 40.7 |
+| 45-50 | 463 | 64.7 | 51.9 | 58.3 |
+| 50-55 | 500 | 23.2 | 28.6 | 28.9 |
+| 55-100 | 4 890 | 12-18 | 16-23 | 16-23 |
+| 200-500 | 34 145 | 3.3 | 3.7 | 8.3 |
+| 500-1000 | 7 043 | 5.1 | 14.3 | 16.3 |
+| 3000+ | 73 305 | 11.3 | 14.1 | 20.1 |
+
+| | ALPHA 0 | ALPHA 0.5 | ALPHA 1.0 |
+|---|---|---|---|
+| `sentinel` within 5 m of switch | 47.9% | 41.4% | 45.5% |
+| `sentinel` R² | 0.966 | 0.953 | 0.908 |
+| `zem_dg` R² | 0.551 | 0.555 | 0.456 |
+| aggregate RMS | 12.2% | 12.5% | 14.9% |
+| effective sample size | 3.7M | 1.45M | 29k |
+
+**It moves the shell and does not fix it.** At ALPHA 0.5 error inside the
+branch falls by about a fifth (25-50 m: 35-65% down to 27-52%) and is paid
+for everywhere outside it — `sentinel` overall gets *worse* (10.1% to 11.8%)
+because the far ranges hold the samples. ALPHA 1.0 collapses the effective
+sample size to 29 111 and loses on nearly every row. The gate still passes at
+both settings.
+
+Reweighting cannot add information: it replays the same few thousand shell
+samples more often. The 25-50 m shell is 1% of each `sentinel` rollout, so
+the 10x corpus holds roughly 7 000 thinned pairs there. The remaining lever
+is data that *dwells* in the shell — rollouts spawned inside 100 m, or the
+dense (unthinned) steps of the existing ones in that range — not a larger
+ALPHA. ALPHA 0.5 is a reasonable setting if the endgame matters more than the
+approach; it is not the default.
+
+#### Dense steps inside 100 m: the shell improves, the boundary blurs
+
+`cache_pairs.py --dense-within R` keeps every pair in which the Bandit is
+within R metres of the Lady or the Guard, whatever `--stride` says. Same 5 400
+episodes as the 10x corpus (seed 0), `--stride 10 --dense-within 100`:
+10.70M pairs against 4.14M, and 109 001 `sentinel` pairs in the 25-50 m shell
+against roughly 7 000. The states are the ones real approaches produce; no
+spawn range was changed.
+
+The dense corpus is 2.6x larger, so 40 epochs on it is 2.6x the gradient
+steps. The control is the thin corpus trained for 103 epochs. Three-head
+dsmoe with `--gate-geometry`, seed 0, one run each; `sentinel` RMS as % of
+`u_clip` by Bandit-Lady range:
+
+| range (m) | n | thin, 40 ep | thin, 103 ep | dense, 40 ep | dense + ALPHA 0.5 |
+|---|---|---|---|---|---|
+| 0-10 | 8 266 | 6.3 | 5.4 | 2.0 | 1.6 |
+| 10-25 | 2 783 | 14.6 | 14.2 | 11.5 | 11.3 |
+| 25-40 | 1 212 | 34.7 | 30.3 | 24.3 | 22.9 |
+| 40-45 | 378 | 53.1 | 46.4 | 32.7 | 25.6 |
+| 45-50 | 463 | 64.7 | 57.3 | 40.7 | 36.2 |
+| 50-55 | 500 | 23.2 | 24.0 | 36.4 | 38.5 |
+| 55-60 | 487 | 18.4 | 18.4 | 23.6 | 21.2 |
+| 75-100 | 3 019 | 12.1 | 10.3 | 9.8 | 7.2 |
+| 200-500 | 34 145 | 3.3 | 2.7 | 2.6 | 5.8 |
+| 1000-3000 | 47 841 | 5.6 | 2.8 | 3.7 | 5.0 |
+| 3000+ | 73 305 | 11.3 | 5.8 | 5.8 | 8.9 |
+
+| | thin, 40 ep | thin, 103 ep | dense, 40 ep | dense + ALPHA 0.5 |
+|---|---|---|---|---|
+| `sentinel` within 5 m of switch | 47.9% | 43.3% | 38.5% | 37.4% |
+| `sentinel` overall | 10.1% | 7.0% | 6.5% | 8.1% |
+| `lqdg_hybrid` within its band | 22.3% | 21.2% | 21.5% | 21.5% |
+| `zem_dg` R² | 0.551 | 0.551 | 0.566 | 0.524 |
+| aggregate RMS | 12.2% | 11.6% | 11.6% | 12.3% |
+
+Against the step-matched control:
+
+- **The far-range gain is training length, not data.** 3000+ m goes 11.3% to
+  5.8% on the thin corpus alone, and the aggregate reaches the same 11.6%.
+  The 40-epoch runs above were under-trained.
+- **The shell gain is the data.** 25-50 m falls from 30-57% to 24-41%, and
+  0-10 m from 5.4% to 2.0%. Longer training on thin data does not do that.
+- **It is paid for just outside the switch.** 50-55 m rises from 24.0% to
+  36.4%. With 16x the samples on the inside the fit no longer places a sharp
+  step at 50 m and misses the inner law; it spreads the transition over
+  roughly 45-55 m. Error within 5 m of the surface is 38.5% — better than
+  43.3%, nowhere near the 3-10% elsewhere.
+- Range balance on top of dense data buys a little more shell and gives the
+  far ranges back. Not worth it.
+
+The gate passes on every run in the table. So: more data inside the branch
+is the first thing that moved the inside of the branch, it is worth about a
+third there, and it does not change the aggregate. What remains at 45-55 m is
+not a sample-count problem any more. The head gate is a softmax over a
+32-unit MLP and the experts see positions in kilometres; a 50 m threshold is
+a feature at 0.05 in input units, and a smooth gate resolves it over metres,
+not centimetres. A sharper gate on `range_features` was the next lever; it
+is the subsection below. Spawning rollouts inside
+100 m was not tried: it needs a `gen-rollouts` flag and starts the Bandit
+near rest, which no approach in the eval set does.
+
+#### Learned range steps: the switch is placed, and the branch closes
+
+`--range-steps N` (`RangeSteps` in `moe_guard.py`) gives each of the three
+log10(1 + metres) inter-craft ranges N soft steps
+`sigmoid(beta * (log_range - theta))`, with `theta` and `beta` trained, and
+feeds them to the gates *and* the experts — so the latent itself can jump at
+a range, not just the routing. The 16 thresholds per range start evenly
+spread from ~2 m to ~20 km with `beta` 30 (a step ~25% of the range wide).
+No guard's threshold is built in. It adds 96 step parameters, and the 48
+extra inputs widen every expert's and gate's first layer: 188 645 active
+parameters, 1.36x the dense net, against 1.05x without it. The size-matched
+control below rules that width out as the cause.
+
+Three-head dsmoe, `--gate-geometry --range-steps 16`, each run step-matched
+to its baseline. `sentinel` RMS as % of `u_clip`:
+
+| range (m) | thin 103 ep | + steps | dense 40 ep | + steps, seed 0 | seed 1 | seed 2 |
+|---|---|---|---|---|---|---|
+| 0-10 | 5.4 | 2.8 | 2.0 | 1.4 | 2.2 | 1.7 |
+| 10-25 | 14.2 | 12.4 | 11.5 | 11.1 | 11.4 | 10.8 |
+| 25-40 | 30.3 | 20.5 | 24.3 | 15.1 | 17.8 | 14.8 |
+| 40-45 | 46.4 | 21.5 | 32.7 | 14.8 | 17.8 | 15.2 |
+| 45-50 | 57.3 | 24.3 | 40.7 | 15.8 | 18.0 | 15.3 |
+| 50-55 | 24.0 | 11.6 | 36.4 | 6.9 | 9.2 | 15.0 |
+| 55-60 | 18.4 | 6.5 | 23.6 | 3.5 | 5.4 | 9.1 |
+| 75-100 | 10.3 | 4.3 | 9.8 | 3.3 | 4.1 | 8.1 |
+| 200-500 | 2.7 | 2.5 | 2.6 | 1.1 | 1.4 | 2.9 |
+| 3000+ | 5.8 | 3.7 | 5.8 | 3.6 | 3.7 | 3.8 |
+
+| | thin 103 ep | + steps | dense 40 ep | + steps (seeds 0 / 1 / 2) |
+|---|---|---|---|---|
+| `sentinel` within 5 m of switch | 43.3% | 18.8% | 38.5% | 12.0 / 14.2 / 15.1% |
+| `sentinel` overall | 7.0% | 4.2% | 6.5% | 3.5 / 3.7 / 4.2% |
+| `lqdg_hybrid` within its band | 21.2% | 17.6% | 21.5% | 16.1 / 18.7 / 19.8% |
+| `zem_dg` R² | 0.551 | 0.568 | 0.566 | 0.555 / 0.499 / 0.560 |
+| aggregate RMS | 11.6% | 11.0% | 11.6% | 11.0 / 11.8 / 11.2% |
+
+The gate passes on every run, no expert collapse, no negative R².
+
+**This is the first change that closes the inside of the branch.** Error
+within 5 m of `sentinel`'s switch falls from 38.5% to 12-15% on all three
+seeds, and the 25-55 m shell from 24-41% to 7-18%. Unlike oversampling and
+unlike dense data alone, nothing outside is paid for it: every range row
+improves or holds. It works on the thin corpus too (43.3% to 18.8%); dense
+data and the steps stack.
+
+**The model found the thresholds itself.** In all three dense seeds one
+Bandit-Lady step has moved to 50 m with `beta` 1 000-2 800 (a transition
+under a metre wide), and one Guard-Bandit step to 249 m with `beta` 220-270
+— `lqdg_hybrid`'s 250 m hysteresis edge. Nothing in the initialisation is
+near either value with that sharpness. The 350 m edge was not picked up as
+sharply, and `lqdg_hybrid`'s band improves only modestly (21.5% to 16-20%):
+that one still carries hidden state no memoryless model sees.
+
+**It is not the extra width.** The 48 step features widen every first
+layer, 188 645 active parameters against 145 541. Control: no steps, widened
+to 188 389 active (`--hidden 148 --shared-hidden 220`), same dense corpus,
+three seeds. `sentinel` within 5 m of the switch: 40.4 / 38.5 / 39.0%, the
+45-50 m row 46.7 / 38.1 / 41.5% — indistinguishable from the 145 541-parameter
+model (38.5%, 40.7%). Aggregate 12.2 / 11.0 / 12.0%. The capacity alone buys
+nothing at the switch.
+
+What does not move: `zem_dg` (R² 0.50-0.57) and the aggregate (11.0-11.8%),
+which `zem_dg` dominates at ~38% RMS. That is a separate problem — the
+bang-bang direction itself — not a range switch.
+
+Reproduce:
+
+```bash
+# 10x-episode corpus (JSONL is ~4 GB per guard; convert and delete as you go)
+gen-rollouts --preset wide10k --guard <g> --bandit all --episodes 300 \
+    --seed 0 --out data_wide10k_x10/<g>
+cd train && python cache_pairs.py --data ../data_wide10k_x10/<g> \
+    --out ../data_wide10k_x10/<g>.npz --stride 10      # then concatenate
+
+# dense inside 100 m: add --dense-within 100 to the cache_pairs.py line above
+
+# range steps (best sentinel): add --range-steps 16 to the --gate-geometry run,
+# on --data ../data_wide10k_x10/pairs_dense100.npz
+
+# the gate-passing model on the original corpus
+python train_guard.py --arch dsmoe --data ../data_wide10k \
+    --out checkpoints/v2_dsmoe16_best.pt --n-experts 16 --top-k 5 \
+    --hidden 128 --shared-hidden 192 --depth 2 --epochs 40 --seed 0
+# best overall: same, --data ../data_wide10k_x10/pairs.npz --gate-geometry
+```
+
+`--data` accepts a `.npz` written by `cache_pairs.py`, and `--device cuda`
+runs an epoch in ~15 s. The runs above were on GPU; CPU runs with the same
+seed will not be bit-identical. Local checkpoints (not in the repository):
+`v2_dsmoe16_best.pt`, `v2_dsmoe16_x10_best.pt`, `v2_dsmoe16_x10_geo_best.pt`,
+`v2_guard6_x10.pt`, `v2_dsmoe16_x10_geo_e103_best.pt` (thin, 103 epochs),
+`v2_dsmoe16_x10_geo_dense100_best.pt`,
+`v2_dsmoe16_x10_steps16_dense100{,_s1,_s2}_best.pt`,
+`v2_dsmoe16_x10_steps16_e103_best.pt`. No CLI default was moved to any of them.
 
 ### A known defect in the likelihood
 
@@ -565,3 +892,163 @@ Restoring the normaliser is **not** a straightforward fix — tried, and coverag
 *fell* from 75.0% to 68.1% on a 60-episode subset. But the asymmetry is a
 consequence of an arbitrary formula choice, and should not be mistaken for a
 property of the guards.
+
+## Capture-seeking reward (`--reward race`, 2026-10-26)
+
+`eval_task.py --reward race` scores CEM candidates with the legacy rendezvous
+shaping, but swaps the static 26 m keep-out for a Guard threat that scales
+with closing speed (`threat`, `score_race`). A Guard that is parked or
+drifting away only counts inside 4 m of the intercept sphere, so a Guard
+sitting beside Lady does not hold the Bandit off the dock. The penalty is
+capped at `--threat-w`, far below a capture. The planner's intercept check now
+uses the segment minimum over each step, the same check the env uses.
+`--threat-replan 1` replans every step while the Guard threatens.
+`--dodge-seeds` adds four sideways-break seeds. `--workers N` runs episodes
+in parallel.
+
+    python train/eval_task.py --challenge wide10k --planners model \
+        --model-type physics --ckpt export/guard_moe/checkpoints/guard_moe.pt \
+        --reward race --threat-replan 1 --dodge-seeds \
+        --threat-pop 256 --threat-iters 6 --pass-window 40 --workers 10
+
+wide10k, GuardMoE world model, captures (5 seeds per guard; zem_dg 10):
+
+| | pd | lqdg | lqdg_defender | sentinel | lqdg_hybrid | zem_dg |
+|---|---|---|---|---|---|---|
+| legacy reward | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 1/10 |
+| race reward | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 2/10 |
+| true-sim planner, legacy | | | | | | 2/10 |
+| race + threat-pop 256 | | | | | | 3/10 |
+| race + threat-pop 256 + pass-window 40 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | **8/10** |
+| race + threat-pop 256 + pass-window 25 | | | | | | 7/10 |
+
+No timeouts in any race run. The model planner now matches the true-simulator
+planner on zem_dg. That puts the remaining losses on the planner's 10 s
+horizon, not on the reward or the model. zem_dg has the same thrust as the
+Bandit, so once it is closing it can copy every Bandit manoeuvre.
+
+The obvious fix fails. Penalising a small closest-approach miss projected past
+the horizon (`--cpa-w`) only turned intercepts into timeouts (1/10 captures,
+2-4 timeouts), so it is off by default.
+
+What does fix it is seeing the pass. The true-sim ceiling on seed 20000 shows
+the head-on pass is survivable only if the dodge starts 20-40 s before
+contact, well beyond a 10 s horizon. `--pass-window W` stretches the horizon
+past the predicted contact (`d_gb / closing + 10 s`, capped at
+`--pass-max-h` steps) whenever a closing Guard is under W seconds out, and
+replans every `--pass-replan` steps. No penalty is added: the planner just
+sees the intercept and the progress beyond it, so it does not turn cautious.
+`--threat-pop/--threat-iters` give CEM a bigger budget while threatened.
+
+With pass-window 40, zem_dg went from 3/10 to 8/10 captures (1 intercept, 1
+timeout); pass-window 25 gave 7/10 with no timeouts. The other five guards
+stay 5/5 with no timeouts. Sentinel's mean capture time rose from 801 s to
+898 s; the rest are within 30 s. Threatened plans with long horizons cost
+about 10 s each, so zem_dg runs are slow.
+
+## Dogfight mode (`--dogfight`, 2026-11-02)
+
+`dogfight.py` gives the planner two explicit modes. The Guard cannot be
+destroyed, so a dogfight is a fight for position: RACE flies at Lady, FIGHT
+(`score_fight`, `fight_seeds`) flies to make the Guard miss and open the range.
+
+The world model makes the choice. When a closing Guard is under
+`--fight-window` seconds from contact, both modes are planned, and each best
+plan is imagined forward against the learned Guard, followed by
+`--fight-home` seconds flying home (`PhysicsRollout.imagine_home`). Both are
+ranked by `home_value`, which only pays for reaching Lady alive, so FIGHT
+cannot win by hiding. `ModeArbiter` adds an entry margin (`--fight-margin`), a
+hold time (`--fight-dwell`) and a per-episode limit (`--fight-budget`).
+
+    python train/eval_task.py --challenge wide10k --planners model \
+        --model-type physics --ckpt export/guard_moe/checkpoints/guard_moe.pt \
+        --reward race --threat-replan 1 --dodge-seeds \
+        --threat-pop 256 --threat-iters 6 --pass-window 40 --dogfight --workers 10
+
+zem_dg, on top of pass-window 40 (seeds 21000-21019 were not used for tuning):
+
+| | capture | intercept | timeout | mean t_capture |
+|---|---|---|---|---|
+| seeds 20000-9, without | 8/10 | 1 | 1 | 735 s |
+| seeds 20000-9, dogfight | 9/10 | 0 | 1 | 740 s |
+| seeds 21000-19, without | 14/20 | 1 | 5 | 822 s |
+| seeds 21000-19, dogfight | 19/20 | 0 | 1 | 948 s |
+
+On the unseen seeds dogfight turned 6 failures into captures and 1 capture into
+a timeout (sign test on those 7, p = 0.125), so the gain is promising, not
+proven.
+
+The table above used an entry margin of 50 and no stay margin. That
+over-fought: on lqdg the planner fought 84-228 s on four of five seeds at a
+Guard that never came closer than 26 m, and lqdg mean capture time rose from
+798 s to 1094 s. FIGHT now has to win by `--fight-margin` to start and by
+`--fight-stay-margin` to continue; both default to 500.
+
+| margin (start = stay) | lqdg mean t_capture | zem_dg 21000-19 | zem_dg mean t_capture | longest zem_dg fight |
+|---|---|---|---|---|
+| 50, no stay margin | 1094 s | 19/20, 1 timeout | 948 s | 300 s |
+| 200 | 1020 s | 20/20 | 937 s | 100 s |
+| 500 (default) | 818 s | 20/20 | 955 s | 78 s |
+
+At margin 500 every guard captures 5/5 with no timeouts. Mean capture time,
+without dogfight then with: pd 789 -> 838 s, lqdg 798 -> 818 s,
+lqdg_defender 815 -> 804 s, sentinel 898 -> 868 s, lqdg_hybrid 790 -> 791 s.
+Most episodes against the other guards never fight; one pd seed fights 72 s.
+
+## PPO baseline (`ppo_baseline.py`, 2026-11-19)
+
+A model-free comparison point on the same wide10k challenge. PPO sees symlog
+relative positions and velocities of all three craft, a guard one-hot, the
+clock and the dock dwell, and holds each action for 5 ticks (1 s). Reward is
++10 capture, -10 intercept or timeout, plus undiscounted potential shaping
+(log and linear distance to Lady, dwell progress, a penalty inside 100 m of
+the Guard). A curriculum tightens the dock from 50 m to the real 1 m / 5 s;
+a stage ends at 50% capture. Training seeds start at 1,000,000.
+
+```
+python ppo_baseline.py train --steps 400000000 --out runs/ppo.pt
+python ppo_baseline.py eval --ckpt runs/ppo.pt --episodes 100 --seed 30000
+```
+
+Getting PPO to learn at all took six failed runs. Each failure, and its fix:
+
+1. Zeroing the potential at episode end paid `-phi0` on any ending, so
+   fleeing to a far timeout beat a capture. The true end potential is now kept.
+2. Discounted shaping `gamma*phi' - phi` paid `(1-gamma)|phi|` per step for
+   being far away. Shaping is now undiscounted.
+3. A timeout 30 minutes away was invisible at gamma 0.995. Gamma is now 0.999,
+   timeout is -10 and the curriculum was added.
+4. Value loss swamped the policy gradient through the shared clip. Rewards are
+   now scaled by the return std, and pi and v are clipped separately.
+5. About 5k gradient steps per 20M ticks was far too few. The run now uses
+   rollout 64, minibatch 1024 and 10 epochs.
+6. Action std collapsed from 0.6 to 0.01 of `u_max` and the run sat at stage 0
+   for 333M ticks. A std floor of 0.2 (`--min-std`) and entropy 0.005 fixed it.
+   Warm-started from that stalled run, it cleared all five curriculum stages
+   in 63M ticks.
+
+Final run: 400M env ticks, 2.2 h on 8 CPU threads, about 75k training episodes.
+
+PPO uses its deterministic mean action. The planner uses dogfight at margin 500.
+
+| guard | PPO, planner seeds | planner, same seeds | PPO, 100 seeds (30000+) |
+|---|---|---|---|
+| pd | 5/5, 986 s | 5/5, 838 s | 93 capture, 0 intercept, 7 timeout |
+| lqdg | 5/5, 1109 s | 5/5, 818 s | 88, 0, 12 |
+| lqdg_defender | 5/5, 942 s | 5/5, 804 s | 97, 0, 3 |
+| sentinel | 4/5, 1168 s | 5/5, 868 s | 79, 11, 10 |
+| lqdg_hybrid | 5/5, 1044 s | 5/5, 791 s | 97, 0, 3 |
+| zem_dg (21000-21019) | 4/20, 16 intercepts | 20/20, 955 s | 16, 77, 7 |
+
+Against the four reactive guards PPO is a serviceable policy. It docks
+13-35% slower than the planner and times out 3-12% of the time; it is never
+intercepted. Sentinel is where its misses start to include intercepts.
+Against zem_dg it loses outright: 77 of 100 episodes end in intercept, and on
+the 16 lost planner seeds the Guard closes to about 1 m.
+
+Beating zem_dg takes the race-or-fight decision. The planner makes it by
+imagining both futures against the learned Guard. PPO would have to find that
+behaviour by trial in an episode where most trials end in intercept.
+PPO is far cheaper to run: one MLP forward per second of flight, so 125
+episodes evaluate in about 6 s. The planner runs a 256 x 6 CEM search at each
+replan, twice when contested.

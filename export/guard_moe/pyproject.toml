@@ -1,0 +1,19 @@
+[project]
+name = "guard-moe"
+version = "1.0.0"
+description = "Mixture-of-experts model of the Guard's control law in the Lady-Bandit-Guard game"
+requires-python = ">=3.10"
+dependencies = ["numpy", "torch"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["guard_moe"]
+
+[tool.setuptools.package-data]
+guard_moe = ["replay.html"]
