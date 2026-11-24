@@ -28,8 +28,9 @@ OLDEST messages, which removes the user prompt; the qwen template then fails
 every request with "no user query found in messages" (HTTP 500). ``query``
 therefore trims on the client before each call (``fit_context``): old tool
 results become short stubs, then whole old turns are dropped, and the system
-prompt and user prompt are never touched. An HTTP 500 gets one harder trim and
-a single retry, in case the token estimate ran low.
+prompt and user prompt are never touched. An HTTP 500 gets a single retry,
+after a harder trim when there is anything to trim (the estimate may have run
+low, or the model emitted a malformed tool call).
 """
 from __future__ import annotations
 
@@ -263,7 +264,7 @@ def fit_context(messages: list[dict], tools: list[dict] | None, num_ctx: int,
 
 
 def _chat_fitted(model: str | None, messages: list[dict], specs: list[dict]) -> dict:
-    """``chat`` after fitting the context; one harder trim + retry on HTTP 500."""
+    """``chat`` after fitting the context; one retry on HTTP 500 (trimming harder first)."""
     num_ctx = _num_ctx()
     n = fit_context(messages, specs or None, num_ctx)
     if n:
@@ -272,9 +273,14 @@ def _chat_fitted(model: str | None, messages: list[dict], specs: list[dict]) -> 
     try:
         return chat(model, messages, specs or None)
     except urllib.error.HTTPError as e:
-        if e.code != 500 or fit_context(messages, specs or None, num_ctx, shrink=0.5) == 0:
+        if e.code != 500:
             raise
-        print("[llm_backend] HTTP 500: trimmed harder, retrying once", file=sys.stderr, flush=True)
+        # A 500 is either a context the estimate let through (trim harder) or
+        # a malformed tool call from the model (its output varies between
+        # attempts), so retry once either way.
+        n = fit_context(messages, specs or None, num_ctx, shrink=0.5)
+        print(f"[llm_backend] HTTP 500: {'trimmed harder, ' if n else ''}retrying once",
+              file=sys.stderr, flush=True)
         return chat(model, messages, specs or None)
 
 

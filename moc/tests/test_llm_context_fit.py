@@ -156,7 +156,10 @@ def main() -> int:
     check("retry: finished normally", type(out[-1]).__name__ == "ResultMessage"
           and out[-1].result == "done")
 
+    n500 = [0]
+
     def always_500(model, messages, tools=None):
+        n500[0] += 1
         raise urllib.error.HTTPError("u", 500, "Internal Server Error", {}, None)
 
     tiny = _conv(0, 0)
@@ -166,7 +169,33 @@ def main() -> int:
             asyncio.run(_collect(lb._run(tiny, opts2)))
         except urllib.error.HTTPError:
             raised = True
-    check("retry: nothing to trim -> error propagates", raised)
+    check("retry: persistent 500 propagates after exactly one retry", raised and n500[0] == 2)
+
+    # A malformed tool call early in a run (nothing to trim) is still retried:
+    # the model's output varies between attempts.
+    early = []
+
+    def flaky_early(model, messages, tools=None):
+        early.append(1)
+        if len(early) == 1:
+            raise urllib.error.HTTPError("u", 500, "Internal Server Error", {}, None)
+        return {"content": "ok"}
+
+    with patch("agent.llm_backend.chat", flaky_early):
+        out = asyncio.run(_collect(lb._run(_conv(0, 0), opts2)))
+    check("retry: early 500 with nothing to trim is retried", len(early) == 2
+          and out[-1].result == "ok")
+
+    def not_found(model, messages, tools=None):
+        raise urllib.error.HTTPError("u", 404, "Not Found", {}, None)
+
+    raised = False
+    with patch("agent.llm_backend.chat", not_found):
+        try:
+            asyncio.run(_collect(lb._run(_conv(0, 0), opts2)))
+        except urllib.error.HTTPError:
+            raised = True
+    check("retry: non-500 errors are not retried", raised)
 
     print("\nALL PASS" if not fails else f"\n{fails} FAILED")
     return 1 if fails else 0
