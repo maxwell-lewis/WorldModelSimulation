@@ -6,6 +6,7 @@
 pub mod gare;
 pub mod eta;
 pub mod global;
+pub mod hj_reachability;
 pub mod lqdg;
 pub mod lqdg_defender;
 pub mod lqdg_hybrid;
@@ -83,11 +84,23 @@ pub fn make_guard(
                 serde_json::from_value(params.clone()).map_err(|e| e.to_string())?;
             Ok(Box::new(ZemDgGuard::new(p)?))
         }
+        "hj_reachability" => {
+            let p: hj_reachability::HjReachabilityParams =
+                serde_json::from_value(params.clone()).map_err(|e| e.to_string())?;
+            Ok(Box::new(hj_reachability::HjReachabilityGuard::new(p)?))
+        }
         other => Err(format!(
             "unknown guard policy {other:?}; known: pd, lqdg, lqdg_defender, sentinel, \
-             lqdg_hybrid, zem_dg"
+             lqdg_hybrid, zem_dg, hj_reachability"
         )),
     }
+}
+
+/// The Mixture-of-Claws scenario guards. `hj_reachability` is constructible
+/// through `make_guard` but kept out of `known_policies`, which is the
+/// world-model guard bank (rollout generation and model one-hot width).
+pub fn moc_policies() -> &'static [&'static str] {
+    &["pd", "lqdg", "lqdg_defender", "lqdg_hybrid", "hj_reachability"]
 }
 
 pub fn known_policies() -> &'static [&'static str] {

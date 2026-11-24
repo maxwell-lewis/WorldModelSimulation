@@ -14,3 +14,16 @@ data_wide10k_eval/
 
 # Replay bundles — regenerate with train/record_replay.py
 train/replay_*.json
+data_wide10k_x10/
+
+# Mixture-of-Claws agent stack (moc/): live agent memory and run dumps.
+# oracle_results/ and bo_results/ stay tracked (BO reads its targets there).
+moc/playbook.json
+moc/hero_trajectories.json
+moc/benchmark_results*.json
+moc/bench_log_*.txt
+
+# guard_moe export: archives are rebuilt from export/guard_moe/; build metadata.
+export/*.zip
+export/*.tar.xz
+export/guard_moe/guard_moe.egg-info/

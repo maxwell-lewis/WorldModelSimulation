@@ -402,9 +402,127 @@ impl PyEnv {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Mixture-of-Claws simulator (lbg-moc): MPC + ECBF Bandit, passive Lady.
+// Params cross as JSON so a Python `Params` dataclass maps field-for-field.
+// ---------------------------------------------------------------------------
+
+fn moc_params(params_json: &str) -> PyResult<lbg_moc::MocParams> {
+    serde_json::from_str(params_json).map_err(|e| PyValueError::new_err(format!("MoC params: {e}")))
+}
+
+fn vec3_arg(v: &[f64], what: &str) -> PyResult<Vec3> {
+    if v.len() != 3 {
+        return Err(PyValueError::new_err(format!("{what} must have 3 elements")));
+    }
+    Ok(Vec3::new(v[0], v[1], v[2]))
+}
+
+/// Run one MoC closed loop. Returns a dict with X_B/X_L/X_G (lists of
+/// 6-vectors), U_B, d_BL, d_BG, cbf_active, qp_failures and score.
+#[pyfunction]
+fn moc_simulate<'py>(
+    py: Python<'py>,
+    params_json: &str,
+    b0: Vec<f64>,
+    l0: Vec<f64>,
+    g0: Vec<f64>,
+) -> PyResult<Bound<'py, PyDict>> {
+    let p = moc_params(params_json)?;
+    let (b0, l0, g0) = (parse_x6(b0)?, parse_x6(l0)?, parse_x6(g0)?);
+    let (logs, score) = py
+        .detach(|| lbg_moc::simulate(&p, &b0, &l0, &g0))
+        .map_err(PyValueError::new_err)?;
+    let d = PyDict::new(py);
+    d.set_item("X_B", logs.x_b)?;
+    d.set_item("X_L", logs.x_l)?;
+    d.set_item("X_G", logs.x_g)?;
+    d.set_item("U_B", logs.u_b)?;
+    d.set_item("d_BL", logs.d_bl)?;
+    d.set_item("d_BG", logs.d_bg)?;
+    d.set_item("cbf_active", logs.cbf_active)?;
+    d.set_item("qp_failures", logs.qp_failures)?;
+    d.set_item("score", score)?;
+    Ok(d)
+}
+
+/// One MPC solve: Lady target stack (6*Hp) and Guard prediction supplied by
+/// the caller. Returns dict(z, ok, dim_u, dim_s, x_pred).
+#[pyfunction]
+fn moc_mpc_step<'py>(
+    py: Python<'py>,
+    params_json: &str,
+    x_b: Vec<f64>,
+    target: Vec<f64>,
+    xg_pred: Vec<Vec<f64>>,
+    u_prev: Vec<f64>,
+    kkoz: usize,
+) -> PyResult<Bound<'py, PyDict>> {
+    let p = moc_params(params_json)?;
+    let x_b = parse_x6(x_b)?;
+    let xg: Vec<Vec6> = xg_pred.into_iter().map(parse_x6).collect::<PyResult<_>>()?;
+    let u_prev = vec3_arg(&u_prev, "u_prev")?;
+    let target = nalgebra::DVector::from_vec(target);
+    let (z, ok, dim_u, dim_s, x_pred) =
+        lbg_moc::mpc_step(&p, &x_b, &target, &xg, &u_prev, kkoz).map_err(PyValueError::new_err)?;
+    let d = PyDict::new(py);
+    d.set_item("z", z.as_slice().to_vec())?;
+    d.set_item("ok", ok)?;
+    d.set_item("dim_u", dim_u)?;
+    d.set_item("dim_s", dim_s)?;
+    d.set_item("x_pred", x_pred.as_slice().to_vec())?;
+    Ok(d)
+}
+
+/// Exact ECBF projection: min ||u - u_cmd||^2 s.t. n^T u >= rhs, |u_i| <= u_max.
+#[pyfunction]
+fn moc_cbf_project(u_cmd: Vec<f64>, n_hat: Vec<f64>, rhs: f64, u_max: f64) -> PyResult<[f64; 3]> {
+    let u = lbg_moc::cbf_project(&vec3_arg(&u_cmd, "u_cmd")?, &vec3_arg(&n_hat, "n_hat")?, rhs, u_max);
+    Ok([u[0], u[1], u[2]])
+}
+
+/// Predicted Guard states (Hp of them) for the MoC guard named in params.
+#[pyfunction]
+fn moc_predict_guard(
+    params_json: &str,
+    x_b: Vec<f64>,
+    x_l: Vec<f64>,
+    x_g: Vec<f64>,
+) -> PyResult<Vec<[f64; 6]>> {
+    let p = moc_params(params_json)?;
+    let guard = lbg_moc::build_guard(&p).map_err(PyValueError::new_err)?;
+    let (a_d, b_d) = lbg_dynamics::hcw_discretized(p.n_mean_motion(), p.dt);
+    let h = guard.predict_horizon(&parse_x6(x_b)?, &parse_x6(x_l)?, &parse_x6(x_g)?, &a_d, &b_d, p.Hp);
+    Ok(h.iter().map(vec6_to_py).collect())
+}
+
+/// Guard description (gains, gamma_used, ...) for the MoC guard in params.
+#[pyfunction]
+fn moc_describe_guard(params_json: &str) -> PyResult<String> {
+    let p = moc_params(params_json)?;
+    let guard = lbg_moc::build_guard(&p).map_err(PyValueError::new_err)?;
+    Ok(guard.describe().to_string())
+}
+
+/// ZOH-discretized HCW matrices (A_d 6x6, B_d 6x3) as nested lists.
+#[pyfunction]
+fn hcw_discretized(n: f64, dt: f64) -> (Vec<[f64; 6]>, Vec<[f64; 3]>) {
+    let (a, b) = lbg_dynamics::hcw_discretized(n, dt);
+    let a_rows = (0..6).map(|i| [a[(i, 0)], a[(i, 1)], a[(i, 2)], a[(i, 3)], a[(i, 4)], a[(i, 5)]]).collect();
+    let b_rows = (0..6).map(|i| [b[(i, 0)], b[(i, 1)], b[(i, 2)]]).collect();
+    (a_rows, b_rows)
+}
+
 #[pymodule]
 fn lbg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyEnv>()?;
+    m.add_function(wrap_pyfunction!(moc_simulate, m)?)?;
+    m.add_function(wrap_pyfunction!(moc_mpc_step, m)?)?;
+    m.add_function(wrap_pyfunction!(moc_cbf_project, m)?)?;
+    m.add_function(wrap_pyfunction!(moc_predict_guard, m)?)?;
+    m.add_function(wrap_pyfunction!(moc_describe_guard, m)?)?;
+    m.add_function(wrap_pyfunction!(hcw_discretized, m)?)?;
+    m.add("MOC_GUARD_POLICIES", lbg_policies::moc_policies().to_vec())?;
     m.add("KNOWN_GUARD_POLICIES", lbg_policies::known_policies().to_vec())?;
     Ok(())
 }

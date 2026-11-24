@@ -13,8 +13,14 @@
 //! `engage_off` (> engage_on) → back to defender. The band between the two
 //! thresholds is the hysteresis region where the current mode persists.
 //!
-//! No Python reference implementation exists for this policy — validated
-//! behaviorally (mode switching, hysteresis, clip), like `sentinel`.
+//! Two opt-in fields reproduce the Mixture-of-Claws Python reference
+//! (`MetaAgentTest/lbg_core/guard_lqdg_hybrid.py`): `closing_threshold`
+//! gates defender -> intercept on the Bandit closing on Lady
+//! (`unit(r_L - r_B) . v_B > threshold`), and `freeze_predict_mode` holds the
+//! current mode across `predict_horizon` instead of re-running hysteresis in
+//! the rollout. Both default off, so the world-model guard bank is unchanged.
+//! The MoC simulator passes engage_on 200, engage_off 300, threshold 0.5 and
+//! a frozen prediction mode.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -41,6 +47,11 @@ pub struct LqdgHybridParams {
     /// Guard–Bandit range above which the Guard returns to the defender
     /// objective, m. Must exceed `engage_on` (hysteresis band).
     pub engage_off: f64,
+    /// Bandit-toward-Lady closing speed (m/s) that must also be exceeded to
+    /// enter interception. `None` disables the gate.
+    pub closing_threshold: Option<f64>,
+    /// Hold the current mode for the whole prediction horizon.
+    pub freeze_predict_mode: bool,
     pub n_mean_motion: Option<f64>,
     pub dt: f64,
     pub altitude_km: f64,
@@ -60,6 +71,8 @@ impl Default for LqdgHybridParams {
             alpha: 0.4,
             engage_on: 250.0,
             engage_off: 350.0,
+            closing_threshold: None,
+            freeze_predict_mode: false,
             n_mean_motion: None,
             dt: 0.2,
             altitude_km: 400.0,
@@ -128,14 +141,24 @@ impl LqdgHybridGuard {
         })
     }
 
-    /// Hysteresis update given the current Guard–Bandit range.
-    fn next_mode(&self, current: bool, d_gb: f64) -> bool {
-        if d_gb < self.p.engage_on {
-            true
-        } else if d_gb > self.p.engage_off {
-            false
+    /// Hysteresis update given the current Guard–Bandit range and the
+    /// Bandit's closing speed on Lady.
+    fn next_mode(&self, current: bool, d_gb: f64, closing: f64) -> bool {
+        if current {
+            d_gb <= self.p.engage_off
         } else {
-            current
+            d_gb < self.p.engage_on && self.p.closing_threshold.map_or(true, |c| closing > c)
+        }
+    }
+
+    /// `unit(r_L - r_B) . v_B`, zero when Bandit sits on Lady.
+    fn closing(x_b: &Vec6, x_l: &Vec6) -> f64 {
+        let bl = x_l.fixed_rows::<3>(0) - x_b.fixed_rows::<3>(0);
+        let norm = bl.norm();
+        if norm < 1e-9 {
+            0.0
+        } else {
+            (bl / norm).dot(&x_b.fixed_rows::<3>(3))
         }
     }
 
@@ -161,7 +184,11 @@ impl GuardPolicy for LqdgHybridGuard {
 
     fn compute_acceleration(&self, x_b: &Vec6, x_l: &Vec6, x_g: &Vec6, _t: f64) -> Vec3 {
         let d_gb = (x_b.fixed_rows::<3>(0) - x_g.fixed_rows::<3>(0)).norm();
-        let mode = self.next_mode(self.intercepting.load(Ordering::Relaxed), d_gb);
+        let mode = self.next_mode(
+            self.intercepting.load(Ordering::Relaxed),
+            d_gb,
+            Self::closing(x_b, x_l),
+        );
         self.intercepting.store(mode, Ordering::Relaxed);
         self.law(mode, x_b, x_l, x_g)
     }
@@ -184,8 +211,10 @@ impl GuardPolicy for LqdgHybridGuard {
         let mut out = Vec::with_capacity(hp);
         for _ in 0..hp {
             xl = a_d * xl;
-            let d_gb = (x_b_frozen.fixed_rows::<3>(0) - xg.fixed_rows::<3>(0)).norm();
-            mode = self.next_mode(mode, d_gb);
+            if !self.p.freeze_predict_mode {
+                let d_gb = (x_b_frozen.fixed_rows::<3>(0) - xg.fixed_rows::<3>(0)).norm();
+                mode = self.next_mode(mode, d_gb, Self::closing(&x_b_frozen, &xl));
+            }
             let u = self.law(mode, &x_b_frozen, &xl, &xg);
             xg = a_d * xg + b_d * u;
             out.push(xg);
@@ -199,6 +228,8 @@ impl GuardPolicy for LqdgHybridGuard {
             "alpha": self.p.alpha,
             "engage_on": self.p.engage_on,
             "engage_off": self.p.engage_off,
+            "closing_threshold": self.p.closing_threshold,
+            "freeze_predict_mode": self.p.freeze_predict_mode,
             "rG_diag": self.p.rg_diag,
             "rB_diag_defender": self.p.rb_diag_defender,
             "rB_diag_direct": self.p.rb_diag_direct,
@@ -277,6 +308,55 @@ mod tests {
         let h = g.predict_horizon(&x_b, &x_l, &x_g, &a_d, &b_d, 50);
         assert_eq!(h.len(), 50);
         assert!(h.iter().all(|s| s.iter().all(|v| v.is_finite())));
+    }
+
+    fn moc_guard() -> LqdgHybridGuard {
+        LqdgHybridGuard::new(LqdgHybridParams {
+            engage_on: 200.0,
+            engage_off: 300.0,
+            closing_threshold: Some(0.5),
+            freeze_predict_mode: true,
+            ..Default::default()
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn closing_gate_blocks_a_loitering_bandit() {
+        let g = moc_guard();
+        let x_l = Vec6::new(500.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        let x_g = Vec6::zeros();
+        // In range (d_GB = 100) but moving away from Lady: stays defender.
+        let away = Vec6::new(100.0, 0.0, 0.0, -1.0, 0.0, 0.0);
+        g.compute_acceleration(&away, &x_l, &x_g, 0.0);
+        assert!(!g.is_intercepting());
+        // Same range, closing on Lady at 1 m/s > 0.5: engages.
+        let closing = Vec6::new(100.0, 0.0, 0.0, 1.0, 0.0, 0.0);
+        g.compute_acceleration(&closing, &x_l, &x_g, 0.0);
+        assert!(g.is_intercepting());
+        // Once engaged, the gate does not apply to staying engaged.
+        g.compute_acceleration(&away, &x_l, &x_g, 0.0);
+        assert!(g.is_intercepting());
+    }
+
+    #[test]
+    fn frozen_prediction_holds_the_current_mode() {
+        let g = moc_guard();
+        let n = mean_motion(400.0);
+        let (a_d, b_d) = hcw_discretized(n, 0.2);
+        // Defender mode, Guard starting well inside engage_on of a frozen
+        // Bandit: an unfrozen rollout would switch, a frozen one must not.
+        let x_b = Vec6::new(150.0, 0.0, 0.0, 1.0, 0.0, 0.0);
+        let x_l = Vec6::new(800.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        let x_g = Vec6::zeros();
+        let h = g.predict_horizon(&x_b, &x_l, &x_g, &a_d, &b_d, 20);
+        let mut xg = x_g;
+        let mut xl = x_l;
+        for s in &h {
+            xl = a_d * xl;
+            xg = a_d * xg + b_d * g.law(false, &x_b, &xl, &xg);
+            assert_eq!(*s, xg);
+        }
     }
 
     #[test]
