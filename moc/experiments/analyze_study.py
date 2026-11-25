@@ -430,78 +430,137 @@ def _bo_best_dbl(scen: str) -> float | None:
     return best
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson score interval for k successes out of n (0..1)."""
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    den = 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / den
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / den
+    return (max(0.0, mid - half), min(1.0, mid + half))
+
+
+def _rate(k: int, n: int) -> str:
+    lo, hi = wilson(k, n)
+    return f"{k}/{n} [{lo:.2f}–{hi:.2f}]" if n else "—"
+
+
+def _model_tag() -> str:
+    import os
+    return os.environ.get("MOC_MODEL") or "local Ollama qwen 3.8 27B Q2_K (default MOC_MODEL)"
+
+
 def build_report(summary: dict, scenarios: list[str], oracle: dict) -> str:
+    """REPORT.md. Every claim in the prose is computed from the data below it."""
     import datetime
     L: list[str] = []
     A = L.append
+    cells = {(s, c): summary["scenarios"][s]["conditions"][c]
+             for s in scenarios for c in CONDITIONS}
+    n_runs = sum(c["n_reps"] for c in cells.values())
+    reps = sorted({c["n_reps"] for c in cells.values()})
+    nomem = [c for c in CONDITIONS if c != "router_with_playbook"]
+    pb = "router_with_playbook"
+    n_dropped = sum(INVALID_DROPPED.values())
+
+    # Per-scenario comparison of the best agent condition with BO (feasible bar).
+    bo_wins, agent_wins, ties, none_reached = [], [], [], []
+    for s in scenarios:
+        bc, bm = _best_agent(summary["scenarios"][s], "sims_to_feasible",
+                             "n_reached_feasible")
+        bo_f, _, _ = _bo_median_s2f(s)
+        try:
+            bo_v = float(bo_f)
+        except ValueError:
+            bo_v = None
+        if bc is None:
+            none_reached.append(s)
+            if bo_v is not None:
+                bo_wins.append(s)
+        elif bo_v is None or bm < bo_v:
+            agent_wins.append((s, bc, bm, bo_v))
+        elif bm > bo_v:
+            bo_wins.append(s)
+        else:
+            ties.append(s)
+    nomem_k = sum(cells[(s, c)]["n_reached_feasible"] for s in scenarios for c in nomem)
+    nomem_n = sum(cells[(s, c)]["n_reps"] for s in scenarios for c in nomem)
+    pb_won = [s for s in scenarios
+              if cells[(s, pb)]["n_reps"]
+              and cells[(s, pb)]["n_reached_feasible"] > cells[(s, pb)]["n_reps"] / 2]
+    bo_feas = [s for s in scenarios if _bo_median_s2f(s)[1] > _bo_median_s2f(s)[2] / 2]
+
     A("# LBG Sample-Efficiency Study — Agent vs. Bayesian Optimization vs. Oracle")
     A("")
-    A(f"_Generated {datetime.date.today().isoformat()} from the complete run set "
-      f"in `results/agent_runs/` (250 agent runs), `bo_results/` (5 seeds × 5 "
-      f"scenarios), and `oracle_results/summary.json`._")
+    A(f"_Generated {datetime.date.today().isoformat()} by `experiments/analyze_study.py` "
+      f"from `results/agent_runs/` ({n_runs} valid agent runs over {len(cells)} "
+      f"scenario×condition cells), `bo_results/` and `oracle_results/summary.json`. "
+      f"All prose below is computed from the tables._")
     A("")
     A("## TL;DR")
     A("")
     A("- **Headline metric: sims-to-feasible** — first `lbg_simulate` call that "
       f"satisfies the mission objective (Bandit within {D_BL_GOAL:g} m of the "
-      "Lady while keeping Bandit–Guard ≥ 80 m). The currency is **simulator "
-      "calls**, not LLM turns.")
-    A("- The **agent reaches feasibility fast and reliably**: the best agent "
-      "condition reaches ≤5 m in a single-digit-to-~20 simulation median on every "
-      "scenario, generally **beating the BO baseline**, which needs tens of "
-      "simulations and fails to reach feasibility at all on two scenarios.")
-    A("- The **persistent playbook (`router_with_playbook`) is the strongest "
-      "configuration**: after one cold solve it banks the winning config and "
-      "later reps replay it, reaching feasibility in ~3–5 sims on most scenarios. "
-      "This is cross-run test-time memory, not per-run reasoning.")
-    A("- At the much stricter **0.5 m intercept**, only the playbook condition "
-      "wins a majority (on `lqdg_defender_easy` and `lqdg_defender_hard`); the "
-      "no-memory conditions reach feasibility but rarely tighten to 0.5 m, where "
-      "BO is competitive. See the secondary table.")
+      "Lady while keeping Bandit–Guard ≥ 80 m). Currency = **simulator calls**.")
+    A(f"- **BO** reaches feasibility in a majority of seeds on {len(bo_feas)}/"
+      f"{len(scenarios)} scenarios. The best agent condition is faster than BO on "
+      f"{len(agent_wins)}/{len(scenarios)} scenarios"
+      + (" (" + ", ".join(f"`{s}`: {COND_LABEL[c]} {m:.0f} vs BO "
+                          + (f"{b:.0f}" if b is not None else "never")
+                          for s, c, m, b in agent_wins) + ")" if agent_wins else "")
+      + f"; BO is faster or the agent never reaches it on {len(bo_wins)}"
+      + (f", ties on {len(ties)}" if ties else "") + ".")
+    lo, hi = wilson(nomem_k, nomem_n)
+    A(f"- **Without memory the agent rarely solves a scenario cold**: pooled over the "
+      f"four no-playbook conditions, {nomem_k}/{nomem_n} runs reach feasibility "
+      f"({nomem_k / max(nomem_n, 1):.0%}, 95% CI {lo:.0%}–{hi:.0%}).")
+    A(f"- **The persistent playbook carries the agent result**: `router_with_playbook` "
+      f"reaches feasibility in a majority of its chained reps on {len(pb_won)}/"
+      f"{len(scenarios)} scenarios" + (f" ({', '.join(f'`{s}`' for s in pb_won)})" if pb_won else "")
+      + ". Once one rep finds a feasible config it is banked and later reps replay "
+      "it: cross-run memory, not per-run reasoning. Where no early rep succeeds, "
+      "there is nothing to bank and the condition fails like the others.")
     A("")
     A("## Method")
     A("")
-    A("- **Scenarios (5):** pd, lqdg, lqdg_defender_easy, lqdg_hybrid, "
-      "lqdg_defender_hard — identical controller search space (the 10 BOUNDS "
-      "params); the agent controls only those, all initial conditions / guard "
-      "policy / T_sim are hard-pinned per simulation.")
-    A("- **Agent conditions (5 × 10 reps = 250 runs):** "
-      "`baseline_no_playbook` (generalist, all 11 skills), `tactician`, `tuner`, "
-      "`geometer` (specialists, no playbook), and `router_with_playbook` (router "
-      "picks a specialist, persistent per-scenario playbook on).")
+    A(f"- **Scenarios ({len(scenarios)}):** {', '.join(scenarios)} — identical "
+      "controller search space (the 10 BOUNDS params); the agent controls only "
+      "those; initial conditions, guard policy and T_sim are hard-pinned.")
+    A(f"- **Model:** {_model_tag()}.")
+    A("- **Agent conditions:** `baseline_no_playbook` (generalist, all 11 skills), "
+      "`tactician`, `tuner`, `geometer` (specialists, no playbook), and "
+      "`router_with_playbook` (router picks a specialist, persistent per-scenario "
+      "playbook, reps run as one sequential chain).")
+    A(f"- **Reps per cell:** {', '.join(str(r) for r in reps)} (see Provenance). "
+      "No-playbook reps are independent; playbook reps are chained.")
     A("- **Fairness (enforced in `experiments/study_lib.py`):** one programmatic, "
       "hint-free prompt per scenario (identical across conditions); every "
-      "`simulate()` is forced onto the canonical scenario, counted, and logged "
-      "(including each evaluation inside `sweep_parameters`); **T_sim = 900 s** "
-      "for agent, BO, and oracle (verified — all use the simulator default); each "
-      "run capped at **50 sims / 30 LLM turns**.")
-    A("- **Baselines:** BO = scikit-optimize GP/EI, budget 300, 5 optimizer "
-      "seeds. Oracle = CMA-ES (warm-started target-setter), budget 2000.")
-    A(f"- **Bars:** *feasible* = d_BG ≥ 80 m AND d_BL ≤ {D_BL_GOAL:g} m (mission "
-      f"objective, headline). *intercept* = d_BG ≥ 80 m AND d_BL < {D_BL_TARGET:g} "
-      "m (stretch). Under the constrained objective, feasible score == d_BL.")
+      "`simulate()` is forced onto the canonical scenario, counted and logged "
+      "(including each evaluation inside `sweep_parameters`); **T_sim = 900 s** for "
+      "agent, BO and oracle; each run capped at **50 sims / 30 LLM turns**.")
+    A("- **Baselines:** BO = scikit-optimize GP/EI, budget 300, 5 optimizer seeds. "
+      "Oracle = CMA-ES (warm-started target-setter), budget 2000.")
+    A(f"- **Bars:** *feasible* = d_BG ≥ 80 m AND d_BL ≤ {D_BL_GOAL:g} m (headline). "
+      f"*capture* = d_BG ≥ 80 m AND d_BL < {D_BL_TARGET:g} m (stretch).")
+    A("- **Intervals:** rates carry 95% Wilson intervals. With 6–10 reps per cell "
+      "these are wide; read differences between cells as effect sizes, not tests.")
     A("")
     A("## Provenance / data integrity")
     A("")
-    A("- **250/250 agent runs complete, 0 errors, all 25 (scenario×condition) "
-      "cells have 10 reps.**")
-    A("- `lqdg_defender_hard` oracle was computed for this study (budget 2000, "
-      "restarts 3; the other 4 used restarts 1 — noted in the oracle summary; "
-      "affects only the target-setter, not the comparison).")
-    A("- BO was completed to 5 seeds/scenario (14 cells added) and its summary "
-      "rebuilt from all per-seed traces.")
-    A("- **Incident:** the first full run exhausted the DeepSeek API balance; 46/50 "
-      "`router_with_playbook` runs (which are queued last, sequentially) died on "
-      "HTTP 402. After a top-up, condition E was re-run cleanly — the figures and "
-      "tables here use the valid replacement runs. The 200 no-playbook runs were "
-      "completed before the balance ran out and were unaffected.")
-    if INVALID_DROPPED:
-        A(f"- Runs dropped from aggregation as infrastructure failures (should be "
-          f"0 now): {dict(INVALID_DROPPED)}.")
+    A(f"- {n_runs} valid runs; {n_dropped} dropped as infrastructure failures"
+      + (f" ({dict(INVALID_DROPPED)})" if INVALID_DROPPED else "") + ".")
+    tens = [f"`{s}/{c}`" for (s, c), v in cells.items()
+            if v["n_reps"] > 6 and c != pb]
+    A("- No-playbook cells were trimmed to 6 reps mid-study to fit the machine "
+      "budget; cells that had already run more keep all their valid reps"
+      + (f" ({', '.join(tens)})" if tens else "") + ". Playbook chains run 10.")
+    A("- `lqdg_defender_hard` oracle: budget 2000, restarts 3 (others restarts 1); "
+      "affects only the target-setter.")
     A("")
     A("## Headline results")
     A("")
-    A(f"Currency = `lbg_simulate` calls. Bold = method reached the bar in a "
+    A("Currency = `lbg_simulate` calls. Bold = method reached the bar in a "
       "majority of reps/seeds.")
     A("")
     L.extend(_metric_table(summary, scenarios, metric="sims_to_feasible",
@@ -514,10 +573,20 @@ def build_report(summary: dict, scenarios: list[str], oracle: dict) -> str:
                            reached_key="n_reached_target", bo_fn=_bo_median_s2t,
                            bar_label=f"capture (d_BL < {D_BL_TARGET:g} m)"))
     A("")
+    A("**Feasible rate pooled over scenarios** (k/n [95% Wilson]):")
+    A("")
+    A("| Condition | feasible | capture |")
+    A("|---|---|---|")
+    for c in CONDITIONS:
+        k = sum(cells[(s, c)]["n_reached_feasible"] for s in scenarios)
+        kt = sum(cells[(s, c)]["n_reached_target"] for s in scenarios)
+        n = sum(cells[(s, c)]["n_reps"] for s in scenarios)
+        A(f"| {COND_LABEL[c]} | {_rate(k, n)} | {_rate(kt, n)} |")
+    A("")
     A("## Per-scenario detail")
     A("")
-    A("Closest approach = median over 10 reps of each run's best d_BL (how near "
-      "the Bandit got to the Lady). Sims = median simulator calls used.")
+    A("Closest approach = median over the cell's reps of each run's best d_BL. "
+      "Rates carry 95% Wilson intervals.")
     A("")
     hdr = ("| Scenario | Method | feasible rate | median sims→feasible | "
            "capture rate | median sims→capture | median closest d_BL (m) |")
@@ -530,50 +599,47 @@ def build_report(summary: dict, scenarios: list[str], oracle: dict) -> str:
         bo_f, bo_fr, bo_fn = _bo_median_s2f(scen)
         bo_t, bo_tr, bo_tn = _bo_median_s2t(scen)
         bo_best = _bo_best_dbl(scen)
-        A(f"- BO (n={bo_fn}): feasible {bo_fr}/{bo_fn} seeds (median "
-          f"{bo_f} sims), capture {bo_tr}/{bo_tn} (median {bo_t}), "
-          f"closest d_BL ≈ {bo_best:.3g} m.")
+        A(f"- BO (n={bo_fn}): feasible {bo_fr}/{bo_fn} seeds (median {bo_f} sims), "
+          f"capture {bo_tr}/{bo_tn} (median {bo_t}), closest d_BL ≈ {bo_best:.3g} m.")
         A("")
         A(hdr)
         A("|" + "---|" * 7)
         A(f"| {scen} | Oracle | — | — | — | — | {ob:.3g} |")
-        A(f"| {scen} | BO (5 seeds) | {bo_fr}/{bo_fn} | {bo_f} | "
+        A(f"| {scen} | BO ({bo_fn} seeds) | {bo_fr}/{bo_fn} | {bo_f} | "
           f"{bo_tr}/{bo_tn} | {bo_t} | {bo_best:.3g} |")
         for cond in CONDITIONS:
             c = cell["conditions"][cond]
             nt = c["n_reps"]
             fr = c["n_reached_feasible"]; tr = c["n_reached_target"]
-            sf = (f"{c['sims_to_feasible']['median']:.0f}"
-                  if fr > nt / 2 else "N/A")
-            st = (f"{c['sims_to_target']['median']:.0f}"
-                  if tr > nt / 2 else "N/A")
+            sf = f"{c['sims_to_feasible']['median']:.0f}" if fr > nt / 2 else "N/A"
+            st = f"{c['sims_to_target']['median']:.0f}" if tr > nt / 2 else "N/A"
             cd = _median_closest_dbl(scen, cond)
             cds = f"{cd:.3g}" if cd is not None else "—"
-            A(f"| {scen} | {COND_LABEL[cond]} | {fr}/{nt} | {sf} | "
-              f"{tr}/{nt} | {st} | {cds} |")
-        # one-line interpretation (feasible)
-        best_cond, best_med = _best_agent(cell, "sims_to_feasible",
-                                          "n_reached_feasible")
+            A(f"| {scen} | {COND_LABEL[cond]} | {_rate(fr, nt)} | {sf} | "
+              f"{_rate(tr, nt)} | {st} | {cds} |")
+        best_cond, best_med = _best_agent(cell, "sims_to_feasible", "n_reached_feasible")
         A("")
         if best_cond:
             txt = (f"**Best agent: {COND_LABEL[best_cond]}** — median "
                    f"{best_med:.0f} sims to feasible")
             try:
                 bo_v = float(bo_f)
-                if best_med > 0:
-                    txt += f", **{bo_v/best_med:.1f}× faster than BO**."
+                r = bo_v / best_med if best_med > 0 else float("inf")
+                txt += (f", **{r:.1f}× fewer sims than BO**." if r > 1 else
+                        f", BO needs {1 / r:.1f}× fewer sims." if r < 1 else ", ties BO.")
             except ValueError:
                 txt += ", whereas **BO never reached feasibility within budget**."
             A(txt)
         else:
-            A("No agent condition reached feasibility in a majority of reps.")
+            A("No agent condition reached feasibility in a majority of reps"
+              + (f"; BO did (median {bo_f} sims)." if bo_fr > bo_fn / 2 else "."))
         A("")
     A("## Figures")
     A("")
     A("Per-scenario sample-efficiency curves (best-so-far score vs. simulations, "
-      "shared log–log axes): oracle line, feasible (5 m) and capture (1 m) reference "
-      "lines, BO mean + min/max band (5 seeds), and each agent condition's mean "
-      "+ 25–75th-percentile band (10 reps).")
+      "shared log–log axes): oracle line, feasible (5 m) and capture (1 m) lines, "
+      "BO mean + min/max band, and each agent condition's mean + 25–75th-percentile "
+      "band over its reps.")
     A("")
     for scen in scenarios:
         A(f"- `results/figures/{scen}_efficiency.png` / `.pdf`")
@@ -581,23 +647,21 @@ def build_report(summary: dict, scenarios: list[str], oracle: dict) -> str:
     A("## Caveats")
     A("")
     A("- The playbook condition's low sims-to-feasible reflects **memory reuse "
-      "across the 10 reps**, not solving each instance from scratch: rep 0 solves "
-      "cold (more sims), reps 1–9 replay the banked config. This is the intended "
-      "test-time-learning mechanism, but should be described as such.")
-    A("- The no-playbook conditions are independent per rep (no cross-rep memory) "
-      "— the honest ablation for \"can the agent solve it cold each time.\"")
+      "across its chained reps**: the first successful rep solves cold, later reps "
+      "replay the banked config. Describe it as test-time memory.")
+    A("- No-playbook reps are independent — the honest ablation for \"can the "
+      "agent solve it cold each time\".")
     A("- Oracle is warm-started and is a target-setter, not an uninformed "
       "baseline; only BO is a like-for-like uninformed comparison.")
-    A("- n = 10 reps/cell; medians over 10 are stable but not tight CIs.")
+    A(f"- n = {reps[0]}–{reps[-1]} reps per cell; intervals are wide.")
     A("")
     A("## Artifacts")
     A("")
     A("- `results/agent_summary.json` — per-cell median/mean/std/min/max of "
       "sims-to-feasible and sims-to-target + reached counts.")
     A("- `results/agent_summary.md` — the two summary tables.")
-    A("- `results/figures/*_efficiency.{png,pdf}` — 5 scenarios.")
-    A("- `results/agent_runs/*.json` — 250 per-run traces (schema-compatible "
-      "with oracle/BO).")
+    A("- `results/figures/*_efficiency.{png,pdf}` — one per scenario.")
+    A(f"- `results/agent_runs/*.json` — {n_runs} per-run traces.")
     A("- `oracle_results/summary.json`, `bo_results/summary.json` — baselines.")
     return "\n".join(L) + "\n"
 

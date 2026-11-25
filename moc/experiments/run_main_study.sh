@@ -9,6 +9,7 @@
 #
 # Run detached so a closed terminal or an idle-session reaper cannot kill it:
 #   setsid nohup moc/experiments/run_main_study.sh >/dev/null 2>&1 &
+# Extra args pass through to launch_study.py (e.g. --reps 6).
 # Progress: tail -f moc/results/main_study.log
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -28,7 +29,7 @@ fi
 
 echo "=== study start $(date '+%F %T')" >>"$LOG"
 .venv/bin/python experiments/launch_study.py --mode full --max-parallel 2 \
-    --skip-existing >>"$LOG" 2>&1
+    --skip-existing "$@" >>"$LOG" 2>&1
 rc=$?
 echo "=== study end rc=$rc $(date '+%F %T')" >>"$LOG"
 if [ "$rc" -eq 0 ]; then
