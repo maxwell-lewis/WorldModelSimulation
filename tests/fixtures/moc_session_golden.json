@@ -1,0 +1,27 @@
+{
+  "lqdg": {
+    "hash": "728d16b6877c9b43",
+    "score": 24694.981707551797,
+    "steps": 4500
+  },
+  "lqdg_defender_easy": {
+    "hash": "b1436226d488c3ed",
+    "score": 86472.63101076208,
+    "steps": 4500
+  },
+  "lqdg_defender_hard": {
+    "hash": "0b2c859144b3e187",
+    "score": 12849.458427700867,
+    "steps": 4500
+  },
+  "lqdg_hybrid": {
+    "hash": "0cab155af62ff4be",
+    "score": 26446.38522775765,
+    "steps": 4500
+  },
+  "pd": {
+    "hash": "fc18c8f63454990a",
+    "score": 8693.400304171351,
+    "steps": 4500
+  }
+}
