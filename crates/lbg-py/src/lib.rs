@@ -418,6 +418,75 @@ fn vec3_arg(v: &[f64], what: &str) -> PyResult<Vec3> {
     Ok(Vec3::new(v[0], v[1], v[2]))
 }
 
+fn logs_dict<'py>(py: Python<'py>, logs: &lbg_moc::Logs, score: f64) -> PyResult<Bound<'py, PyDict>> {
+    let d = PyDict::new(py);
+    d.set_item("X_B", logs.x_b.clone())?;
+    d.set_item("X_L", logs.x_l.clone())?;
+    d.set_item("X_G", logs.x_g.clone())?;
+    d.set_item("U_B", logs.u_b.clone())?;
+    d.set_item("d_BL", logs.d_bl.clone())?;
+    d.set_item("d_BG", logs.d_bg.clone())?;
+    d.set_item("cbf_active", logs.cbf_active.clone())?;
+    d.set_item("qp_failures", logs.qp_failures)?;
+    d.set_item("score", score)?;
+    Ok(d)
+}
+
+fn json_err<E: std::fmt::Display>(e: E) -> PyErr {
+    PyValueError::new_err(e.to_string())
+}
+
+/// Stateful MoC closed loop for supervisory control: advance to checkpoints,
+/// re-set tunable knobs, resume. Reports cross as JSON strings.
+#[pyclass(name = "MocSession")]
+struct PyMocSession {
+    inner: lbg_moc::Session,
+}
+
+#[pymethods]
+impl PyMocSession {
+    #[new]
+    fn new(params_json: &str, b0: Vec<f64>, l0: Vec<f64>, g0: Vec<f64>) -> PyResult<Self> {
+        let p = moc_params(params_json)?;
+        let (b0, l0, g0) = (parse_x6(b0)?, parse_x6(l0)?, parse_x6(g0)?);
+        let inner = lbg_moc::Session::new(&p, &b0, &l0, &g0).map_err(PyValueError::new_err)?;
+        Ok(Self { inner })
+    }
+
+    /// Fly to sim time `until_s` (or an event); returns the stop report JSON.
+    #[pyo3(signature = (until_s, triggers_json=None))]
+    fn advance(&mut self, until_s: f64, triggers_json: Option<&str>) -> PyResult<String> {
+        let trig: lbg_moc::Triggers = match triggers_json {
+            Some(s) => serde_json::from_str(s).map_err(json_err)?,
+            None => lbg_moc::Triggers::default(),
+        };
+        serde_json::to_string(&self.inner.advance(until_s, &trig)).map_err(json_err)
+    }
+
+    fn peek(&self) -> PyResult<String> {
+        serde_json::to_string(&self.inner.peek()).map_err(json_err)
+    }
+
+    fn set_params(&mut self, overrides_json: &str) -> PyResult<()> {
+        let v: serde_json::Value = serde_json::from_str(overrides_json).map_err(json_err)?;
+        self.inner.set_params(&v).map_err(PyValueError::new_err)
+    }
+
+    fn logs<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        logs_dict(py, self.inner.logs(), self.inner.score())
+    }
+
+    #[getter]
+    fn t(&self) -> f64 {
+        self.inner.t()
+    }
+
+    #[getter]
+    fn terminal(&self) -> bool {
+        self.inner.terminal()
+    }
+}
+
 /// Run one MoC closed loop. Returns a dict with X_B/X_L/X_G (lists of
 /// 6-vectors), U_B, d_BL, d_BG, cbf_active, qp_failures and score.
 #[pyfunction]
@@ -433,17 +502,7 @@ fn moc_simulate<'py>(
     let (logs, score) = py
         .detach(|| lbg_moc::simulate(&p, &b0, &l0, &g0))
         .map_err(PyValueError::new_err)?;
-    let d = PyDict::new(py);
-    d.set_item("X_B", logs.x_b)?;
-    d.set_item("X_L", logs.x_l)?;
-    d.set_item("X_G", logs.x_g)?;
-    d.set_item("U_B", logs.u_b)?;
-    d.set_item("d_BL", logs.d_bl)?;
-    d.set_item("d_BG", logs.d_bg)?;
-    d.set_item("cbf_active", logs.cbf_active)?;
-    d.set_item("qp_failures", logs.qp_failures)?;
-    d.set_item("score", score)?;
-    Ok(d)
+    logs_dict(py, &logs, score)
 }
 
 /// One MPC solve: Lady target stack (6*Hp) and Guard prediction supplied by
@@ -516,6 +575,7 @@ fn hcw_discretized(n: f64, dt: f64) -> (Vec<[f64; 6]>, Vec<[f64; 3]>) {
 #[pymodule]
 fn lbg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyEnv>()?;
+    m.add_class::<PyMocSession>()?;
     m.add_function(wrap_pyfunction!(moc_simulate, m)?)?;
     m.add_function(wrap_pyfunction!(moc_mpc_step, m)?)?;
     m.add_function(wrap_pyfunction!(moc_cbf_project, m)?)?;
