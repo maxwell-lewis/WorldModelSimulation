@@ -186,6 +186,57 @@ waypoints could not carry the plan into MoC, hence the predictor-only output.
 Spec:
 `../docs/superpowers/specs/2026-11-23-imagine-skill-design.md`.
 
+## Supervisory live arm (`live/`)
+
+The agent supervises ONE live 900 s flight instead of tuning offline. The
+Rust `Session` (`crates/lbg-moc/src/session.rs`, `lbg.MocSession`) is the
+`simulate()` loop one step at a time. `simulate()` is a Session wrapper, and
+a segmented flight is bit-identical to it
+(`crates/lbg-moc/tests/session.rs`, golden in
+`tests/fixtures/moc_session_golden.json`).
+
+How a flight runs:
+- The router picks a specialist; that specialist flies the whole flight, with
+  no playbook. It gets the live bias variant (`LIVE_BIAS` in
+  `live/live_lib.py`), not the offline-tuning bias.
+- Tools: `set_controller` (the 10 knobs + waypoints), `continue_flight`
+  (20-120 s plus edge-triggered guard/lady/cbf stops), `hcw_propagate`,
+  `analyze_geometry`, `mpc_solve`, `safety_check`, and in the imagine arm
+  `imagine` from the current state (8 calls, 60-180 s horizon, quick).
+- No oracle sim mid-flight.
+- Caps: 4 turns per checkpoint (then auto-continue 60 s), 25 checkpoints,
+  75 turns.
+- Triggers fire on per-step downward crossings of their thresholds (edge, not
+  level), so a threshold already crossed does not re-stop the flight.
+- Input limits: at most 10 waypoints, each |coord| <= 2000 m, `wp_radius`
+  1-200 m; a non-finite `next_s` becomes 60. Bad input is rejected as a tool
+  error, not a crash.
+
+Records: `results/live_runs[_imagine]/{scen}__live[_imagine]__rep{r}.json`.
+Besides the outcome fields they carry `tool_trace` (per tool step: turn,
+tool, ok) and `unknown_tool_calls` (calls to names outside the registry; should
+be 0). A failed flight leaves a minimal record (scenario, arm, rep,
+specialist, error, elapsed_s); the analysis skips those, and `launch_live.py`
+re-runs them on `--skip-existing` when the error is an infra error.
+Overnight driver: `setsid nohup moc/live/run_live_chain.sh >/dev/null 2>&1 &`
+waits for the main study (exit 4 after 16 h, exit 5 if it did not end rc=0),
+starts Ollama, flies two smoke flights in parallel (`lqdg_hybrid` rep 0, imagine
+and plain, into `results/live_smoke[_imagine]`, outside the analysis), and sets
+`MOC_LIVE_CHECKPOINT_CAP=15` if the median smoke flight exceeds 600 s and
+`MOC_LIVE_IMAGINE_HORIZON=90` if the median imagine call exceeds 60 s (exit 6 on
+a smoke error), writes them to `results/live_settings.env` (which
+`run_live_study.sh` sources, so a manual resume flies the same caps), then execs
+`run_live_study.sh`. Both env vars are recorded
+in each record (`checkpoint_cap`, `imagine_horizon_default_s`). Each flight has
+a 5400 s wall bound (killed, no record, re-run on resume); LLM server errors
+(`HTTPError`, `RuntimeError: ollama`) abort the queue like infra errors.
+Run: `setsid nohup moc/live/run_live_study.sh >/dev/null 2>&1 &` (refuses
+while the main study runs); analysis `live/analyze_live.py` ->
+`results/LIVE_REPORT.md`. Venv: `.venv-live` (a copy of `.venv` with the
+session-enabled wheel). Tests: `tests/test_live_*.py`,
+`tests/test_imagine_live.py`, `tests/test_launch_live.py`. Spec:
+`../docs/superpowers/specs/2026-11-24-supervisory-live-control-design.md`.
+
 ## Hard constraints
 
 - `evaluate()`, `BOUNDS`, `SCENARIOS`, the `lbg_simulate` schema and the

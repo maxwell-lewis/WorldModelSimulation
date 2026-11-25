@@ -6,6 +6,7 @@ train/checkpoints/
 __pycache__/
 *.pyc
 .venv/
+.venv-live/
 # NASA imagery, fetched by crates/lbg-viz/fetch_assets.sh
 crates/lbg-viz/assets/textures/
 agent/runs/
@@ -28,4 +29,11 @@ export/*.zip
 export/*.tar.xz
 export/guard_moe/guard_moe.egg-info/
 moc/results/main_study.log
+moc/results/live_study.log
 moc/results/ollama_serve.log
+
+# MoC live-control study: per-flight records, logs and smoke runs.
+# LIVE_REPORT.md and live_settings.env stay trackable.
+moc/results/live_runs*/
+moc/results/live_logs*/
+moc/results/live_smoke*/
