@@ -1,0 +1,16 @@
+  [registry] loaded skill: analyze_geometry
+  [registry] loaded skill: caveman_mode
+  [registry] loaded skill: compare_runs
+  [registry] loaded skill: diagnose_run
+  [registry] loaded skill: hcw_propagate
+  [registry] skipped optional skill: imagine
+  [registry] loaded skill: scenario_classify
+  [registry] loaded skill: lbg_simulate
+  [registry] loaded skill: mpc_solve
+  [registry] loaded skill: plan_waypoints
+  [registry] loaded skill: propose_tactic
+  [registry] loaded skill: refine_to_boundary
+  [registry] loaded skill: safety_check
+  [registry] loaded skill: suggest_next_config
+  [registry] loaded skill: sweep_parameters
+[cell] lqdg_hybrid/tactician_no_playbook/rep2: sims=8 turns=30 outcome=did not reach target within budget best_score=227.16895327772647 capped=turn_cap err=None (810s)

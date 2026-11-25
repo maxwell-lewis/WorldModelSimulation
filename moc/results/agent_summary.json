@@ -1,0 +1,565 @@
+{
+  "tol": 0.05,
+  "scenarios": {
+    "pd": {
+      "oracle_best_score": 0.27170322163765936,
+      "target_score": 1.0,
+      "target_def": "capture: d_BG>=80 AND d_BL_min < 1 m",
+      "conditions": {
+        "baseline_no_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 1,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 1,
+            "median": 35.0,
+            "mean": 35.0,
+            "std": 0.0,
+            "min": 35,
+            "max": 35
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "tactician_no_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 4,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 4,
+            "median": 19.0,
+            "mean": 18.5,
+            "std": 2.958039891549808,
+            "min": 14,
+            "max": 22
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "tuner_no_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 4,
+          "n_reached_target": 1,
+          "sims_to_feasible": {
+            "n": 4,
+            "median": 21.0,
+            "mean": 23.5,
+            "std": 6.87386354243376,
+            "min": 17,
+            "max": 35
+          },
+          "sims_to_target": {
+            "n": 1,
+            "median": 20.0,
+            "mean": 20.0,
+            "std": 0.0,
+            "min": 20,
+            "max": 20
+          }
+        },
+        "geometer_no_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 2,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 2,
+            "median": 12.5,
+            "mean": 12.5,
+            "std": 4.5,
+            "min": 8,
+            "max": 17
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "router_with_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 10,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 10,
+            "median": 1.0,
+            "mean": 3.1,
+            "std": 6.3,
+            "min": 1,
+            "max": 22
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        }
+      }
+    },
+    "lqdg": {
+      "oracle_best_score": 0.13741807203108242,
+      "target_score": 1.0,
+      "target_def": "capture: d_BG>=80 AND d_BL_min < 1 m",
+      "conditions": {
+        "baseline_no_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 1,
+          "n_reached_target": 1,
+          "sims_to_feasible": {
+            "n": 1,
+            "median": 9.0,
+            "mean": 9.0,
+            "std": 0.0,
+            "min": 9,
+            "max": 9
+          },
+          "sims_to_target": {
+            "n": 1,
+            "median": 9.0,
+            "mean": 9.0,
+            "std": 0.0,
+            "min": 9,
+            "max": 9
+          }
+        },
+        "tactician_no_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "tuner_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 1,
+          "n_reached_target": 1,
+          "sims_to_feasible": {
+            "n": 1,
+            "median": 11.0,
+            "mean": 11.0,
+            "std": 0.0,
+            "min": 11,
+            "max": 11
+          },
+          "sims_to_target": {
+            "n": 1,
+            "median": 11.0,
+            "mean": 11.0,
+            "std": 0.0,
+            "min": 11,
+            "max": 11
+          }
+        },
+        "geometer_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "router_with_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        }
+      }
+    },
+    "lqdg_defender_easy": {
+      "oracle_best_score": 0.11756274265739983,
+      "target_score": 1.0,
+      "target_def": "capture: d_BG>=80 AND d_BL_min < 1 m",
+      "conditions": {
+        "baseline_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 1,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 1,
+            "median": 21.0,
+            "mean": 21.0,
+            "std": 0.0,
+            "min": 21,
+            "max": 21
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "tactician_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "tuner_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "geometer_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "router_with_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        }
+      }
+    },
+    "lqdg_hybrid": {
+      "oracle_best_score": 0.11756938531045079,
+      "target_score": 1.0,
+      "target_def": "capture: d_BG>=80 AND d_BL_min < 1 m",
+      "conditions": {
+        "baseline_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 2,
+          "n_reached_target": 2,
+          "sims_to_feasible": {
+            "n": 2,
+            "median": 27.5,
+            "mean": 27.5,
+            "std": 4.5,
+            "min": 23,
+            "max": 32
+          },
+          "sims_to_target": {
+            "n": 2,
+            "median": 31.0,
+            "mean": 31.0,
+            "std": 8.0,
+            "min": 23,
+            "max": 39
+          }
+        },
+        "tactician_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "tuner_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 1,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 1,
+            "median": 25.0,
+            "mean": 25.0,
+            "std": 0.0,
+            "min": 25,
+            "max": 25
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "geometer_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "router_with_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 6,
+          "n_reached_target": 5,
+          "sims_to_feasible": {
+            "n": 6,
+            "median": 4.5,
+            "mean": 15.0,
+            "std": 18.11997056656918,
+            "min": 1,
+            "max": 48
+          },
+          "sims_to_target": {
+            "n": 5,
+            "median": 2.0,
+            "mean": 16.6,
+            "std": 19.458674158328463,
+            "min": 1,
+            "max": 48
+          }
+        }
+      }
+    },
+    "lqdg_defender_hard": {
+      "oracle_best_score": 0.3749333448052539,
+      "target_score": 1.0,
+      "target_def": "capture: d_BG>=80 AND d_BL_min < 1 m",
+      "conditions": {
+        "baseline_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 6,
+          "n_reached_target": 1,
+          "sims_to_feasible": {
+            "n": 6,
+            "median": 41.5,
+            "mean": 40.333333333333336,
+            "std": 8.749603165604459,
+            "min": 23,
+            "max": 49
+          },
+          "sims_to_target": {
+            "n": 1,
+            "median": 40.0,
+            "mean": 40.0,
+            "std": 0.0,
+            "min": 40,
+            "max": 40
+          }
+        },
+        "tactician_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "tuner_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 2,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 2,
+            "median": 32.5,
+            "mean": 32.5,
+            "std": 0.5,
+            "min": 32,
+            "max": 33
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "geometer_no_playbook": {
+          "n_reps": 6,
+          "n_reached_feasible": 0,
+          "n_reached_target": 0,
+          "sims_to_feasible": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          },
+          "sims_to_target": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "std": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "router_with_playbook": {
+          "n_reps": 10,
+          "n_reached_feasible": 9,
+          "n_reached_target": 9,
+          "sims_to_feasible": {
+            "n": 9,
+            "median": 1.0,
+            "mean": 6.0,
+            "std": 9.843215373488933,
+            "min": 1,
+            "max": 30
+          },
+          "sims_to_target": {
+            "n": 9,
+            "median": 1.0,
+            "mean": 7.555555555555555,
+            "std": 13.817148050408724,
+            "min": 1,
+            "max": 44
+          }
+        }
+      }
+    }
+  }
+}

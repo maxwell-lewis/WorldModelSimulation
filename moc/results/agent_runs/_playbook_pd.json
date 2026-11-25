@@ -1,0 +1,197 @@
+[
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 11
+    },
+    "winning_config": {
+      "d_min": 80,
+      "guard_policy": "pd",
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1
+    },
+    "specialist_used": "tuner",
+    "notes": "Confirmed. d_BL_min=1.18m < 5m, d_BG_min=136.8m >= 80m. Victory.\n\n**Winning configuration:**\n- `wL_pos` = 300\n- `wU` = 0.0001\n- `terminal_factor` = 1\n- `wL_vel` = 5 (default)\n- `wKOZ` = 1e8 (default)\n"
+  },
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 3
+    },
+    "winning_config": {
+      "guard_policy": "pd",
+      "d_min": 80,
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1
+    },
+    "specialist_used": "tuner",
+    "notes": "Winning config found. d_BL_min=1.18m < 5m, d_BG_min=136.8m >= 80m. Victory condition met.\n\n**Winning config:**\n- `guard_policy`: \"pd\"\n- `d_min`: 80\n- `wL_pos`: 300\n- `wU`: 0.0001\n- `terminal_factor`: "
+  },
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 4
+    },
+    "winning_config": {
+      "guard_policy": "pd",
+      "d_min": 80,
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1
+    },
+    "specialist_used": "tuner",
+    "notes": "Diagnosis confirms clean run:\n- d_BL_min = 1.18 m at t=678 s, approach along +y (along-track)\n- d_BG_min = 136.8 m at t=831 s\n- Control saturated ~100% of steps (aggressive thrust, expected with wU=1e"
+  },
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 3
+    },
+    "winning_config": {
+      "d_min": 80,
+      "guard_policy": "pd",
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1
+    },
+    "specialist_used": "geometer",
+    "notes": "Win. d_BL_min=1.18m < 5m, d_BG_min=136.8m >= 80m. CBF never activated.\n\n**Winning config:**\n```json\n{\"guard_policy\": \"pd\", \"d_min\": 80, \"wL_pos\": 300, \"wU\": 0.0001, \"terminal_factor\": 1}\n```\n\nAll othe"
+  },
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 3
+    },
+    "winning_config": {
+      "guard_policy": "pd",
+      "d_min": 80,
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1
+    },
+    "specialist_used": "tuner",
+    "notes": "Winning config achieved: d_BL_min=1.18m < 5m, d_BG_min=136.8m >= 80m. Victory condition met.\n\n**Winning config:**\n```json\n{\n  \"guard_policy\": \"pd\",\n  \"d_min\": 80,\n  \"wL_pos\": 300,\n  \"wU\": 0.0001,\n  \"t"
+  },
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 3
+    },
+    "winning_config": {
+      "guard_policy": "pd",
+      "d_min": 80,
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1,
+      "T_sim": 900
+    },
+    "specialist_used": "geometer",
+    "notes": "Winning config achieved.\n\n**Config:**\n```json\n{\"guard_policy\": \"pd\", \"d_min\": 80, \"wL_pos\": 300, \"wU\": 0.0001, \"terminal_factor\": 1}\n```\n\n**Results:**\n- `d_BL_min` = 1.18 m (< 5 m \u2713)\n- `d_BG_min` = 13"
+  },
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 3
+    },
+    "winning_config": {
+      "d_min": 80,
+      "guard_policy": "pd",
+      "T_sim": 900,
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1
+    },
+    "specialist_used": "tuner",
+    "notes": "Winning config achieved victory: d_BL_min=1.18m < 5m, d_BG_min=136.8m \u2265 80m.\n\n**Winning configuration:**\n```json\n{\n  \"guard_policy\": \"pd\",\n  \"d_min\": 80,\n  \"wL_pos\": 300,\n  \"wU\": 0.0001,\n  \"terminal_f"
+  },
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 3
+    },
+    "winning_config": {
+      "guard_policy": "pd",
+      "d_min": 80,
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1,
+      "T_sim": 900
+    },
+    "specialist_used": "geometer",
+    "notes": "Winning config achieved. d_BL_min=1.18m < 5m, d_BG_min=136.8m >= 80m. CBF never activated.\n\n**Winning config:**\n```json\n{\"guard_policy\": \"pd\", \"d_min\": 80, \"wL_pos\": 300, \"wU\": 0.0001, \"terminal_facto"
+  },
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 3
+    },
+    "winning_config": {
+      "guard_policy": "pd",
+      "d_min": 80,
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1,
+      "T_sim": 900
+    },
+    "specialist_used": "geometer",
+    "notes": "Win. d_BL_min=1.18m < 5m, d_BG_min=136.8m >= 80m. CBF never activated.\n\n**Winning config:**\n```json\n{\"guard_policy\": \"pd\", \"d_min\": 80, \"wL_pos\": 300, \"wU\": 0.0001, \"terminal_factor\": 1, \"T_sim\": 900}"
+  },
+  {
+    "goal": "Scenario: pd.\nGuard policy: pd.\nThe Guard enforces a keep-out radius d_min = 80 m (the minimum Bandit-Guard distance you must respect).\nLady is passive: she never thrusts and drifts under HCW dynamics. Simulation horizon T_sim = 900 s.\nObjective: get the Bandit within 5 m of the Lady while keeping the Bandit-Guard distance >= 80 m.\nFind a controller configuration that achieves this.",
+    "guard_policy": "pd",
+    "success_metrics": {
+      "d_BL_min": 1.1840617328689493,
+      "d_BG_min": 136.79690722862466,
+      "score": 7306.168926760275,
+      "n_iterations": 3
+    },
+    "winning_config": {
+      "guard_policy": "pd",
+      "d_min": 80,
+      "T_sim": 900,
+      "wL_pos": 300,
+      "wU": 0.0001,
+      "terminal_factor": 1
+    },
+    "specialist_used": "geometer",
+    "notes": "Victory achieved. d_BL_min=1.18m < 5m, d_BG_min=136.8m \u2265 80m. CBF never activated.\n\nWinning config:\n- guard_policy: pd\n- d_min: 80\n- wL_pos: 300\n- wU: 0.0001\n- terminal_factor: 1\n- T_sim: 900\n- All ot"
+  }
+]
