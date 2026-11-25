@@ -23,14 +23,26 @@ sys.path.insert(0, str(ROOT))
 
 from oracle.evaluate import BOUNDS, PARAM_NAMES  # noqa: E402
 
-NEXT_S_MIN, NEXT_S_MAX, NEXT_S_DEFAULT = 20.0, 120.0, 60.0
-
-
 def _env_int(name: str, default: int) -> int:
     try:
         return int(os.environ.get(name, default))
     except (TypeError, ValueError):
         return default
+
+
+def _env_float(name: str, default: float) -> float:
+    try:
+        v = float(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+    return v if math.isfinite(v) and v > 0 else default
+
+
+# Checkpoint spacing. The env overrides exist for the faster-cadence follow-up
+# (MOC_LIVE_NEXT_S_MAX=30, MOC_LIVE_NEXT_S_DEFAULT=30); unset, the overnight values hold.
+NEXT_S_MIN = 20.0
+NEXT_S_MAX = max(NEXT_S_MIN, _env_float("MOC_LIVE_NEXT_S_MAX", 120.0))
+NEXT_S_DEFAULT = min(max(_env_float("MOC_LIVE_NEXT_S_DEFAULT", 60.0), NEXT_S_MIN), NEXT_S_MAX)
 
 
 CHECKPOINT_CAP = _env_int("MOC_LIVE_CHECKPOINT_CAP", 25)   # overnight risk rule: 15

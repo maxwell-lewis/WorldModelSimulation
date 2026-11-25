@@ -93,7 +93,7 @@ def live_system_prompt() -> str:
         "  2. use the look-ahead tools on the CURRENT states from the report "
         "(mpc_solve needs the current guard_state and u_prev: pass u_B_last as u_prev, "
         "otherwise it uses defaults that do not match the live controller);\n"
-        "  3. call continue_flight to fly to your next checkpoint: next_s 20-120 s, "
+        f"  3. call continue_flight to fly to your next checkpoint: next_s {fl.NEXT_S_MIN:.0f}-{fl.NEXT_S_MAX:.0f} s, "
         "optionally stopping early when the Guard comes within guard_within_m, the "
         "Lady within lady_within_m, or the safety filter engages (stop_on_cbf).\n"
         "There is no simulator for what-if runs: the only real flight is this one. "
@@ -149,7 +149,7 @@ SET_CONTROLLER_PARAMS = {
 CONTINUE_PARAMS = {
     "type": "object",
     "properties": {
-        "next_s": {"type": "number", "description": "Seconds to fly before the next checkpoint, 20-120."},
+        "next_s": {"type": "number", "description": f"Seconds to fly before the next checkpoint, {fl.NEXT_S_MIN:.0f}-{fl.NEXT_S_MAX:.0f}."},
         "guard_within_m": {"type": "number", "description": "Stop early if the Guard comes this close."},
         "lady_within_m": {"type": "number", "description": "Stop early if the Lady is this close."},
         "stop_on_cbf": {"type": "boolean", "description": "Stop early when the safety filter engages."},
