@@ -11,7 +11,7 @@ segment-invariant, so the replay is the same flight.
   fly_cli.py continue --state F [--next-s 30] [--lady-within M] [--guard-within M] [--stop-on-cbf]
   fly_cli.py propagate --state F --seconds 120     # thrust-free HCW look-ahead, all three craft
   fly_cli.py view     --state F                    # current report, no action
-  fly_cli.py record   --state F --out PATH [--model NAME] [--rep N]
+  fly_cli.py record   --state F --out PATH [--model NAME] [--rep N] [--arm A] [--memory-file M]
 
 The same Flight gate as the in-process arm applies: more than TURNS_PER_CHECKPOINT
 non-continue calls at one checkpoint auto-continue the flight.
@@ -137,6 +137,8 @@ def main() -> None:
     ap.add_argument("--out")
     ap.add_argument("--model", default="claude")
     ap.add_argument("--rep", type=int, default=0)
+    ap.add_argument("--arm", default="live_claude")
+    ap.add_argument("--memory-file", help="notes from earlier flights the supervisor was given")
     a = ap.parse_args()
     path = Path(a.state)
 
@@ -179,7 +181,9 @@ def main() -> None:
         return
     # record
     flight.finish()
-    rec = {"scenario": st["scenario"], "arm": "live_claude", "rep": a.rep, "model": a.model,
+    memory = Path(a.memory_file).read_text() if a.memory_file else None
+    rec = {"scenario": st["scenario"], "arm": a.arm, "rep": a.rep, "model": a.model,
+           "memory": memory,
            "specialist": None, "imagine_enabled": False, **flight.record(),
            "tool_trace": st["trace"], "rejected_calls": st.get("errors", 0),
            "next_s_max": fl.NEXT_S_MAX, "next_s_default": fl.NEXT_S_DEFAULT,
