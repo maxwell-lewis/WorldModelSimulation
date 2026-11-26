@@ -1,0 +1,945 @@
+{
+ "scenario": "lqdg_hybrid",
+ "arm": "live_claude",
+ "rep": 5,
+ "model": "claude-opus-5-5",
+ "specialist": null,
+ "imagine_enabled": false,
+ "t_end_s": 900.0,
+ "d_BL_min": 56.26181279135722,
+ "d_BG_min": 65.33348979153831,
+ "reached_lady": false,
+ "captured": false,
+ "feasible": false,
+ "breach": true,
+ "checkpoints": [
+  {
+   "t": 30.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 810.3205897779939,
+   "d_bg": 538.7649301092205,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 60.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 763.7869201383089,
+   "d_bg": 515.8966260871819,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 90.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_pos": 100.0,
+     "wL_vel": 0.5
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 688.8782905370149,
+   "d_bg": 476.16036945999775,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 120.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 587.5362512475464,
+   "d_bg": 430.64476962268134,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 150.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 465.25605067762694,
+   "d_bg": 389.1347851280755,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 180.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 319.9962512990512,
+   "d_bg": 361.83647245592925,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 210.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 150.44468308838395,
+   "d_bg": 357.7931350902263,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 230.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_pos": 30.0,
+     "wL_vel": 30.0,
+     "terminal_factor": 20.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 57.0033584130626,
+   "d_bg": 370.9114861935942,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 260.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 183.34511361975,
+   "d_bg": 392.3218833418763,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 290.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 335.8268685710572,
+   "d_bg": 411.79725412964643,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 320.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 458.0721723146974,
+   "d_bg": 423.0818244722001,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 350.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 548.6892440421785,
+   "d_bg": 424.7749240433993,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 380.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 608.892039907947,
+   "d_bg": 417.84804559094556,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 410.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 641.1347386581126,
+   "d_bg": 404.570973931493,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 440.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 649.545039769266,
+   "d_bg": 388.7858640959403,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 470.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_pos": 60.0,
+     "wL_vel": 10.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 640.9285663551448,
+   "d_bg": 375.82995861127836,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 500.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_pos": 100.0,
+     "wL_vel": 3.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 617.4842323037425,
+   "d_bg": 358.1749794516691,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 530.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 572.7144347573035,
+   "d_bg": 324.6431407461293,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 555.0,
+   "trigger": "time",
+   "next_s": 25.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 180.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       280.0,
+       0.0,
+       130.0
+      ]
+     ],
+     "wp_radius": 35.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 515.7879305700229,
+   "d_bg": 281.42469899379313,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 580.0,
+   "trigger": "time",
+   "next_s": 25.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       240.0,
+       90.0,
+       130.0
+      ]
+     ],
+     "wp_radius": 35.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 442.7890913070303,
+   "d_bg": 229.84240392019643,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 605.0,
+   "trigger": "time",
+   "next_s": 25.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 130.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 360.33177125115196,
+   "d_bg": 181.71339575154923,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 625.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 120.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 298.56378246348817,
+   "d_bg": 156.14918449439799,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 645.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 110.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       90.0,
+       115.0,
+       115.0
+      ]
+     ],
+     "wp_radius": 30.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 250.8348057315245,
+   "d_bg": 133.82931769462115,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 665.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "buffer_extra": 30.0,
+     "waypoints": [
+      [
+       10.0,
+       100.0,
+       150.0
+      ]
+     ],
+     "wp_radius": 35.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 231.47084040915715,
+   "d_bg": 110.24104985731695,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 685.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": true
+   },
+   "changes": [
+    {
+     "buffer_extra": 5.0,
+     "wKOZ": 100000.0,
+     "waypoints": []
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 248.81115967398532,
+   "d_bg": 83.1121430808157,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 705.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "buffer_extra": 60.0,
+     "wKOZ": 100000000.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 304.72611221168296,
+   "d_bg": 65.8698745014386,
+   "cbf_frac": 0.97
+  },
+  {
+   "t": 735.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "cbf_k0": 1.0,
+     "cbf_k1": 2.0,
+     "buffer_extra": 100.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 464.6470166539588,
+   "d_bg": 78.77600433575834,
+   "cbf_frac": 0.98
+  },
+  {
+   "t": 765.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 643.2141609254668,
+   "d_bg": 78.31947919758925,
+   "cbf_frac": 0.24666666666666667
+  },
+  {
+   "t": 795.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_pos": 1.0,
+     "wL_vel": 0.1
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 838.042469383545,
+   "d_bg": 79.97839628042031,
+   "cbf_frac": 0.7933333333333333
+  },
+  {
+   "t": 825.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 1049.08576737649,
+   "d_bg": 79.98653309999592,
+   "cbf_frac": 1.0
+  },
+  {
+   "t": 855.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 1269.2399273054498,
+   "d_bg": 79.99427654134992,
+   "cbf_frac": 1.0
+  },
+  {
+   "t": 885.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 1482.1984539168348,
+   "d_bg": 80.00452538912629,
+   "cbf_frac": 1.0
+  },
+  {
+   "t": 900.0,
+   "trigger": "horizon",
+   "next_s": null,
+   "auto": "cap",
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [],
+   "turns": 0,
+   "d_bl": 1579.4680789722993,
+   "d_bg": 80.46632979024345,
+   "cbf_frac": 0.16
+  }
+ ],
+ "n_checkpoints": 33,
+ "checkpoint_cap": 32,
+ "reconfigurations": 12,
+ "auto_continues": 0,
+ "llm_turns": 44,
+ "qp_failures": 0,
+ "final_settings": {
+  "wL_pos": 1.0,
+  "wL_vel": 0.1,
+  "wU": 5e-05,
+  "wKOZ": 100000000.0,
+  "terminal_factor": 20.0,
+  "gammaK": 2.0,
+  "Kkoz": 8,
+  "buffer_extra": 100.0,
+  "cbf_k0": 1.0,
+  "cbf_k1": 2.0,
+  "waypoints": [],
+  "wp_radius": 35.0
+ },
+ "tool_trace": [
+  {
+   "turn": 1,
+   "tool": "continue"
+  },
+  {
+   "turn": 2,
+   "tool": "continue"
+  },
+  {
+   "turn": 3,
+   "tool": "set"
+  },
+  {
+   "turn": 4,
+   "tool": "continue"
+  },
+  {
+   "turn": 5,
+   "tool": "continue"
+  },
+  {
+   "turn": 6,
+   "tool": "continue"
+  },
+  {
+   "turn": 7,
+   "tool": "continue"
+  },
+  {
+   "turn": 8,
+   "tool": "continue"
+  },
+  {
+   "turn": 9,
+   "tool": "set"
+  },
+  {
+   "turn": 10,
+   "tool": "continue"
+  },
+  {
+   "turn": 11,
+   "tool": "continue"
+  },
+  {
+   "turn": 12,
+   "tool": "continue"
+  },
+  {
+   "turn": 13,
+   "tool": "continue"
+  },
+  {
+   "turn": 14,
+   "tool": "continue"
+  },
+  {
+   "turn": 15,
+   "tool": "continue"
+  },
+  {
+   "turn": 16,
+   "tool": "continue"
+  },
+  {
+   "turn": 17,
+   "tool": "continue"
+  },
+  {
+   "turn": 18,
+   "tool": "set"
+  },
+  {
+   "turn": 19,
+   "tool": "continue"
+  },
+  {
+   "turn": 20,
+   "tool": "set"
+  },
+  {
+   "turn": 21,
+   "tool": "continue"
+  },
+  {
+   "turn": 22,
+   "tool": "continue"
+  },
+  {
+   "turn": 23,
+   "tool": "set"
+  },
+  {
+   "turn": 24,
+   "tool": "continue"
+  },
+  {
+   "turn": 25,
+   "tool": "set"
+  },
+  {
+   "turn": 26,
+   "tool": "continue"
+  },
+  {
+   "turn": 27,
+   "tool": "continue"
+  },
+  {
+   "turn": 28,
+   "tool": "continue"
+  },
+  {
+   "turn": 29,
+   "tool": "set"
+  },
+  {
+   "turn": 30,
+   "tool": "continue"
+  },
+  {
+   "turn": 31,
+   "tool": "set"
+  },
+  {
+   "turn": 32,
+   "tool": "continue"
+  },
+  {
+   "turn": 33,
+   "tool": "set"
+  },
+  {
+   "turn": 34,
+   "tool": "continue"
+  },
+  {
+   "turn": 35,
+   "tool": "set"
+  },
+  {
+   "turn": 36,
+   "tool": "continue"
+  },
+  {
+   "turn": 37,
+   "tool": "set"
+  },
+  {
+   "turn": 38,
+   "tool": "continue"
+  },
+  {
+   "turn": 39,
+   "tool": "continue"
+  },
+  {
+   "turn": 40,
+   "tool": "set"
+  },
+  {
+   "turn": 41,
+   "tool": "continue"
+  },
+  {
+   "turn": 42,
+   "tool": "continue"
+  },
+  {
+   "turn": 43,
+   "tool": "continue"
+  },
+  {
+   "turn": 44,
+   "tool": "continue"
+  }
+ ],
+ "rejected_calls": 0,
+ "next_s_max": 30.0,
+ "next_s_default": 30.0,
+ "elapsed_s": 371.2240171432495,
+ "error": null
+}

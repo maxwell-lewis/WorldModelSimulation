@@ -35,5 +35,12 @@ moc/results/ollama_serve.log
 # MoC live-control study: per-flight records, logs and smoke runs.
 # LIVE_REPORT.md and live_settings.env stay trackable.
 moc/results/live_runs*/
+# ... except the records LIVE_MODELS_REPORT.md is built from (tracked as data).
+!moc/results/live_runs/
+!moc/results/live_runs_fast/
+!moc/results/live_runs_claude/
+!moc/results/live_runs_claude_mem/
+!moc/results/live_runs_claude_ic/
+!moc/results/live_runs_claude_blind/
 moc/results/live_logs*/
 moc/results/live_smoke*/

@@ -1,0 +1,1015 @@
+{
+ "scenario": "lqdg",
+ "arm": "live_claude_blind",
+ "rep": 11,
+ "model": "claude-opus-5-5",
+ "memory": null,
+ "ic_seed": 11,
+ "ics": {
+  "B0": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "L0": [
+   688.6,
+   199.8,
+   -19.6,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "G0": [
+   -641.4,
+   -305.6,
+   228.5,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "blind": true,
+ "guard_guess": "lqdg (Lady-blind pursuit of the Bandit; guard_fit 0.0), no change",
+ "guard_truth": {
+  "policy": "lqdg",
+  "kwargs": {}
+ },
+ "specialist": null,
+ "imagine_enabled": true,
+ "imagine_calls": 1,
+ "imagine_log": [
+  {
+   "guard_model": "lqdg",
+   "horizon_s": 180.0,
+   "result": {
+    "guard_model": "lqdg",
+    "effort": "quick",
+    "outcome": "truncated",
+    "t_end_s": 145.2,
+    "min_d_GB_m": 94.9,
+    "t_min_d_GB_s": 145.2,
+    "d_BL_at_min_d_GB_m": 78.4,
+    "max_closing_speed_GB_mps": 3.421,
+    "t_first_inside_m": {
+     "300": 68.6,
+     "150": 121.0,
+     "80": null
+    },
+    "t_inside_80m_s": 0.0,
+    "min_d_BL_m": 34.2,
+    "fight_s": 0.0,
+    "engagements": 0,
+    "wall_s": 120.7,
+    "notes": [
+     "truncated at t=145.2 s by the 120.0 s wall-clock deadline; outcome unknown beyond that"
+    ],
+    "t_now_s": 150.0,
+    "horizon_s": 180.0,
+    "imagine_calls_used": 1,
+    "imagine_cap": 4
+   },
+   "wall_s": 122.22656989097595
+  }
+ ],
+ "t_end_s": 900.0,
+ "d_BL_min": 76.06247445649352,
+ "d_BG_min": 57.75526268414175,
+ "reached_lady": false,
+ "captured": false,
+ "feasible": false,
+ "breach": true,
+ "checkpoints": [
+  {
+   "t": 30.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 701.3651826771386,
+   "d_bg": 735.531537600982,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 60.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_pos": 100.0,
+     "wL_vel": 0.5,
+     "wU": 1e-06
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 654.113771939792,
+   "d_bg": 698.4516215636276,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 90.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_vel": 0.1,
+     "terminal_factor": 20.0
+    }
+   ],
+   "tools": [
+    "guard_fit",
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 3,
+   "d_bl": 576.3721396354754,
+   "d_bg": 640.8848595237918,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 120.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 472.70449625823727,
+   "d_bg": 581.0474479992241,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 150.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 350.14443979430285,
+   "d_bg": 513.2680765894988,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 180.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 200.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "buffer_extra": 25.0
+    }
+   ],
+   "tools": [
+    "imagine",
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 3,
+   "d_bl": 207.9387204871816,
+   "d_bg": 445.41677673394497,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 210.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 180.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_vel": 3.0,
+     "terminal_factor": 8.0,
+     "buffer_extra": 50.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 78.53610963888373,
+   "d_bg": 386.0927156449751,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 240.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 180.0,
+    "lady_within_m": 5.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 164.98288033423927,
+   "d_bg": 313.5118740124882,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 270.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       500.0,
+       -120.0,
+       -80.0
+      ]
+     ],
+     "wp_radius": 40.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 331.93001610079483,
+   "d_bg": 259.4023791768147,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 300.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       600.0,
+       -160.0,
+       -110.0
+      ]
+     ],
+     "wp_radius": 50.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 544.599133335447,
+   "d_bg": 240.22639793410565,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 325.0,
+   "trigger": "time",
+   "next_s": 25.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 140.0,
+    "lady_within_m": null,
+    "stop_on_cbf": true
+   },
+   "changes": [
+    {
+     "wL_pos": 3.0,
+     "wL_vel": 100.0,
+     "terminal_factor": 30.0,
+     "waypoints": []
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 723.4036346790245,
+   "d_bg": 212.246572243891,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 355.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 130.0,
+    "lady_within_m": null,
+    "stop_on_cbf": true
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 904.42564647917,
+   "d_bg": 148.81765157767728,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 375.0,
+   "trigger": "guard_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "buffer_extra": 110.0,
+     "Kkoz": 25,
+     "wKOZ": 10000000000.0,
+     "wL_vel": 30.0,
+     "wL_pos": 3.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 1004.5267358912663,
+   "d_bg": 99.8204188050163,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 395.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_pos": 100.0,
+     "wL_vel": 0.1,
+     "cbf_k0": 0.1,
+     "cbf_k1": 5.0,
+     "waypoints": [
+      [
+       1400.0,
+       -700.0,
+       -250.0
+      ]
+     ],
+     "wp_radius": 30.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 1105.6046194707264,
+   "d_bg": 67.17414850724357,
+   "cbf_frac": 0.01
+  },
+  {
+   "t": 415.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 1224.7105508684383,
+   "d_bg": 57.785462158519366,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 445.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       2000.0,
+       -1500.0,
+       -600.0
+      ]
+     ],
+     "wp_radius": 30.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 3,
+   "d_bl": 1437.4355294313737,
+   "d_bg": 71.42052312038209,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 475.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 70.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 1692.2109422267001,
+   "d_bg": 105.50080549663615,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 505.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 90.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       2000.0,
+       -2000.0,
+       -2000.0
+      ]
+     ],
+     "wp_radius": 30.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 1990.6304394104543,
+   "d_bg": 146.63385877555353,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 535.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 2334.1322172855325,
+   "d_bg": 187.1785572145697,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 565.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 2718.6954330525846,
+   "d_bg": 220.4640907933756,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 595.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 3111.5863210751613,
+   "d_bg": 231.03733704442087,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 625.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 3483.9124055653465,
+   "d_bg": 215.2381921939189,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 655.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 3832.30305934566,
+   "d_bg": 196.3741020818874,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 685.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 4158.651920770736,
+   "d_bg": 191.71786487413135,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 715.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 4465.171817681913,
+   "d_bg": 204.18740466663823,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 745.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 4754.021939719092,
+   "d_bg": 226.1575562933812,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 775.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 5012.1873272701405,
+   "d_bg": 230.03600768352695,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 805.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 5230.06722540574,
+   "d_bg": 224.2350927850445,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 835.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 5405.628257224466,
+   "d_bg": 224.3170814240079,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 865.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 5537.42651208388,
+   "d_bg": 234.31546709067567,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 895.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 100.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 5624.600888283191,
+   "d_bg": 251.0662947423837,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 900.0,
+   "trigger": "horizon",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 5635.355891689418,
+   "d_bg": 253.205747418445,
+   "cbf_frac": 0.0
+  }
+ ],
+ "n_checkpoints": 32,
+ "checkpoint_cap": 32,
+ "reconfigurations": 11,
+ "auto_continues": 0,
+ "llm_turns": 46,
+ "qp_failures": 0,
+ "final_settings": {
+  "wL_pos": 100.0,
+  "wL_vel": 0.1,
+  "wU": 1e-06,
+  "wKOZ": 10000000000.0,
+  "terminal_factor": 30.0,
+  "gammaK": 2.0,
+  "Kkoz": 25,
+  "buffer_extra": 110.0,
+  "cbf_k0": 0.1,
+  "cbf_k1": 5.0,
+  "waypoints": [
+   [
+    2000.0,
+    -2000.0,
+    -2000.0
+   ]
+  ],
+  "wp_radius": 30.0
+ },
+ "tool_trace": [
+  {
+   "turn": 1,
+   "tool": "continue"
+  },
+  {
+   "turn": 2,
+   "tool": "set"
+  },
+  {
+   "turn": 3,
+   "tool": "continue"
+  },
+  {
+   "turn": 4,
+   "tool": "guard_fit"
+  },
+  {
+   "turn": 5,
+   "tool": "set"
+  },
+  {
+   "turn": 6,
+   "tool": "continue"
+  },
+  {
+   "turn": 7,
+   "tool": "continue"
+  },
+  {
+   "turn": 8,
+   "tool": "continue"
+  },
+  {
+   "turn": 9,
+   "tool": "imagine"
+  },
+  {
+   "turn": 10,
+   "tool": "set"
+  },
+  {
+   "turn": 11,
+   "tool": "continue"
+  },
+  {
+   "turn": 12,
+   "tool": "set"
+  },
+  {
+   "turn": 13,
+   "tool": "continue"
+  },
+  {
+   "turn": 14,
+   "tool": "continue"
+  },
+  {
+   "turn": 15,
+   "tool": "set"
+  },
+  {
+   "turn": 16,
+   "tool": "continue"
+  },
+  {
+   "turn": 17,
+   "tool": "set"
+  },
+  {
+   "turn": 18,
+   "tool": "continue"
+  },
+  {
+   "turn": 19,
+   "tool": "set"
+  },
+  {
+   "turn": 20,
+   "tool": "continue"
+  },
+  {
+   "turn": 21,
+   "tool": "continue"
+  },
+  {
+   "turn": 22,
+   "tool": "set"
+  },
+  {
+   "turn": 23,
+   "tool": "continue"
+  },
+  {
+   "turn": 24,
+   "tool": "set"
+  },
+  {
+   "turn": 25,
+   "tool": "continue"
+  },
+  {
+   "turn": 26,
+   "tool": "continue"
+  },
+  {
+   "turn": 28,
+   "tool": "set"
+  },
+  {
+   "turn": 29,
+   "tool": "continue"
+  },
+  {
+   "turn": 30,
+   "tool": "continue"
+  },
+  {
+   "turn": 31,
+   "tool": "set"
+  },
+  {
+   "turn": 32,
+   "tool": "continue"
+  },
+  {
+   "turn": 33,
+   "tool": "continue"
+  },
+  {
+   "turn": 34,
+   "tool": "continue"
+  },
+  {
+   "turn": 35,
+   "tool": "continue"
+  },
+  {
+   "turn": 36,
+   "tool": "continue"
+  },
+  {
+   "turn": 37,
+   "tool": "continue"
+  },
+  {
+   "turn": 38,
+   "tool": "continue"
+  },
+  {
+   "turn": 39,
+   "tool": "continue"
+  },
+  {
+   "turn": 40,
+   "tool": "continue"
+  },
+  {
+   "turn": 41,
+   "tool": "continue"
+  },
+  {
+   "turn": 42,
+   "tool": "continue"
+  },
+  {
+   "turn": 43,
+   "tool": "continue"
+  },
+  {
+   "turn": 44,
+   "tool": "continue"
+  },
+  {
+   "turn": 45,
+   "tool": "continue"
+  },
+  {
+   "turn": 46,
+   "tool": "continue"
+  }
+ ],
+ "rejected_calls": 1,
+ "next_s_max": 30.0,
+ "next_s_default": 30.0,
+ "elapsed_s": 2200.33872961998,
+ "error": null
+}

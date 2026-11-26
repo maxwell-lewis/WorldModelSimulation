@@ -243,9 +243,12 @@ Since 2026-11-25 the live flights are flown by Opus 5.5 Claude Code subagents
 through `live/fly_fast.sh` (a wrapper over `fly_cli.py`: check-ins 20-30 s,
 cap 32); Ollama stays off. `fly_cli.py` replays the flight from t = 0 on every
 call, so a state file is the whole flight. Results and tables:
-`live/compare_models.py` -> `results/LIVE_MODELS_REPORT.md`. The notes files
-the pilots read are kept in `results/live_notes/` (see its README); the flight
-records (`results/live_runs_claude*`) are gitignored.
+`live/compare_models.py` -> `results/LIVE_MODELS_REPORT.md`; figures:
+`live/plot_live.py` -> `results/figures/live_*.{png,pdf}`. The notes files
+the pilots read are kept in `results/live_notes/` (see its README). The flight
+records the report reads (`results/live_runs`, `live_runs_fast`,
+`live_runs_claude*`) are tracked as data; other `live_runs*`, logs and smoke
+runs stay gitignored.
 
 - `LiveSession(scenario, ic_seed)` shifts the Lady and Guard start (up to
   150 m per axis), so a copied command timeline does not transfer.

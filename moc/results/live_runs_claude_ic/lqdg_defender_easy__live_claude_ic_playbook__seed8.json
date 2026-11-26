@@ -1,0 +1,504 @@
+{
+ "scenario": "lqdg_defender_easy",
+ "arm": "live_claude_ic_playbook",
+ "rep": 8,
+ "model": "claude-opus-5-5",
+ "memory": "# Playbook: lqdg_defender_easy (5 earlier flights: 2 captures, 1 at 1.2 m, 2 misses at ~56 m)\n## 1. What the controller does\n- When errors are large the MPC thrusts at the full 0.03 m/s^2 on each axis toward its target, whatever the weights (wU 1e-2 and wL_pos 1 still saturate). It does not plan to brake, so each axis overshoots on its own.\n- Changing weights does not fix this (wL_pos/wL_vel from 200/0.5 to 1/100, terminal_factor 30: all overshot by 50 m or more). Steer it with waypoints used as per-axis thrust-sign switches. A waypoint coordinate is an offset from Lady: 0 on an axis keeps that axis charging at Lady, and +-100 (or +-150) forces full thrust in that sign. Use wp_radius 1 so the waypoint is never reached. Waypoints [] means charge at Lady on all axes.\n- In the last ~10 s before the crossing the MPC brakes x by itself (u_x about -0.03). Plan for that.\n## 2. Approach plan (this is what captured)\n- At t=0 set Kkoz 0, wKOZ 1e4, buffer_extra 0, wU 1e-2. Soon after, set wL_pos 1 and terminal_factor 1.\n- Win on the FIRST pass as an x-flyby at about 6.5-6.8 m/s. Never brake x. Null z first, then y, so all three reach zero at the x-crossing. Capture needs d_BL < 1 m (5 m is not enough). Do not plan a second pass: after an overshoot the Bandit runs about 640 m out and the return takes the rest of the clock.\n## 3. Computing switches (n = 1.1314e-3 rad/s; relative = Bandit minus Lady)\n- Crossing time T: solve x + vx*T + 0.5*a_x*T^2 = 0, with a_x about +0.03 (thrusting) and about -0.03 for the last ~10 s.\n- y: rel y_ddot = u_y - 2n*vx_rel. While vx_rel is 5-7 m/s, the net y acceleration is about -0.044 when thrusting -y and about +0.016 when thrusting +y. Use the real numbers each time. Predictions held to about 0.5 m over 20-30 s.\n- z: thrust against vz (offset sign = -sign(vz), e.g. [0,0,+-100]) until z and vz reach zero together, then clear the waypoint. After that z holds near 0 by itself.\n- y bang-bang: pick the switch time ts so that y + vy*T + 0.5*a1*ts^2 + a1*ts*(T-ts) + 0.5*a2*(T-ts)^2 = 0. In the captures, y was braked, then re-aimed in several short sign flips.\n- Terminal: stop with lady-within 90, then 45, then 22. At each stop compute y(T) = y + vy*T + 0.5*a*T^2 for both y signs, using a_x about -0.03 in T, and pick the sign with the smaller |y(T)|. Capture is checked on 0.2 s samples, about 1.3 m apart in x at 6.5 m/s, so aim for |y(T)| < 0.7 m (0.2 m is ideal).\n## 4. The Guard (lqdg_defender)\n- It acts like a PD on (Guard minus defender point) with kp about 1.5e-4, kv about 0.02, a time constant of about 80 s. The defender point sits between Lady and the Bandit. It is sluggish at first, but once it settles on the defender point (a few hundred seconds), a slow stop-at-Lady approach cannot leave it 80 m or more away.\n- A fast first pass beat it: the Guard stayed 330 m or more back and the CBF never fired. A new start can put the Guard up to 150 m closer, so check d_BG before committing and keep the pass fast.\n- After the capture pass, a far waypoint away from the Guard (e.g. [1000,0,0]) safely kept the Bandit clear.\n## 5. Traps\n- On the defaults (wKOZ 1e8, Kkoz 8) it held +x thrust and only braked after passing Lady. High wKOZ makes it flee +x from the predicted Guard. Set Kkoz 0 at t=0.\n- Low wL_vel or high wL_pos makes it charge harder and overshoot further (Flights 1 and 2, 56 m misses).\n- Do not put waypoints beyond where it would stop. A far loop waypoint sent it out to about 1.75 km, with no way back before 900 s.\n- If the final sign check assumes +x thrust to the end, the pass misses by about 1.2 m (Flight 3). Account for the x braking in the last ~10 s.\n",
+ "ic_seed": 8,
+ "ics": {
+  "B0": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "L0": [
+   748.1,
+   346.2,
+   -104.4,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "G0": [
+   -413.4,
+   -89.0,
+   67.3,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "specialist": null,
+ "imagine_enabled": false,
+ "t_end_s": 222.60000000000002,
+ "d_BL_min": 0.5045304414931745,
+ "d_BG_min": 304.5413377579117,
+ "reached_lady": true,
+ "captured": true,
+ "feasible": true,
+ "breach": false,
+ "checkpoints": [
+  {
+   "t": 25.0,
+   "trigger": "time",
+   "next_s": 25.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "Kkoz": 0,
+     "wKOZ": 10000.0,
+     "buffer_extra": 0.0,
+     "wU": 0.01,
+     "wL_pos": 1.0,
+     "terminal_factor": 1.0,
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 818.2184306954686,
+   "d_bg": 422.30394218543955,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 55.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 769.7845691919599,
+   "d_bg": 402.43585939628207,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 85.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       100.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 688.7067436538985,
+   "d_bg": 368.35385109561525,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 110.0,
+   "trigger": "time",
+   "next_s": 25.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 597.1283050889942,
+   "d_bg": 335.00635803704546,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 127.4,
+   "trigger": "lady_within",
+   "next_s": 25.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 521.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -100.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 520.7326520811216,
+   "d_bg": 318.62578115924157,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 130.4,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 507.1,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       0.0,
+       -400.0,
+       -100.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 506.6412711410523,
+   "d_bg": 316.90021321172065,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 150.4,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       0.0,
+       -400.0,
+       100.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 408.7537865046736,
+   "d_bg": 307.85851993558083,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 180.4,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 200.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       0.0,
+       -400.0,
+       0.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 245.84002726874718,
+   "d_bg": 306.49128202075934,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 190.4,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 189.5,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       -400.0,
+       -400.0,
+       0.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 189.32147460046167,
+   "d_bg": 308.4610195440762,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 207.8,
+   "trigger": "lady_within",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 90.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       0.0,
+       -400.0,
+       0.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 89.5406002404042,
+   "d_bg": 314.9656997011216,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 215.20000000000002,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 45.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 44.3165821978402,
+   "d_bg": 321.3412279648683,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 219.0,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": 22.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 21.014871561409958,
+   "d_bg": 324.9511378375193,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 222.60000000000002,
+   "trigger": "capture",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 150.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 0.7095653667862023,
+   "d_bg": 328.2001874651038,
+   "cbf_frac": 0.0
+  }
+ ],
+ "n_checkpoints": 13,
+ "checkpoint_cap": 32,
+ "reconfigurations": 8,
+ "auto_continues": 0,
+ "llm_turns": 21,
+ "qp_failures": 0,
+ "final_settings": {
+  "wL_pos": 1.0,
+  "wL_vel": 5.0,
+  "wU": 0.01,
+  "wKOZ": 10000.0,
+  "terminal_factor": 1.0,
+  "gammaK": 2.0,
+  "Kkoz": 0,
+  "buffer_extra": 0.0,
+  "cbf_k0": 2.0,
+  "cbf_k1": 3.0,
+  "waypoints": [
+   [
+    0.0,
+    -400.0,
+    0.0
+   ]
+  ],
+  "wp_radius": 1.0
+ },
+ "tool_trace": [
+  {
+   "turn": 1,
+   "tool": "set"
+  },
+  {
+   "turn": 2,
+   "tool": "continue"
+  },
+  {
+   "turn": 3,
+   "tool": "continue"
+  },
+  {
+   "turn": 4,
+   "tool": "set"
+  },
+  {
+   "turn": 5,
+   "tool": "continue"
+  },
+  {
+   "turn": 6,
+   "tool": "continue"
+  },
+  {
+   "turn": 7,
+   "tool": "set"
+  },
+  {
+   "turn": 8,
+   "tool": "continue"
+  },
+  {
+   "turn": 9,
+   "tool": "set"
+  },
+  {
+   "turn": 10,
+   "tool": "continue"
+  },
+  {
+   "turn": 11,
+   "tool": "set"
+  },
+  {
+   "turn": 12,
+   "tool": "continue"
+  },
+  {
+   "turn": 13,
+   "tool": "set"
+  },
+  {
+   "turn": 14,
+   "tool": "continue"
+  },
+  {
+   "turn": 15,
+   "tool": "set"
+  },
+  {
+   "turn": 16,
+   "tool": "continue"
+  },
+  {
+   "turn": 17,
+   "tool": "set"
+  },
+  {
+   "turn": 18,
+   "tool": "continue"
+  },
+  {
+   "turn": 19,
+   "tool": "continue"
+  },
+  {
+   "turn": 20,
+   "tool": "continue"
+  },
+  {
+   "turn": 21,
+   "tool": "continue"
+  }
+ ],
+ "rejected_calls": 0,
+ "next_s_max": 30.0,
+ "next_s_default": 30.0,
+ "elapsed_s": 332.0152564048767,
+ "error": null
+}

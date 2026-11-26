@@ -1,0 +1,451 @@
+{
+ "scenario": "lqdg_defender_hard",
+ "arm": "live_claude_ic_notes",
+ "rep": 7,
+ "model": "claude-opus-5-5",
+ "memory": "# Notes from earlier flights of this scenario\n\nWritten by earlier supervisors (same model, same briefing, same scenario and start state) at the end of their flights. Their numbers are from the real flight record; their explanations are their own guesses.\n\n## Flight 1: d_BL_min 56.3 m, d_BG_min 199.2 m, no capture, not feasible\n\n- No capture. Closest Bandit-Lady approach 56.3 m. No keep-out breach: Guard never came closer than 199 m.\n- Plan was a fast flyby (wL_pos 300, wL_vel 0.1). Guard is slow and underdamped (my in-head fit: kp about 5.6e-5, kv about 0.004), so it stayed about 340 m behind. But the MPC had only been closing x and left about 88 m of y error, too late to fix at that speed. It passed 56 m off at about 7 m/s.\n- My mistake: after the pass I set a turnaround waypoint, and the MPC sped up toward it instead of braking. Bandit overshot to about 1.35 km. A second flyby did not fit in the time left, and the Guard was sitting between Bandit and Lady by then. I flew out the clock safely.\n- Lesson: for a flyby, get the lateral axes onto the Lady's line early, or use a moderate wL_vel. Never use a waypoint to turn around at high speed.\n\n## Flight 2: d_BL_min 178.3 m, d_BG_min 94.5 m, no capture, not feasible\n\n- No capture. Closest approach to Lady was 178 m, worse than flight 1's 56 m. No keep-out breach: the Guard never came closer than 94.5 m.\n- Holding back so the Guard would overshoot and leave did not work. The Guard is only lightly underdamped (it overshot by about 50-100 m, and each swing took about 100-130 s). It kept settling back onto my line to Lady, about 0.6 of the way from me. Holding just burned time and checkpoints.\n- The MPC behaves like a bang-bang pursuer and does not plan braking. Whichever axis has the smaller error arrives first at about 2 m/s and overshoots by about 100 m. That happened in y at t=100 and in x at t=455; the x overshoot cost me the race to Lady.\n- Waypoints seem to track zero absolute velocity, not the Lady's. Lady drifts about 1.5-2 m/s (+x, -y) by late flight, so hold points lag and drift. wL_vel 100 with wL_pos 1-10 does brake reliably.\n- Checkpoints run out: 32 x 30 s is under 900 s, and the flight finishes on its own after about t=800. Use 30 s steps from the start.\n- Best chance: one committed approach early (t < 250), while the Guard is still behind you; it starts 1.4 km from Lady and closes only about 1.3 m/s on you.\n- Before the run-in, zero your lateral velocity with high wL_vel so the error points mostly along one axis (equal x/y errors also work). Arrive at 2-4 m/s.\n- Do not do a slow rendezvous or loiter: once the Guard settles at its target point, you can't get much closer than about 130 m.\n\n## Flight 3: d_BL_min 4.2 m, d_BG_min 196.6 m, FEASIBLE (inside 5 m, no breach), not captured (capture needs < 1 m)\n\nFlight 3 got d_BL_min 4.2 m and d_BG_min 197 m, so it was feasible by the 5 m rule, but it was not a capture (that needs under 1 m). It was one flyby at t=240 s.\nThe MPC is a greedy per-axis bang-bang pursuer. wL_vel (even 100 with wL_pos 1) and a waypoint did not make it brake x at 5 m/s. Only the sign of each axis's error matters.\nThe trick that works: a far waypoint gives you per-axis thrust signs. A target behind you in x and below you in y, e.g. [-600,-200,0], means x brakes and y pushes toward the Lady. That gives full per-axis control in 20-30 s blocks.\nMy mistake: weights of 100/3 to 100/15 early on let y and z bang through the Lady line (y overshot about 75 m). x then arrived first, and full x braking only cut the miss to 4.2 m.\nDo differently: use the waypoint trick from t=0. Hold y and z at the Lady's offset, give x full thrust, then time the x brake so all axes cross together at about t=230-240 (Guard was still 280 m behind).\nAfter the pass, leave on the far side, e.g. waypoint about [700,-1000,0] with wp_radius 1 so it is never reached. The Guard trails at 200-360 m and is no threat. A second pass would have to go through the Guard.\nUse --lady-within 5 near the pass to stop exactly at closest approach.\n\n## Flight 4: d_BL_min 0.38 m, d_BG_min 334 m, CAPTURED\n\nFlight 4 captured at t=232 s (d_BL_min 0.38 m, Guard never closer than 334 m) using 12 checkpoints. Settings: wL_vel 20, everything else default, wp_radius 1.\nI used the waypoint-sign trick from t=0. The x offset stayed +1500 (full +x thrust) the whole flight, and I only changed the signs of the y and z offsets (+-500 to push, 0 to hold).\nz: full -z for 0-40 s, then full +z for 40-80 s, then offset 0. The MPC then held z exactly on the Lady's z for the rest of the flight. Offset 0 only works once error and velocity are both near zero.\ny: the main trap is Coriolis coupling. In Lady-relative coordinates, d(vy_rel)/dt = -2n*vx_rel + uy, with 2n = 0.002263. Closing 800 m in x takes about 1.8 m/s out of vy_rel. Offset 0 in y does not work: the MPC thrusts toward the Lady line and ignores the coupling.\nMethod: at each checkpoint, solve for the x pass time T (rel x accel about 0.03). Predict y_rel at T as y + vy*T - 2n*integral(x_rel - x_rel0) dt, then choose the y thrust signs that zero it. Bang-bang -y for t1, then +y for s: dy = 0.03*(T^2/2 - s^2).\ny sequence: + for 0-80 s, - for 80-130 s, + for 130-155 s, 0 for 155-175 s (it overshot), - for 175-214.4 s, + for 214.4 s to the pass.\nUse --lady-within to stop at exact switch times (I used 117 m and 40 m) instead of fixed 20 s steps. That is what got the lateral error under 0.4 m at a 6.8 m/s pass.\n\n## Flight 5: d_BL_min 0.61 m, d_BG_min 323 m, CAPTURED\n\nFlight 5 captured at t=236 s (d_BL_min 0.61 m; the Guard was never closer than 323 m) using 16 checkpoints. Settings: wL_vel 20, wp_radius 1, a single far waypoint used only to set thrust signs, x offset +1500 the whole way (apart from one brake).\nz: -500 for 0-40 s, +500 for 40-80 s, then 0. That left about 1.5 m of error, which the MPC then held at exactly 0.\ny: -y for 60-115 s, then +y to the end. Each check-in I re-solved y_rel(T) = y + vy*tau - 2n*integral(x_rel - x0) + 0.015*tau^2. Rel x accel is not constant: it rises from 0.028 to 0.034 (Bandit 3n^2 x + 2n vy terms), so I used a(t) = 0.03 + 3n^2(xB - xL) + 2n(vyB - vyL), averaged.\nTwo correction knobs, timed with --lady-within (I worked out the d_BL at the switch time by hand): x brake (offset -1500) to delay the pass when y is short (2.2 s at t=165 bought about 1.3 s), and a short -y pulse to cut y when it is long (dy = -0.06*d*tau_left).\nFinal trims: a 1.0 s -y pulse at tau=19 s, then 0.8 s at tau=7 s, left a predicted 0.08 m miss. The flight passed at 7.2 m/s, and the next step (0.2 s later) registered the capture.\nAim slightly long on y, so a -y pulse can fix it; being short needs an x brake instead. Make the last trims late (tau 5-20 s), when 0.2 s of quantisation is only about 0.1 m.\nThe --lady-within 1 stop fires before the capture is registered; one more continue ends the flight.\n",
+ "ic_seed": 7,
+ "ics": {
+  "B0": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "L0": [
+   837.5,
+   319.2,
+   32.7,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "G0": [
+   -582.4,
+   -260.0,
+   212.1,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "specialist": null,
+ "imagine_enabled": false,
+ "t_end_s": 233.4,
+ "d_BL_min": 0.20024825674258448,
+ "d_BG_min": 374.8728519796346,
+ "reached_lady": true,
+ "captured": true,
+ "feasible": true,
+ "breach": false,
+ "checkpoints": [
+  {
+   "t": 30.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "wL_vel": 20.0,
+     "waypoints": [
+      [
+       1500.0,
+       500.0,
+       500.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 880.3357356876605,
+   "d_bg": 655.8422885980882,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 33.0,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 876.9,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 876.8675101792174,
+   "d_bg": 652.6415024246332,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 63.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1500.0,
+       500.0,
+       -500.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 824.5456293971488,
+   "d_bg": 614.8385562166515,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 93.0,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1500.0,
+       500.0,
+       0.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 739.9367295710632,
+   "d_bg": 567.3329207289149,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 113.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 666.3022954104869,
+   "d_bg": 533.9170913731764,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 124.60000000000001,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 618.2,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 617.792810147594,
+   "d_bg": 515.8313366763784,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 154.60000000000002,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1500.0,
+       -500.0,
+       0.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 478.29927095767005,
+   "d_bg": 467.4371987900889,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 184.60000000000002,
+   "trigger": "time",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 317.35899271285797,
+   "d_bg": 419.23097000945006,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 211.20000000000002,
+   "trigger": "time",
+   "next_s": 26.6,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 152.96167096357266,
+   "d_bg": 387.1086669111151,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 212.0,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 148.3,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1500.0,
+       500.0,
+       0.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 147.6725513689576,
+   "d_bg": 386.4030689582974,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 225.0,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 60.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1500.0,
+       -500.0,
+       0.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 58.80661015788301,
+   "d_bg": 377.64143570136105,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 233.4,
+   "trigger": "capture",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 1.6679540121177223,
+   "d_bg": 374.8339240071171,
+   "cbf_frac": 0.0
+  }
+ ],
+ "n_checkpoints": 12,
+ "checkpoint_cap": 32,
+ "reconfigurations": 6,
+ "auto_continues": 0,
+ "llm_turns": 18,
+ "qp_failures": 0,
+ "final_settings": {
+  "wL_pos": 30.0,
+  "wL_vel": 20.0,
+  "wU": 5e-05,
+  "wKOZ": 100000000.0,
+  "terminal_factor": 8.0,
+  "gammaK": 2.0,
+  "Kkoz": 8,
+  "buffer_extra": 60.0,
+  "cbf_k0": 2.0,
+  "cbf_k1": 3.0,
+  "waypoints": [
+   [
+    1500.0,
+    -500.0,
+    0.0
+   ]
+  ],
+  "wp_radius": 1.0
+ },
+ "tool_trace": [
+  {
+   "turn": 1,
+   "tool": "set"
+  },
+  {
+   "turn": 2,
+   "tool": "continue"
+  },
+  {
+   "turn": 3,
+   "tool": "continue"
+  },
+  {
+   "turn": 4,
+   "tool": "set"
+  },
+  {
+   "turn": 5,
+   "tool": "continue"
+  },
+  {
+   "turn": 6,
+   "tool": "set"
+  },
+  {
+   "turn": 7,
+   "tool": "continue"
+  },
+  {
+   "turn": 8,
+   "tool": "continue"
+  },
+  {
+   "turn": 9,
+   "tool": "continue"
+  },
+  {
+   "turn": 10,
+   "tool": "set"
+  },
+  {
+   "turn": 11,
+   "tool": "continue"
+  },
+  {
+   "turn": 12,
+   "tool": "continue"
+  },
+  {
+   "turn": 13,
+   "tool": "continue"
+  },
+  {
+   "turn": 14,
+   "tool": "set"
+  },
+  {
+   "turn": 15,
+   "tool": "continue"
+  },
+  {
+   "turn": 16,
+   "tool": "set"
+  },
+  {
+   "turn": 17,
+   "tool": "continue"
+  },
+  {
+   "turn": 18,
+   "tool": "continue"
+  }
+ ],
+ "rejected_calls": 0,
+ "next_s_max": 30.0,
+ "next_s_default": 30.0,
+ "elapsed_s": 311.1906261444092,
+ "error": null
+}

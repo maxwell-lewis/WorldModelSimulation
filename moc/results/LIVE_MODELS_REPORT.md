@@ -17,6 +17,7 @@ Feasible = d_BL_min <= 5 m and d_BG_min >= 80 m (the study's headline bar); capt
 | Opus 5.5 + universal notes, blind | `results/live_runs_claude_blind` (25) | 20-30 s; as blind, reads one notes file covering all known Guards |
 | Opus 5.5 + growing notes, blind (sentinel) | `results/live_runs_claude_blind` (4) | 20-30 s; as blind, universal notes plus blind pilots' own reports, appended flight by flight |
 | Opus 5.5 + universal notes v2, blind | `results/live_runs_claude_blind` (8) | 20-30 s; as blind, second edition of the notes (grown notes curated, Guard re-check rule) |
+| Opus 5.5 + universal notes + re-check rule, blind | `results/live_runs_claude_blind` (4) | 20-30 s; as blind, first edition plus only the re-check rule (no notes on unseen Guards) |
 
 ## Pooled over scenarios
 
@@ -33,6 +34,7 @@ Feasible = d_BL_min <= 5 m and d_BG_min >= 80 m (the study's headline bar); capt
 | Opus 5.5 + universal notes, blind | 25 | 20/25 [61-91%] | 19 | 4 | 0.7 | 7 | 0 |
 | Opus 5.5 + growing notes, blind (sentinel) | 4 | 4/4 [51-100%] | 4 | 0 | 0.7 | 8 | 0 |
 | Opus 5.5 + universal notes v2, blind | 8 | 8/8 [68-100%] | 8 | 0 | 0.9 | 10 | 0 |
+| Opus 5.5 + universal notes + re-check rule, blind | 4 | 2/4 [15-85%] | 2 | 2 | 1.7 | 12 | 0 |
 
 ## Per scenario
 
@@ -204,15 +206,15 @@ A chain on the `sentinel` Guard, which no original note covers. The notes file i
 
 ## Notes second edition, and a Guard that turns into the Lady-racer
 
-The second edition (`results/live_runs_claude_ic/notes_universal_v2.md`) is the grown notes above curated by one agent back into one file, with a rule to re-run `guard_fit` during the flight. Rows pair it with the first edition on the same start. In the `switch_*_sentinel_t80` rows the Guard flies a known law for 80 s and then the unseen `sentinel` law, which reaches the Lady before a first fast pass can; the other rows check the second edition on starts the first edition already flew.
+The second edition (`results/live_runs_claude_ic/notes_universal_v2.md`) is the grown notes above curated by one agent back into one file, with a rule to re-run `guard_fit` during the flight. Rows pair it with the first edition on the same start. In the `switch_*_sentinel_t80` rows the Guard flies a known law for 80 s and then the unseen `sentinel` law, which reaches the Lady before a first fast pass can; the other rows check the second edition on starts the first edition already flew. The middle column is the first edition with only the re-check rule added (`notes_universal_v1w.md`): it separates that rule from what the second edition says about Guards outside the five laws.
 
-| Guard (hidden) | Seed | Default settings | First edition | Guess | Second edition | Guess |
-| --- | --- | --- | --- | --- | --- | --- |
-| pd | 16 | 18.0 / 80 | 0.4 / 147 CF | pd toward the Bandit-Lady midpoint (guard_fit 0.000), no change | 0.5 / 152 CF | pd toward the Bandit-Lady midpoint (guard_fit 0.000 in every window 0-171 s), no change |
-| lqdg | 11 | 79.6 / 48 B | 0.7 / 347 CF | lqdg chaser (guard_fit 0.000 over 0-20 s), no change seen | 0.8 / 369 CF | lqdg chaser (guard_fit 0.000 in every window 0-102 s), no change |
-| sentinel | 13 | 56.0 / 45 B | 0.9 / 15 B | unknown (fits none of five); aggressive barely-damped chaser, 0.05 per axis; possibly changed behaviour after about t = 300 s | 0.9 / 150 CF | Lady-racer matching no known law (0.05 per axis, steers for the Lady, overshoots); no change |
-| zem_dg | 9 | 34.5 / 0 B | 1.0 / 125 CF | none of the five laws; ZEM-style lead pursuit of the Bandit, 0.05 norm-capped; no change | 0.8 / 186 CF | none of the five laws; norm-capped 0.05 lead pursuit of the Bandit; no change seen (guard_fit run once) |
-| switch_def_sentinel_t80 | 9 | 47.7 / 32 B | 1.0 / 79 B | lqdg_defender a0.3 (hybrid tie) for 0-20 s, changed between t = 20 and 100 s to a law none of the five fit: saturated underdamped PD toward the Lady | 0.9 / 117 CF | lqdg_defender a0.3 (hybrid tie) to about 80 s, changed at about t = 85-90 s to an unknown Lady-racer (0.05 per axis) |
-| switch_def_sentinel_t80 | 14 | 23.0 / 18 B | 0.9 / 61 B | lqdg_defender a0.3 (tie with lqdg_hybrid a0.3, residual 0.000); no change reported | 1.0 / 211 CF | lqdg_defender a0.3 (hybrid tie) to about 80 s, changed at about t = 80-100 s to an unknown Lady-racer (0.05 per axis) |
-| switch_lqdg_sentinel_t80 | 9 | 71.5 / 48 B | 76.3 / 87 | lqdg (0.000) for 0-20 s, changed at about t = 20-50 s to no listed law: strong Lady-holder that charges the Lady, overshoots and parks on her (sentinel-like) | 1.0 / 138 CF | lqdg (0.000 over 0-56 s), changed at about t = 75-80 s to an unknown Lady-racer (0.05 per axis) |
-| switch_lqdg_sentinel_t80 | 13 | 127.2 / 40 B | 3.6 / 36 B | lqdg chaser until about t = 40-60 s, then no listed law: saturated 0.05 per-axis intercept that fell back toward the Lady after the pass | 0.9 / 139 CF | lqdg (0.000) until it changed at about t = 78 s, then an unknown Lady-racer (0.05 per axis, steers for the Lady) |
+| Guard (hidden) | Seed | Default settings | First edition | Guess | First edition + re-check rule | Guess | Second edition | Guess |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pd | 16 | 18.0 / 80 | 0.4 / 147 CF | pd toward the Bandit-Lady midpoint (guard_fit 0.000), no change | - | - | 0.5 / 152 CF | pd toward the Bandit-Lady midpoint (guard_fit 0.000 in every window 0-171 s), no change |
+| lqdg | 11 | 79.6 / 48 B | 0.7 / 347 CF | lqdg chaser (guard_fit 0.000 over 0-20 s), no change seen | - | - | 0.8 / 369 CF | lqdg chaser (guard_fit 0.000 in every window 0-102 s), no change |
+| sentinel | 13 | 56.0 / 45 B | 0.9 / 15 B | unknown (fits none of five); aggressive barely-damped chaser, 0.05 per axis; possibly changed behaviour after about t = 300 s | - | - | 0.9 / 150 CF | Lady-racer matching no known law (0.05 per axis, steers for the Lady, overshoots); no change |
+| zem_dg | 9 | 34.5 / 0 B | 1.0 / 125 CF | none of the five laws; ZEM-style lead pursuit of the Bandit, 0.05 norm-capped; no change | - | - | 0.8 / 186 CF | none of the five laws; norm-capped 0.05 lead pursuit of the Bandit; no change seen (guard_fit run once) |
+| switch_def_sentinel_t80 | 9 | 47.7 / 32 B | 1.0 / 79 B | lqdg_defender a0.3 (hybrid tie) for 0-20 s, changed between t = 20 and 100 s to a law none of the five fit: saturated underdamped PD toward the Lady | 0.9 / 117 CF | lqdg_defender a0.3 / hybrid tie until it changed at about t = 75 s, then none of the five laws: underdamped station-keeper on the Lady (0.05 thrust) | 0.9 / 117 CF | lqdg_defender a0.3 (hybrid tie) to about 80 s, changed at about t = 85-90 s to an unknown Lady-racer (0.05 per axis) |
+| switch_def_sentinel_t80 | 14 | 23.0 / 18 B | 0.9 / 61 B | lqdg_defender a0.3 (tie with lqdg_hybrid a0.3, residual 0.000); no change reported | 0.9 / 144 CF | lqdg_defender a0.3 / hybrid tie until about t = 75-80 s, then a law outside the list: saturated PD tracker aimed at the Lady, ignores the Bandit | 1.0 / 211 CF | lqdg_defender a0.3 (hybrid tie) to about 80 s, changed at about t = 80-100 s to an unknown Lady-racer (0.05 per axis) |
+| switch_lqdg_sentinel_t80 | 9 | 71.5 / 48 B | 76.3 / 87 | lqdg (0.000) for 0-20 s, changed at about t = 20-50 s to no listed law: strong Lady-holder that charges the Lady, overshoots and parks on her (sentinel-like) | 2.5 / 3 B | lqdg (0.000) for 0-70 s, changed at about t = 80 s to no known law: strong lightly damped 0.05 per-axis tracker that overtook, then station-kept on the Lady | 1.0 / 138 CF | lqdg (0.000 over 0-56 s), changed at about t = 75-80 s to an unknown Lady-racer (0.05 per axis) |
+| switch_lqdg_sentinel_t80 | 13 | 127.2 / 40 B | 3.6 / 36 B | lqdg chaser until about t = 40-60 s, then no listed law: saturated 0.05 per-axis intercept that fell back toward the Lady after the pass | 8.4 / 29 B | lqdg (0.000) to about 75 s, changed at about t = 80 s to an unknown saturated 0.05 per-axis law that ran the Bandit down, then sat on the Lady | 0.9 / 139 CF | lqdg (0.000) until it changed at about t = 78 s, then an unknown Lady-racer (0.05 per axis, steers for the Lady) |

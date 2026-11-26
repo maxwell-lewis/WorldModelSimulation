@@ -47,6 +47,9 @@ ARMS = [  # (label, directory, arm field, checkpoint spacing)
      "20-30 s; as blind, universal notes plus blind pilots' own reports, appended flight by flight"),
     ("Opus 5.5 + universal notes v2, blind", "live_runs_claude_blind", "live_claude_blind_v2",
      "20-30 s; as blind, second edition of the notes (grown notes curated, Guard re-check rule)"),
+    ("Opus 5.5 + universal notes + re-check rule, blind", "live_runs_claude_blind",
+     "live_claude_blind_v1w",
+     "20-30 s; as blind, first edition plus only the re-check rule (no notes on unseen Guards)"),
 ]
 KEEP_OUT_M = 80.0
 
@@ -255,9 +258,13 @@ def main() -> None:
                   "same start. In the `switch_*_sentinel_t80` rows the Guard flies a known law for "
                   "80 s and then the unseen `sentinel` law, which reaches the Lady before a first "
                   "fast pass can; the other rows check the second edition on starts the first "
-                  "edition already flew.", "",
-                  "| Guard (hidden) | Seed | Default settings | First edition | Guess | Second edition | Guess |",
-                  "| --- | --- | --- | --- | --- | --- | --- |"]
+                  "edition already flew. The middle column is the first edition with only the "
+                  "re-check rule added (`notes_universal_v1w.md`): it separates that rule from "
+                  "what the second edition says about Guards outside the five laws.", "",
+                  "| Guard (hidden) | Seed | Default settings | First edition | Guess | "
+                  "First edition + re-check rule | Guess | Second edition | Guess |",
+                  "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+        v1w = arms[ARMS[11][0]]
         for r in sorted(v2, key=lambda r: (BLIND_SCENARIOS.index(r["scenario"]), r["ic_seed"])):
             scen, seed = r["scenario"], r["ic_seed"]
             rep = LiveSession(scen, seed).advance(float("inf"))
@@ -265,8 +272,9 @@ def main() -> None:
                     "captured": rep["d_bl_min"] < 1.0,
                     "feasible": rep["d_bl_min"] <= 5 and rep["d_bg_min"] >= KEEP_OUT_M}
             row = [scen, str(seed), cell(dflt)]
-            for x in (next((q for q in bl_notes if q["scenario"] == scen and q["ic_seed"] == seed),
-                           None), r):
+            same = lambda rs: next((q for q in rs if q["scenario"] == scen  # noqa: E731
+                                    and q["ic_seed"] == seed), None)
+            for x in (same(bl_notes), same(v1w), r):
                 row += [cell(x) if x else "-",
                         (x.get("guard_guess") or "-").replace("|", "/") if x else "-"]
             lines.append("| " + " | ".join(row) + " |")

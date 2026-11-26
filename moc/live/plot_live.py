@@ -1,0 +1,162 @@
+#!/usr/bin/env python
+"""Figures for the live Opus flights (results/figures/live_*.png and .pdf).
+
+  live_feasible   feasible fraction per arm, Wilson 95% interval
+  live_pairs      closest approach to the Lady per blind start: no notes vs notes
+  live_forced     distances over time on the starts where a known Guard law turns
+                  into the unseen Lady-racer at 80 s, one line per notes edition
+
+Reads the flight records (results/live_runs_claude_ic, live_runs_claude_blind)
+and results/figures/live_forced_traces.json (1 Hz traces replayed from the
+flights' state files). Run: .venv-live/bin/python live/plot_live.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from live.compare_models import KEEP_OUT_M, load, wilson  # noqa: E402
+
+OUT = ROOT / "results" / "figures"
+SURFACE, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
+BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"   # categorical slots 1-3, fixed order
+
+plt.rcParams.update({
+    "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
+    "font.size": 9, "text.color": INK, "axes.labelcolor": INK2, "xtick.color": INK2,
+    "ytick.color": INK2, "axes.edgecolor": GRID, "axes.spines.top": False,
+    "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+    "axes.axisbelow": True, "legend.frameon": False, "pdf.fonttype": 42,
+})
+
+
+def save(fig, name: str) -> None:
+    for ext in ("png", "pdf"):
+        fig.savefig(OUT / f"{name}.{ext}", dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    print("written:", OUT / f"{name}.png")
+
+
+def fig_feasible() -> None:
+    groups = [
+        ("Guard named, new starts", [
+            ("No notes", "live_runs_claude_ic", "live_claude_ic"),
+            ("Playbook (rules only)", "live_runs_claude_ic", "live_claude_ic_playbook"),
+            ("Per-scenario notes", "live_runs_claude_ic", "live_claude_ic_notes")]),
+        ("Guard hidden", [
+            ("No notes", "live_runs_claude_blind", "live_claude_blind"),
+            ("Universal notes, 1st edition", "live_runs_claude_blind", "live_claude_blind_notes"),
+            ("1st edition + re-check rule", "live_runs_claude_blind", "live_claude_blind_v1w"),
+            ("Universal notes, 2nd edition", "live_runs_claude_blind", "live_claude_blind_v2")]),
+    ]
+    rows = []
+    for gname, arms in groups:
+        for label, d, arm in arms:
+            rs = load(d, arm)
+            if rs:
+                rows.append((gname, label, sum(bool(r["feasible"]) for r in rs), len(rs)))
+    fig, ax = plt.subplots(figsize=(6.4, 0.42 * len(rows) + 1.3))
+    y, ticks, last = 0.0, [], None
+    for gname, label, k, n in rows:
+        if gname != last:
+            y += 0.9 if last else 0.0
+            ax.text(-0.01, y - 0.62, gname, transform=ax.get_yaxis_transform(), ha="right",
+                    va="center", fontsize=8.5, color=INK2, fontweight="bold")
+            last = gname
+        lo, hi = wilson(k, n)
+        ax.barh(y, k / n, height=0.5, color=BLUE, linewidth=0)
+        ax.plot([lo, hi], [y, y], color=INK, linewidth=1.0, solid_capstyle="butt")
+        ax.text(1.03, y, f"{k}/{n}", va="center", ha="left", color=INK)
+        ticks.append((y, label))
+        y += 1.0
+    ax.set_yticks([t for t, _ in ticks], [lab for _, lab in ticks])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "25%", "50%", "75%", "100%"])
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Feasible flights (within 5 m of the Lady, Guard never inside 80 m); line = 95% interval")
+    ax.set_title("Notes decide the flight, with the Guard named or hidden", loc="left", fontsize=10.5,
+                 color=INK, pad=14)
+    save(fig, "live_feasible")
+
+
+def fig_pairs() -> None:
+    no = {(r["scenario"], r["ic_seed"]): r for r in load("live_runs_claude_blind", "live_claude_blind")}
+    yes = {(r["scenario"], r["ic_seed"]): r for r in load("live_runs_claude_blind", "live_claude_blind_notes")}
+    keys = sorted(set(no) & set(yes), key=lambda k: yes[k]["d_BL_min"] - 1e-3 * no[k]["d_BL_min"])
+    fig, ax = plt.subplots(figsize=(6.4, 0.3 * len(keys) + 1.6))
+    for i, k in enumerate(keys):
+        a, b = no[k], yes[k]
+        ax.plot([a["d_BL_min"], b["d_BL_min"]], [i, i], color=GRID, linewidth=1.4, zorder=1)
+        for r, col in ((a, ORANGE), (b, BLUE)):
+            breach = r["d_BG_min"] < KEEP_OUT_M
+            ax.scatter(r["d_BL_min"], i, s=46, marker="X" if breach else "o", color=col,
+                       edgecolors=SURFACE, linewidths=1.0, zorder=3)
+    ax.axvline(5.0, color=INK2, linewidth=0.8, linestyle=(0, (3, 3)))
+    ax.text(5.6, -0.75, "5 m bar", ha="left", va="center", color=INK2, fontsize=8)
+    ax.set_xscale("log")
+    ax.set_xlim(0.1, 300)
+    ax.set_xticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
+    ax.set_yticks(range(len(keys)), [f"{s}  s{seed}" for s, seed in keys], fontsize=8)
+    ax.set_ylim(len(keys) - 0.4, -1.2)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Closest approach to the Lady (m, log scale)")
+    h = [plt.Line2D([], [], marker="o", color=ORANGE, linestyle="", label="No notes"),
+         plt.Line2D([], [], marker="o", color=BLUE, linestyle="", label="Universal notes (1st edition)"),
+         plt.Line2D([], [], marker="X", color=INK2, linestyle="", label="Guard came inside 80 m")]
+    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=3, fontsize=8,
+              handletextpad=0.3, columnspacing=1.2, borderaxespad=0.2)
+    ax.set_title("Same hidden-Guard start, with and without notes", loc="left", fontsize=10.5,
+                 color=INK, pad=26)
+    save(fig, "live_pairs")
+
+
+def fig_forced() -> None:
+    traces = json.loads((OUT / "live_forced_traces.json").read_text())
+    arms = [("live_claude_blind_notes", "1st edition", ORANGE),
+            ("live_claude_blind_v1w", "1st edition + re-check rule", AQUA),
+            ("live_claude_blind_v2", "2nd edition", BLUE)]
+    arms = [a for a in arms if any(t["arm"] == a[0] for t in traces)]
+    starts = sorted({(t["scenario"], t["seed"]) for t in traces})
+    fig, axes = plt.subplots(2, len(starts), figsize=(2.9 * len(starts), 4.6), sharex=True,
+                             sharey="row", squeeze=False)
+    for j, (scen, seed) in enumerate(starts):
+        first = scen.split("_")[1]
+        axes[0][j].set_title(f"{'defender' if first == 'def' else first} → Lady-racer, start {seed}",
+                             fontsize=9, color=INK, loc="left")
+        for row, key, bar in ((0, "d_BL", 5.0), (1, "d_BG", KEEP_OUT_M)):
+            ax = axes[row][j]
+            ax.axvline(80, color=INK2, linewidth=0.8, linestyle=(0, (3, 3)))
+            ax.axhline(bar, color=INK2, linewidth=0.8)
+            for arm, label, col in arms:
+                t = next((t for t in traces if t["arm"] == arm and (t["scenario"], t["seed"]) == (scen, seed)), None)
+                if t:
+                    ax.plot(range(len(t[key])), t[key], color=col, linewidth=1.6, label=label)
+            ax.set_yscale("log")
+            ax.set_ylim(*((0.5, 2000) if row == 0 else (10, 2000)))
+            ax.grid(axis="x", visible=False)
+        axes[1][j].set_xlabel("Flight time (s)")
+    axes[0][0].set_ylabel("Bandit to Lady (m)")
+    axes[1][0].set_ylabel("Bandit to Guard (m)")
+    axes[0][0].text(84, 0.62, "law changes", color=INK2, fontsize=7.5, va="bottom")
+    axes[0][0].text(890, 5.6, "5 m bar", color=INK2, fontsize=7.5, ha="right", va="bottom")
+    axes[1][0].text(890, 70, "80 m keep-out", color=INK2, fontsize=7.5, ha="right", va="top")
+    fig.legend(*axes[0][0].get_legend_handles_labels(), loc="upper center", ncol=len(arms),
+               bbox_to_anchor=(0.5, 1.02), fontsize=8.5)
+    fig.suptitle("A known Guard law turns into an unseen one at 80 s", x=0.01, y=1.07, ha="left",
+                 fontsize=10.5, color=INK)
+    fig.tight_layout()
+    save(fig, "live_forced")
+
+
+if __name__ == "__main__":
+    fig_feasible()
+    fig_pairs()
+    fig_forced()
