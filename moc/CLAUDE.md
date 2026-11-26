@@ -237,6 +237,31 @@ session-enabled wheel). Tests: `tests/test_live_*.py`,
 `tests/test_imagine_live.py`, `tests/test_launch_live.py`. Spec:
 `../docs/superpowers/specs/2026-11-24-supervisory-live-control-design.md`.
 
+### Opus pilots, notes and blind Guards (`live/fly_cli.py`)
+
+Since 2026-11-25 the live flights are flown by Opus 5.5 Claude Code subagents
+through `live/fly_fast.sh` (a wrapper over `fly_cli.py`: check-ins 20-30 s,
+cap 32); Ollama stays off. `fly_cli.py` replays the flight from t = 0 on every
+call, so a state file is the whole flight. Results and tables:
+`live/compare_models.py` -> `results/LIVE_MODELS_REPORT.md`. The notes files
+the pilots read are kept in `results/live_notes/` (see its README); the flight
+records (`results/live_runs_claude*`) are gitignored.
+
+- `LiveSession(scenario, ic_seed)` shifts the Lady and Guard start (up to
+  150 m per axis), so a copied command timeline does not transfer.
+- Live-only Guards (`live/session.py`, `LIVE_SCENARIOS`; not in the oracle, BO
+  or the config-only study): `sentinel`, `zem_dg`, and `switch_*`, which fly
+  one law and then another after a time or Bandit-Lady range trigger
+  (`SwitchingGuard` in `crates/lbg-moc/src/guards.rs`, one-way).
+- `prompt --blind` hides the scenario and the Guard law. Blind pilots also get
+  `guard_fit` (observed Guard thrust against the five study laws, per time
+  window; `live/guard_fit.py`) and `imagine` (4 calls; results are stored in
+  the state file, so replays never rerun the world model).
+- To keep a pilot blind, the orchestrator runs `prompt` and `record` itself
+  under an opaque state-file name; the pilot runs `briefing`.
+- Test: `tests/test_live_blind.py`. Spec:
+  `../docs/superpowers/specs/2026-11-26-universal-notes-blind-guard-design.md`.
+
 ## Hard constraints
 
 - `evaluate()`, `BOUNDS`, `SCENARIOS`, the `lbg_simulate` schema and the

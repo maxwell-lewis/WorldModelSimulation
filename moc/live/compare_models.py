@@ -42,6 +42,11 @@ ARMS = [  # (label, directory, arm field, checkpoint spacing)
      "20-30 s; jittered start, Guard law not named, imagine + guard_fit, no notes"),
     ("Opus 5.5 + universal notes, blind", "live_runs_claude_blind", "live_claude_blind_notes",
      "20-30 s; as blind, reads one notes file covering all known Guards"),
+    ("Opus 5.5 + growing notes, blind (sentinel)", "live_runs_claude_blind",
+     "live_claude_blind_chain",
+     "20-30 s; as blind, universal notes plus blind pilots' own reports, appended flight by flight"),
+    ("Opus 5.5 + universal notes v2, blind", "live_runs_claude_blind", "live_claude_blind_v2",
+     "20-30 s; as blind, second edition of the notes (grown notes curated, Guard re-check rule)"),
 ]
 KEEP_OUT_M = 80.0
 
@@ -218,6 +223,52 @@ def main() -> None:
                 r = next((r for r in rs if r["scenario"] == scen and r["ic_seed"] == seed), None)
                 row += [cell(r) if r else "-",
                         (r.get("guard_guess") or "-").replace("|", "/") if r else "-"]
+            lines.append("| " + " | ".join(row) + " |")
+
+    chain = sorted(arms[ARMS[9][0]], key=lambda r: r["ic_seed"])
+    if chain:
+        lines += ["", "## Unseen Guard: notes that grow (sentinel)", "",
+                  "A chain on the `sentinel` Guard, which no original note covers. The notes file is "
+                  "the universal notes plus a section of blind pilots' own reports against Guards "
+                  "that fit no known law (`results/live_runs_claude_ic/notes_universal_chain.md`). "
+                  "It starts with the four such reports from the blind test above (two sentinel, "
+                  "two zem_dg); each chain pilot flies a new start and its report is appended for "
+                  "the next. Rows are in flight order. Pilots still do not know the Guard's name.", "",
+                  "| Flight | Seed | Default settings | Result | Capture time (s) | Guess |",
+                  "| --- | --- | --- | --- | --- | --- |"]
+        for i, r in enumerate(chain, 1):
+            rep = LiveSession(r["scenario"], r["ic_seed"]).advance(float("inf"))
+            dflt = {"d_BL_min": rep["d_bl_min"], "d_BG_min": rep["d_bg_min"],
+                    "captured": rep["d_bl_min"] < 1.0,
+                    "feasible": rep["d_bl_min"] <= 5 and rep["d_bg_min"] >= KEEP_OUT_M}
+            lines.append(f"| {i} | {r['ic_seed']} | {cell(dflt)} | {cell(r)} | "
+                         f"{r['t_end_s']:.0f} | " if r["captured"] else
+                         f"| {i} | {r['ic_seed']} | {cell(dflt)} | {cell(r)} | - | ")
+            lines[-1] += (r.get("guard_guess") or "-").replace("|", "/") + " |"
+
+    v2 = arms[ARMS[10][0]]
+    if v2:
+        lines += ["", "## Notes second edition, and a Guard that turns into the Lady-racer", "",
+                  "The second edition (`results/live_runs_claude_ic/notes_universal_v2.md`) is the "
+                  "grown notes above curated by one agent back into one file, with a rule to "
+                  "re-run `guard_fit` during the flight. Rows pair it with the first edition on the "
+                  "same start. In the `switch_*_sentinel_t80` rows the Guard flies a known law for "
+                  "80 s and then the unseen `sentinel` law, which reaches the Lady before a first "
+                  "fast pass can; the other rows check the second edition on starts the first "
+                  "edition already flew.", "",
+                  "| Guard (hidden) | Seed | Default settings | First edition | Guess | Second edition | Guess |",
+                  "| --- | --- | --- | --- | --- | --- | --- |"]
+        for r in sorted(v2, key=lambda r: (BLIND_SCENARIOS.index(r["scenario"]), r["ic_seed"])):
+            scen, seed = r["scenario"], r["ic_seed"]
+            rep = LiveSession(scen, seed).advance(float("inf"))
+            dflt = {"d_BL_min": rep["d_bl_min"], "d_BG_min": rep["d_bg_min"],
+                    "captured": rep["d_bl_min"] < 1.0,
+                    "feasible": rep["d_bl_min"] <= 5 and rep["d_bg_min"] >= KEEP_OUT_M}
+            row = [scen, str(seed), cell(dflt)]
+            for x in (next((q for q in bl_notes if q["scenario"] == scen and q["ic_seed"] == seed),
+                           None), r):
+                row += [cell(x) if x else "-",
+                        (x.get("guard_guess") or "-").replace("|", "/") if x else "-"]
             lines.append("| " + " | ".join(row) + " |")
 
     out = ROOT / "results" / "LIVE_MODELS_REPORT.md"

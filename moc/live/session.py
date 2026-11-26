@@ -70,6 +70,10 @@ LIVE_SCENARIOS.update({
     "switch_def_lqdg_t80": _switch(("lqdg_defender", {"alpha": 0.3}), ("lqdg", {}), switch_t_s=80.0),
     "switch_lqdg_def_t100": _switch(("lqdg", {}), ("lqdg_defender", {"alpha": 0.7}), switch_t_s=100.0),
     "switch_pd_zem_t100": _switch(("pd", {}), ("zem_dg", {}), switch_t_s=100.0),
+    # Known law first, then the unseen Lady-racer: it reaches the Lady at about
+    # the time a first fast pass does, so a pilot who stops watching meets it there.
+    "switch_def_sentinel_t80": _switch(("lqdg_defender", {"alpha": 0.3}), ("sentinel", {}), switch_t_s=80.0),
+    "switch_lqdg_sentinel_t80": _switch(("lqdg", {}), ("sentinel", {}), switch_t_s=80.0),
 })
 ALL_SCENARIOS: dict[str, dict] = {**SCENARIOS, **LIVE_SCENARIOS}
 
