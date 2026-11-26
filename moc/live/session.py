@@ -26,6 +26,53 @@ from lbg_core.simulate import Params  # noqa: E402
 from oracle.evaluate import PARAM_NAMES, SCENARIOS, _params_from_config  # noqa: E402
 
 
+_ICS = {k: SCENARIOS["pd"][k] for k in ("B0", "L0", "G0")}
+
+# Guards only the live arm flies (not in the oracle, BO or the config-only
+# study, which iterate oracle.evaluate.SCENARIOS). `sentinel` and `zem_dg` are
+# laws no pilot note covers; the `switch_*` Guards change law once, mid-flight.
+LIVE_SCENARIOS: dict[str, dict] = {
+    "sentinel": {"guard_policy": "sentinel", "guard_policy_kwargs": {}, "d_min": 80.0, **_ICS},
+    "zem_dg": {"guard_policy": "zem_dg", "guard_policy_kwargs": {}, "d_min": 80.0, **_ICS},
+    "switch_def_lqdg": {
+        "guard_policy": "switching",
+        "guard_policy_kwargs": {
+            "first": {"policy": "lqdg_defender", "kwargs": {"alpha": 0.3}},
+            "second": {"policy": "lqdg", "kwargs": {}},
+            "switch_range_m": 400.0,
+        },
+        "d_min": 80.0, **_ICS,
+    },
+    "switch_pd_hybrid": {
+        "guard_policy": "switching",
+        "guard_policy_kwargs": {
+            "first": {"policy": "pd", "kwargs": {}},
+            "second": {"policy": "lqdg_hybrid", "kwargs": {"alpha": 0.3}},
+            "switch_t_s": 300.0,
+        },
+        "d_min": 80.0, **_ICS,
+    },
+}
+
+
+def _switch(first: tuple[str, dict], second: tuple[str, dict], **trigger: float) -> dict:
+    return {"guard_policy": "switching",
+            "guard_policy_kwargs": {"first": {"policy": first[0], "kwargs": first[1]},
+                                    "second": {"policy": second[0], "kwargs": second[1]},
+                                    **trigger},
+            "d_min": 80.0, **_ICS}
+
+
+# Early switches: the law changes before a first fast pass can reach the Lady
+# (those passes arrive at about 220-250 s), so the pilot has to notice and adapt.
+LIVE_SCENARIOS.update({
+    "switch_pd_lqdg_t80": _switch(("pd", {}), ("lqdg", {}), switch_t_s=80.0),
+    "switch_def_lqdg_t80": _switch(("lqdg_defender", {"alpha": 0.3}), ("lqdg", {}), switch_t_s=80.0),
+    "switch_lqdg_def_t100": _switch(("lqdg", {}), ("lqdg_defender", {"alpha": 0.7}), switch_t_s=100.0),
+    "switch_pd_zem_t100": _switch(("pd", {}), ("zem_dg", {}), switch_t_s=100.0),
+})
+ALL_SCENARIOS: dict[str, dict] = {**SCENARIOS, **LIVE_SCENARIOS}
+
 IC_JITTER_M = 150.0          # per-axis uniform shift of Lady and Guard positions
 IC_MIN_D_BG0_M = 300.0       # resample if the Guard starts closer than this
 IC_D_BL0_RANGE_M = (600.0, 1100.0)
@@ -55,9 +102,9 @@ def default_config() -> dict:
 
 class LiveSession:
     def __init__(self, scenario_name: str, ic_seed: int | None = None):
-        if scenario_name not in SCENARIOS:
-            raise ValueError(f"unknown scenario {scenario_name!r}; choices: {list(SCENARIOS)}")
-        scen = SCENARIOS[scenario_name]
+        if scenario_name not in ALL_SCENARIOS:
+            raise ValueError(f"unknown scenario {scenario_name!r}; choices: {list(ALL_SCENARIOS)}")
+        scen = ALL_SCENARIOS[scenario_name]
         self.scenario_name = scenario_name
         self.ic_seed = ic_seed
         self.ics = ({k: list(scen[k]) for k in ("B0", "L0", "G0")} if ic_seed is None

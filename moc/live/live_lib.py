@@ -129,6 +129,23 @@ def build_live_prompt(scenario: str, start_view: dict, imagine: bool) -> str:
     return text
 
 
+def build_blind_prompt(start_view: dict, d_min: float = 80.0) -> str:
+    """The live briefing without the scenario name or the Guard's policy."""
+    return (
+        "The Guard's policy is not given and may change during the flight.\n"
+        f"The Guard enforces a keep-out radius d_min = {d_min:.0f} m "
+        "(the minimum Bandit-Guard distance you must respect).\n"
+        "Lady is passive: she never thrusts and drifts under HCW dynamics. "
+        "Simulation horizon T_sim = 900 s.\n"
+        "Objective: get the Bandit within 5 m of the Lady while keeping the "
+        "Bandit-Guard distance >= 80 m.\n"
+        "The flight is paused at t = 0 s on the default controller settings. "
+        "Tunable settings (range, scale, current value):\n"
+        f"{_tunables_text(start_view['settings'])}\n"
+        f"Checkpoint report at t = 0 s:\n{json.dumps(start_view)}"
+    )
+
+
 def _tool(name: str, description: str, parameters: dict, fn) -> Skill:
     return Skill(name=name, description=description, parameters=parameters, body="",
                  folder=ROOT / "live", run_fn=fn, metadata={})

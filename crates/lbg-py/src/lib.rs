@@ -563,6 +563,29 @@ fn moc_describe_guard(params_json: &str) -> PyResult<String> {
     Ok(guard.describe().to_string())
 }
 
+/// Commanded Guard accelerations of the MoC guard in params along a recorded
+/// trajectory: one guard is built and stepped through the state triples in
+/// order (t = k * dt), so stateful laws keep their hysteresis.
+#[pyfunction]
+fn moc_guard_accels(
+    params_json: &str,
+    x_b_seq: Vec<Vec<f64>>,
+    x_l_seq: Vec<Vec<f64>>,
+    x_g_seq: Vec<Vec<f64>>,
+) -> PyResult<Vec<[f64; 3]>> {
+    let p = moc_params(params_json)?;
+    if x_b_seq.len() != x_l_seq.len() || x_b_seq.len() != x_g_seq.len() {
+        return Err(PyValueError::new_err("state sequences must have equal length"));
+    }
+    let guard = lbg_moc::build_guard(&p).map_err(PyValueError::new_err)?;
+    let mut out = Vec::with_capacity(x_b_seq.len());
+    for (k, ((b, l), g)) in x_b_seq.into_iter().zip(x_l_seq).zip(x_g_seq).enumerate() {
+        let u = guard.compute_acceleration(&parse_x6(b)?, &parse_x6(l)?, &parse_x6(g)?, k as f64 * p.dt);
+        out.push([u[0], u[1], u[2]]);
+    }
+    Ok(out)
+}
+
 /// ZOH-discretized HCW matrices (A_d 6x6, B_d 6x3) as nested lists.
 #[pyfunction]
 fn hcw_discretized(n: f64, dt: f64) -> (Vec<[f64; 6]>, Vec<[f64; 3]>) {
@@ -581,6 +604,7 @@ fn lbg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(moc_cbf_project, m)?)?;
     m.add_function(wrap_pyfunction!(moc_predict_guard, m)?)?;
     m.add_function(wrap_pyfunction!(moc_describe_guard, m)?)?;
+    m.add_function(wrap_pyfunction!(moc_guard_accels, m)?)?;
     m.add_function(wrap_pyfunction!(hcw_discretized, m)?)?;
     m.add("MOC_GUARD_POLICIES", lbg_policies::moc_policies().to_vec())?;
     m.add("KNOWN_GUARD_POLICIES", lbg_policies::known_policies().to_vec())?;

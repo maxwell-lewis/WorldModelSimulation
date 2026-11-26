@@ -6,7 +6,9 @@ local qwen at the overnight cadence (results/live_runs, arm "live"), local qwen
 at the fast cadence (results/live_runs_fast) and Opus 5.5 through fly_cli at the
 fast cadence (results/live_runs_claude), Opus with per-scenario notes chains
 (results/live_runs_claude_mem), and Opus on jittered held-out starts with and
-without the frozen notes (results/live_runs_claude_ic). The default-settings
+without the frozen notes (results/live_runs_claude_ic), and Opus flying blind
+(Guard law not named; unseen and switching Guards) with and without the
+universal notes (results/live_runs_claude_blind). The default-settings
 flight (no supervisor) is the reference row for each scenario.
 """
 from __future__ import annotations
@@ -20,9 +22,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from live.session import LiveSession  # noqa: E402
+from live.session import LIVE_SCENARIOS, LiveSession  # noqa: E402
 
 SCENARIOS = ["pd", "lqdg", "lqdg_defender_easy", "lqdg_hybrid", "lqdg_defender_hard"]
+BLIND_SCENARIOS = SCENARIOS + list(LIVE_SCENARIOS)
 ARMS = [  # (label, directory, arm field, checkpoint spacing)
     ("qwen, 20-120 s", "live_runs", "live", "agent-set, 60 s default"),
     ("qwen, 20-30 s", "live_runs_fast", "live", "20-30 s"),
@@ -33,6 +36,12 @@ ARMS = [  # (label, directory, arm field, checkpoint spacing)
      "20-30 s; jittered Lady/Guard start (ic_seed), no notes"),
     ("Opus 5.5 + frozen notes, new starts", "live_runs_claude_ic", "live_claude_ic_notes",
      "20-30 s; jittered start, reads the frozen chain notes"),
+    ("Opus 5.5 + playbook, new starts", "live_runs_claude_ic", "live_claude_ic_playbook",
+     "20-30 s; jittered start, reads a <=25-line playbook distilled from the notes"),
+    ("Opus 5.5, blind", "live_runs_claude_blind", "live_claude_blind",
+     "20-30 s; jittered start, Guard law not named, imagine + guard_fit, no notes"),
+    ("Opus 5.5 + universal notes, blind", "live_runs_claude_blind", "live_claude_blind_notes",
+     "20-30 s; as blind, reads one notes file covering all known Guards"),
 ]
 KEEP_OUT_M = 80.0
 
@@ -112,7 +121,7 @@ def main() -> None:
               "| Scenario | Arm | Flights | Feasible | Breaches | Median d_BL_min (m) | "
               "Best d_BL_min (m) | Median d_BG_min (m) | Median reconfigs | Median first change (s) |",
               "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
-    for scen in SCENARIOS:
+    for scen in SCENARIOS:   # the blind arms' other Guards are in the blind table below
         rep = LiveSession(scen).advance(float("inf"))
         lines.append(f"| {scen} | default settings | 1 | "
                      f"{int(rep['d_bl_min'] <= 5 and rep['d_bg_min'] >= KEEP_OUT_M)}/1 | "
@@ -155,17 +164,19 @@ def main() -> None:
                                                and r["rep"] == k), None) for k in range(1, 5)]
             lines.append(f"| {scen} | " + " | ".join(cell(r) if r else "-" for r in chain) + " |")
 
-    ic_no, ic_notes = arms[ARMS[4][0]], arms[ARMS[5][0]]
-    if ic_no or ic_notes:
-        lines += ["", "## New starts: frozen notes vs no notes", "",
+    ic_no, ic_notes, ic_pb = arms[ARMS[4][0]], arms[ARMS[5][0]], arms[ARMS[6][0]]
+    if ic_no or ic_notes or ic_pb:
+        lines += ["", "## New starts: no notes vs frozen notes vs playbook", "",
                   "Each row is one held-out start (`LiveSession(scenario, ic_seed)`: Lady and Guard "
                   "positions shifted up to 150 m per axis) that no flight in the notes used, so a "
                   "copied command timeline cannot work. Both arms fly the same start; the notes arm "
                   "reads a frozen copy of the chain notes (`results/live_runs_claude_ic/notes_frozen`) "
-                  "and does not add to it. Cells as in the chain table.", "",
-                  "| Scenario | Seed | Default settings | No notes | Frozen notes |",
-                  "| --- | --- | --- | --- | --- |"]
-        seeds = sorted({(r["scenario"], r["ic_seed"]) for r in ic_no + ic_notes},
+                  "and does not add to it. The playbook arm reads a <=25-line rules-only summary of the "
+                  "same notes written by one summariser agent per scenario "
+                  "(`results/live_runs_claude_ic/playbooks`). Cells as in the chain table.", "",
+                  "| Scenario | Seed | Default settings | No notes | Frozen notes | Playbook |",
+                  "| --- | --- | --- | --- | --- | --- |"]
+        seeds = sorted({(r["scenario"], r["ic_seed"]) for r in ic_no + ic_notes + ic_pb},
                        key=lambda k: (SCENARIOS.index(k[0]), k[1]))
         for scen, seed in seeds:
             rep = LiveSession(scen, seed).advance(float("inf"))
@@ -176,7 +187,38 @@ def main() -> None:
                                     and r["ic_seed"] == seed), None)
             lines.append(f"| {scen} | {seed} | {cell(dflt)} | "
                          f"{cell(pick(ic_no)) if pick(ic_no) else '-'} | "
-                         f"{cell(pick(ic_notes)) if pick(ic_notes) else '-'} |")
+                         f"{cell(pick(ic_notes)) if pick(ic_notes) else '-'} | "
+                         f"{cell(pick(ic_pb)) if pick(ic_pb) else '-'} |")
+
+    bl_no, bl_notes = arms[ARMS[7][0]], arms[ARMS[8][0]]
+    if bl_no or bl_notes:
+        lines += ["", "## Blind Guard: no notes vs universal notes", "",
+                  "The briefing names neither the scenario nor the Guard's law and says the law "
+                  "may change. `sentinel` and `zem_dg` are laws no note covers; the `switch_*` "
+                  "Guards change law once (`switch_def_lqdg`: defender to lqdg when the Bandit is "
+                  "within 400 m of the Lady; `switch_pd_hybrid`: pd to hybrid at 300 s; the `_tNN` "
+                  "ones change at NN s, before a first fast pass can arrive). Pilots have `imagine` (world model, 4 calls) "
+                  "and `guard_fit` (observed Guard thrust against the five known laws). The notes "
+                  "arm reads `results/live_runs_claude_ic/notes_universal.md`, written by one "
+                  "curator agent from the five per-scenario notes files. Guess = the Guard the "
+                  "pilot named in its final report. No oracle covers the four live-only Guards, "
+                  "so a miss there may be a start that cannot be won. Cells as in the chain "
+                  "table.", "",
+                  "| Guard (hidden) | Seed | Default settings | No notes | Guess | Universal notes | Guess |",
+                  "| --- | --- | --- | --- | --- | --- | --- |"]
+        seeds = sorted({(r["scenario"], r["ic_seed"]) for r in bl_no + bl_notes},
+                       key=lambda k: (BLIND_SCENARIOS.index(k[0]), k[1]))
+        for scen, seed in seeds:
+            rep = LiveSession(scen, seed).advance(float("inf"))
+            dflt = {"d_BL_min": rep["d_bl_min"], "d_BG_min": rep["d_bg_min"],
+                    "captured": rep["d_bl_min"] < 1.0,
+                    "feasible": rep["d_bl_min"] <= 5 and rep["d_bg_min"] >= KEEP_OUT_M}
+            row = [scen, str(seed), cell(dflt)]
+            for rs in (bl_no, bl_notes):
+                r = next((r for r in rs if r["scenario"] == scen and r["ic_seed"] == seed), None)
+                row += [cell(r) if r else "-",
+                        (r.get("guard_guess") or "-").replace("|", "/") if r else "-"]
+            lines.append("| " + " | ".join(row) + " |")
 
     out = ROOT / "results" / "LIVE_MODELS_REPORT.md"
     out.write_text("\n".join(lines) + "\n")
