@@ -6,7 +6,7 @@ replays the flight from t = 0 through every earlier action, applies the new one
 and prints the checkpoint report as JSON. The Rust Session is deterministic and
 segment-invariant, so the replay is the same flight.
 
-  fly_cli.py prompt   --state F --scenario S       # write state, print briefing
+  fly_cli.py prompt   --state F --scenario S [--ic-seed K]  # write state, print briefing
   fly_cli.py set      --state F --json '{"params": {...}, "waypoints": [...], "wp_radius": 30}'
   fly_cli.py continue --state F [--next-s 30] [--lady-within M] [--guard-within M] [--stop-on-cbf]
   fly_cli.py propagate --state F --seconds 120     # thrust-free HCW look-ahead, all three craft
@@ -63,7 +63,7 @@ def _save(path: Path, st: dict) -> None:
 
 
 def _rebuild(st: dict) -> Flight:
-    flight = Flight(LiveSession(st["scenario"]))
+    flight = Flight(LiveSession(st["scenario"], st.get("ic_seed")))
     for kind, kwargs in st["actions"]:
         _apply(flight, kind, kwargs)
     return flight
@@ -128,6 +128,7 @@ def main() -> None:
     ap.add_argument("cmd", choices=["prompt", "set", "continue", "propagate", "view", "record"])
     ap.add_argument("--state", required=True)
     ap.add_argument("--scenario")
+    ap.add_argument("--ic-seed", type=int, help="shift the Lady/Guard start (session.jittered_ics)")
     ap.add_argument("--json")
     ap.add_argument("--next-s", type=float)
     ap.add_argument("--lady-within", type=float)
@@ -145,8 +146,9 @@ def main() -> None:
     if a.cmd == "prompt":
         if not a.scenario:
             sys.exit("--scenario required")
-        _save(path, {"scenario": a.scenario, "actions": [], "trace": [], "t0": time.time()})
-        flight = Flight(LiveSession(a.scenario))
+        _save(path, {"scenario": a.scenario, "ic_seed": a.ic_seed, "actions": [], "trace": [],
+                     "t0": time.time()})
+        flight = Flight(LiveSession(a.scenario, a.ic_seed))
         print(live_system_prompt() + CLI_NOTE + "\n\n" +
               build_live_prompt(a.scenario, flight.start_view(), imagine=False))
         return
@@ -183,7 +185,7 @@ def main() -> None:
     flight.finish()
     memory = Path(a.memory_file).read_text() if a.memory_file else None
     rec = {"scenario": st["scenario"], "arm": a.arm, "rep": a.rep, "model": a.model,
-           "memory": memory,
+           "memory": memory, "ic_seed": st.get("ic_seed"), "ics": flight.s.ics,
            "specialist": None, "imagine_enabled": False, **flight.record(),
            "tool_trace": st["trace"], "rejected_calls": st.get("errors", 0),
            "next_s_max": fl.NEXT_S_MAX, "next_s_default": fl.NEXT_S_DEFAULT,

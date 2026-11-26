@@ -4,8 +4,10 @@
 Reads the live records of each arm and writes results/LIVE_MODELS_REPORT.md:
 local qwen at the overnight cadence (results/live_runs, arm "live"), local qwen
 at the fast cadence (results/live_runs_fast) and Opus 5.5 through fly_cli at the
-fast cadence (results/live_runs_claude). The default-settings flight (no
-supervisor) is the reference row for each scenario.
+fast cadence (results/live_runs_claude), Opus with per-scenario notes chains
+(results/live_runs_claude_mem), and Opus on jittered held-out starts with and
+without the frozen notes (results/live_runs_claude_ic). The default-settings
+flight (no supervisor) is the reference row for each scenario.
 """
 from __future__ import annotations
 
@@ -27,6 +29,10 @@ ARMS = [  # (label, directory, arm field, checkpoint spacing)
     ("Opus 5.5, 20-30 s", "live_runs_claude", "live_claude", "20-30 s"),
     ("Opus 5.5 + notes, 20-30 s", "live_runs_claude_mem", "live_claude_mem",
      "20-30 s; reads earlier pilots' notes"),
+    ("Opus 5.5, new starts", "live_runs_claude_ic", "live_claude_ic",
+     "20-30 s; jittered Lady/Guard start (ic_seed), no notes"),
+    ("Opus 5.5 + frozen notes, new starts", "live_runs_claude_ic", "live_claude_ic_notes",
+     "20-30 s; jittered start, reads the frozen chain notes"),
 ]
 KEEP_OUT_M = 80.0
 
@@ -67,6 +73,12 @@ def load(dirname: str, arm: str) -> list[dict]:
 def med(xs, fmt="{:.1f}"):
     xs = [x for x in xs if x is not None]
     return fmt.format(st.median(xs)) if xs else "-"
+
+
+def cell(r: dict) -> str:
+    tag = "".join(t for t, on in (("C", r["captured"]), ("F", r["feasible"]),
+                                  ("B", r["d_BG_min"] < KEEP_OUT_M)) if on)
+    return f"{r['d_BL_min']:.1f} / {r['d_BG_min']:.0f}" + (f" {tag}" if tag else "")
 
 
 def main() -> None:
@@ -138,14 +150,33 @@ def main() -> None:
                   "| Scenario | Flight 1 (no notes) | Flight 2 | Flight 3 | Flight 4 | Flight 5 |",
                   "| --- | --- | --- | --- | --- | --- |"]
 
-        def cell(r):
-            tag = "".join(t for t, on in (("C", r["captured"]), ("F", r["feasible"]),
-                                          ("B", r["d_BG_min"] < KEEP_OUT_M)) if on)
-            return f"{r['d_BL_min']:.1f} / {r['d_BG_min']:.0f}" + (f" {tag}" if tag else "")
         for scen in SCENARIOS:
             chain = [nomem.get(scen)] + [next((r for r in mem if r["scenario"] == scen
                                                and r["rep"] == k), None) for k in range(1, 5)]
             lines.append(f"| {scen} | " + " | ".join(cell(r) if r else "-" for r in chain) + " |")
+
+    ic_no, ic_notes = arms[ARMS[4][0]], arms[ARMS[5][0]]
+    if ic_no or ic_notes:
+        lines += ["", "## New starts: frozen notes vs no notes", "",
+                  "Each row is one held-out start (`LiveSession(scenario, ic_seed)`: Lady and Guard "
+                  "positions shifted up to 150 m per axis) that no flight in the notes used, so a "
+                  "copied command timeline cannot work. Both arms fly the same start; the notes arm "
+                  "reads a frozen copy of the chain notes (`results/live_runs_claude_ic/notes_frozen`) "
+                  "and does not add to it. Cells as in the chain table.", "",
+                  "| Scenario | Seed | Default settings | No notes | Frozen notes |",
+                  "| --- | --- | --- | --- | --- |"]
+        seeds = sorted({(r["scenario"], r["ic_seed"]) for r in ic_no + ic_notes},
+                       key=lambda k: (SCENARIOS.index(k[0]), k[1]))
+        for scen, seed in seeds:
+            rep = LiveSession(scen, seed).advance(float("inf"))
+            dflt = {"d_BL_min": rep["d_bl_min"], "d_BG_min": rep["d_bg_min"],
+                    "captured": rep["d_bl_min"] < 1.0,
+                    "feasible": rep["d_bl_min"] <= 5 and rep["d_bg_min"] >= KEEP_OUT_M}
+            pick = lambda rs: next((r for r in rs if r["scenario"] == scen  # noqa: E731
+                                    and r["ic_seed"] == seed), None)
+            lines.append(f"| {scen} | {seed} | {cell(dflt)} | "
+                         f"{cell(pick(ic_no)) if pick(ic_no) else '-'} | "
+                         f"{cell(pick(ic_notes)) if pick(ic_notes) else '-'} |")
 
     out = ROOT / "results" / "LIVE_MODELS_REPORT.md"
     out.write_text("\n".join(lines) + "\n")

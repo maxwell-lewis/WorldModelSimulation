@@ -9,7 +9,9 @@ Feasible = d_BL_min <= 5 m and d_BG_min >= 80 m (the study's headline bar); capt
 | qwen, 20-120 s | `results/live_runs` (30) | agent-set, 60 s default |
 | qwen, 20-30 s | `results/live_runs_fast` (4) | 20-30 s |
 | Opus 5.5, 20-30 s | `results/live_runs_claude` (30) | 20-30 s |
-| Opus 5.5 + notes, 20-30 s | `results/live_runs_claude_mem` (10) | 20-30 s; reads earlier pilots' notes |
+| Opus 5.5 + notes, 20-30 s | `results/live_runs_claude_mem` (20) | 20-30 s; reads earlier pilots' notes |
+| Opus 5.5, new starts | `results/live_runs_claude_ic` (5) | 20-30 s; jittered Lady/Guard start (ic_seed), no notes |
+| Opus 5.5 + frozen notes, new starts | `results/live_runs_claude_ic` (5) | 20-30 s; jittered start, reads the frozen chain notes |
 
 ## Pooled over scenarios
 
@@ -18,7 +20,9 @@ Feasible = d_BL_min <= 5 m and d_BG_min >= 80 m (the study's headline bar); capt
 | qwen, 20-120 s | 30 | 0/30 [0-11%] | 0 | 18 | 32.9 | 0 | 660 |
 | qwen, 20-30 s | 4 | 0/4 [0-49%] | 0 | 3 | 40.5 | 0 | 360 |
 | Opus 5.5, 20-30 s | 30 | 1/30 [1-17%] | 0 | 13 | 56.0 | 10 | 30 |
-| Opus 5.5 + notes, 20-30 s | 10 | 4/10 [17-69%] | 1 | 3 | 20.0 | 13 | 0 |
+| Opus 5.5 + notes, 20-30 s | 20 | 12/20 [39-78%] | 8 | 5 | 1.6 | 13 | 0 |
+| Opus 5.5, new starts | 5 | 0/5 [0-43%] | 0 | 1 | 115.6 | 11 | 30 |
+| Opus 5.5 + frozen notes, new starts | 5 | 4/5 [38-96%] | 4 | 0 | 0.3 | 9 | 0 |
 
 ## Per scenario
 
@@ -28,26 +32,36 @@ Feasible = d_BL_min <= 5 m and d_BG_min >= 80 m (the study's headline bar); capt
 | pd | qwen, 20-120 s | 6 | 0/6 | 0 | 21.4 | 21.4 | 121.3 | 0 | 240 |
 | pd | qwen, 20-30 s | 1 | 0/1 | 0 | 21.4 | 21.4 | 121.3 | 0 | - |
 | pd | Opus 5.5, 20-30 s | 6 | 1/6 | 0 | 54.8 | 3.1 | 163.5 | 8 | 38 |
-| pd | Opus 5.5 + notes, 20-30 s | 2 | 1/2 | 1 | 0.9 | 0.9 | 112.6 | 12 | 0 |
+| pd | Opus 5.5 + notes, 20-30 s | 4 | 3/4 | 1 | 0.9 | 0.9 | 155.1 | 14 | 0 |
+| pd | Opus 5.5, new starts | 1 | 0/1 | 0 | 144.9 | 144.9 | 87.3 | 16 | 0 |
+| pd | Opus 5.5 + frozen notes, new starts | 1 | 1/1 | 0 | 1.0 | 1.0 | 176.4 | 14 | 0 |
 | lqdg | default settings | 1 | 0/1 | 1 | 56.2 | 56.2 | 46.3 | 0 | - |
 | lqdg | qwen, 20-120 s | 6 | 0/6 | 6 | 56.2 | 56.2 | 46.3 | 0 | 360 |
 | lqdg | qwen, 20-30 s | 1 | 0/1 | 1 | 56.2 | 56.2 | 46.3 | 1 | 360 |
 | lqdg | Opus 5.5, 20-30 s | 6 | 0/6 | 5 | 55.2 | 51.9 | 70.8 | 11 | 28 |
-| lqdg | Opus 5.5 + notes, 20-30 s | 2 | 1/2 | 1 | 26.3 | 1.9 | 90.9 | 14 | 0 |
+| lqdg | Opus 5.5 + notes, 20-30 s | 4 | 1/4 | 3 | 29.7 | 1.9 | 78.3 | 15 | 0 |
+| lqdg | Opus 5.5, new starts | 1 | 0/1 | 0 | 5.6 | 5.6 | 91.5 | 11 | 25 |
+| lqdg | Opus 5.5 + frozen notes, new starts | 1 | 0/1 | 0 | 8.1 | 8.1 | 86.7 | 20 | 0 |
 | lqdg_defender_easy | default settings | 1 | 0/1 | 1 | 48.0 | 48.0 | 11.8 | 0 | - |
 | lqdg_defender_easy | qwen, 20-120 s | 6 | 0/6 | 6 | 48.0 | 48.0 | 11.8 | 0 | 660 |
 | lqdg_defender_easy | qwen, 20-30 s | 1 | 0/1 | 1 | 48.0 | 48.0 | 11.8 | 0 | - |
 | lqdg_defender_easy | Opus 5.5, 20-30 s | 6 | 0/6 | 2 | 55.5 | 48.1 | 107.2 | 8 | 120 |
-| lqdg_defender_easy | Opus 5.5 + notes, 20-30 s | 2 | 1/2 | 0 | 28.6 | 1.2 | 236.3 | 10 | 75 |
+| lqdg_defender_easy | Opus 5.5 + notes, 20-30 s | 4 | 3/4 | 0 | 1.1 | 0.9 | 328.9 | 10 | 0 |
+| lqdg_defender_easy | Opus 5.5, new starts | 1 | 0/1 | 1 | 37.6 | 37.6 | 48.2 | 6 | 145 |
+| lqdg_defender_easy | Opus 5.5 + frozen notes, new starts | 1 | 1/1 | 0 | 0.3 | 0.3 | 364.4 | 9 | 0 |
 | lqdg_hybrid | default settings | 1 | 0/1 | 1 | 32.9 | 32.9 | 39.3 | 0 | - |
 | lqdg_hybrid | qwen, 20-120 s | 6 | 0/6 | 6 | 32.9 | 32.9 | 39.3 | 0 | 660 |
 | lqdg_hybrid | qwen, 20-30 s | 1 | 0/1 | 1 | 32.9 | 32.9 | 39.3 | 0 | - |
 | lqdg_hybrid | Opus 5.5, 20-30 s | 6 | 0/6 | 6 | 55.4 | 49.1 | 67.6 | 10 | 28 |
-| lqdg_hybrid | Opus 5.5 + notes, 20-30 s | 2 | 0/2 | 1 | 44.6 | 35.7 | 99.3 | 13 | 45 |
+| lqdg_hybrid | Opus 5.5 + notes, 20-30 s | 4 | 2/4 | 1 | 18.9 | 0.9 | 227.5 | 11 | 0 |
+| lqdg_hybrid | Opus 5.5, new starts | 1 | 0/1 | 0 | 115.6 | 115.6 | 260.9 | 11 | 30 |
+| lqdg_hybrid | Opus 5.5 + frozen notes, new starts | 1 | 1/1 | 0 | 0.2 | 0.2 | 360.9 | 7 | 0 |
 | lqdg_defender_hard | default settings | 1 | 0/1 | 0 | 21.4 | 21.4 | 80.6 | 0 | - |
 | lqdg_defender_hard | qwen, 20-120 s | 6 | 0/6 | 0 | 21.4 | 21.4 | 80.6 | 0 | - |
 | lqdg_defender_hard | Opus 5.5, 20-30 s | 6 | 0/6 | 0 | 56.3 | 17.5 | 113.4 | 9 | 25 |
-| lqdg_defender_hard | Opus 5.5 + notes, 20-30 s | 2 | 1/2 | 0 | 91.2 | 4.2 | 145.6 | 15 | 25 |
+| lqdg_defender_hard | Opus 5.5 + notes, 20-30 s | 4 | 3/4 | 0 | 2.4 | 0.4 | 259.6 | 13 | 0 |
+| lqdg_defender_hard | Opus 5.5, new starts | 1 | 0/1 | 0 | 132.6 | 132.6 | 94.4 | 14 | 30 |
+| lqdg_defender_hard | Opus 5.5 + frozen notes, new starts | 1 | 1/1 | 0 | 0.2 | 0.2 | 374.9 | 6 | 0 |
 
 ## Opus flights
 
@@ -90,8 +104,20 @@ Each scenario is one chain. Flight 1 is the no-notes rep-5 flight, whose own fin
 
 | Scenario | Flight 1 (no notes) | Flight 2 | Flight 3 | Flight 4 | Flight 5 |
 | --- | --- | --- | --- | --- | --- |
-| pd | 140.4 / 165 | 0.9 / 147 CF | 1.0 / 79 B | - | - |
-| lqdg | 51.9 / 80 | 50.7 / 78 B | 1.9 / 104 F | - | - |
-| lqdg_defender_easy | 56.4 / 356 | 55.9 / 144 | 1.2 / 329 F | - | - |
-| lqdg_hybrid | 56.3 / 65 B | 53.4 / 70 B | 35.7 / 128 | - | - |
-| lqdg_defender_hard | 56.3 / 199 | 178.3 / 95 | 4.2 / 197 F | - | - |
+| pd | 140.4 / 165 | 0.9 / 147 CF | 1.0 / 79 B | 0.9 / 164 CF | 1.0 / 164 CF |
+| lqdg | 51.9 / 80 | 50.7 / 78 B | 1.9 / 104 F | 10.8 / 71 B | 48.7 / 79 B |
+| lqdg_defender_easy | 56.4 / 356 | 55.9 / 144 | 1.2 / 329 F | 0.9 / 329 CF | 0.9 / 329 CF |
+| lqdg_hybrid | 56.3 / 65 B | 53.4 / 70 B | 35.7 / 128 | 2.0 / 327 F | 0.9 / 327 CF |
+| lqdg_defender_hard | 56.3 / 199 | 178.3 / 95 | 4.2 / 197 F | 0.4 / 334 CF | 0.6 / 323 CF |
+
+## New starts: frozen notes vs no notes
+
+Each row is one held-out start (`LiveSession(scenario, ic_seed)`: Lady and Guard positions shifted up to 150 m per axis) that no flight in the notes used, so a copied command timeline cannot work. Both arms fly the same start; the notes arm reads a frozen copy of the chain notes (`results/live_runs_claude_ic/notes_frozen`) and does not add to it. Cells as in the chain table.
+
+| Scenario | Seed | Default settings | No notes | Frozen notes |
+| --- | --- | --- | --- | --- |
+| pd | 1 | 161.3 / 147 | 144.9 / 87 | 1.0 / 176 CF |
+| lqdg | 2 | 0.5 / 72 CB | 5.6 / 92 | 8.1 / 87 |
+| lqdg_defender_easy | 4 | 39.2 / 48 B | 37.6 / 48 B | 0.3 / 364 CF |
+| lqdg_hybrid | 5 | 120.9 / 75 B | 115.6 / 261 | 0.2 / 361 CF |
+| lqdg_defender_hard | 7 | 60.3 / 77 B | 132.6 / 94 | 0.2 / 375 CF |
