@@ -75,6 +75,23 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return max(0.0, c - h), min(1.0, c + h)
 
 
+def mcnemar(b: int, c: int) -> float:
+    """Exact two-sided McNemar p for b and c discordant pairs."""
+    n, k = b + c, min(b, c)
+    return 1.0 if n == 0 else min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+def fisher(a: int, b: int, c: int, d: int) -> float:
+    """Exact two-sided Fisher p for the table [[a, b], [c, d]]."""
+    r1, r2, c1, n = a + b, c + d, a + c, a + b + c + d
+    pr = lambda x: math.comb(r1, x) * math.comb(r2, c1 - x) / math.comb(n, c1)  # noqa: E731
+    p0 = pr(a)
+    return min(1.0, sum(pr(x) for x in range(max(0, c1 - r2), min(r1, c1) + 1) if pr(x) <= p0 * (1 + 1e-9)))
+
+
+HINDSIGHT_SEED = 41     # seeds from here on: starts chosen by live/scripted_pass.py --search
+
+
 def rate(k: int, n: int) -> str:
     lo, hi = wilson(k, n)
     return f"{k}/{n} [{100 * lo:.0f}-{100 * hi:.0f}%]"
@@ -303,20 +320,21 @@ def main() -> None:
                      "feasible": rep["d_bl_min"] <= 5 and rep["d_bg_min"] >= KEEP_OUT_M})
 
     v1w = arms[ARMS[11][0]]
-    editions = (("First edition", bl_notes), ("First edition + re-check rule", v1w),
-                ("Second edition", v2))
+    editions = (("No notes", bl_no), ("First edition", bl_notes),
+                ("First edition + re-check rule", v1w), ("Second edition", v2))
     targets = (("sentinel", "Lady-racer (`sentinel`)"), ("zem", "Norm-capped interceptor (`zem_dg`)"))
     forced = lambda rs, key: [r for r in rs if r["scenario"].startswith("switch_")  # noqa: E731
                               and r["scenario"].endswith(f"_{key}_t80")]
     if any(forced(v2, key) for key, _ in targets):
         lines += ["", "## Law change at 80 s to a law the first edition does not describe, pooled", "",
                   "All `switch_*_t80` starts whose second law is outside the five known laws. "
-                  "Starts were kept only if a scripted fast pass, flown without re-planning, was "
-                  "breached before reaching the Lady. Seeds 21 and above were used by no notes "
-                  "file. Each cell: feasible flights (95 % interval); flights whose final report "
-                  "names a law change.", "",
+                  "Seeds below 41 were kept only if a scripted fast pass, flown without "
+                  "re-planning, was breached before reaching the Lady. Seeds 41 and above were "
+                  "chosen by the hindsight search (next section) with no agent flight in view. "
+                  "Seeds 21 and above were used by no notes file. Each cell: feasible flights "
+                  "(95 % interval); flights whose final report names a law change.", "",
                   "| Second law | Scripted pass | " + " | ".join(n for n, _ in editions) + " |",
-                  "| --- | --- | --- | --- | --- |"]
+                  "| --- | --- | --- | --- | --- | --- |"]
         for key, label in targets + (("", "Both"),):
             starts = sorted({(r["scenario"], r["ic_seed"]) for k, _ in targets if key in ("", k)
                              for r in forced(v2, k)})
@@ -328,6 +346,29 @@ def main() -> None:
                 row.append(f"{rate(sum(r['feasible'] for r in sel), len(sel))}; change named "
                            f"{named}/{len(sel)}" if sel else "-")
             lines.append("| " + " | ".join(row) + " |")
+
+        def paired(rs_a, rs_b, key=""):
+            """(a only, b only, pairs) over law-change starts both arms flew."""
+            fa = {(r["scenario"], r["ic_seed"]): r["feasible"] for k, _ in targets if key in ("", k)
+                  for r in forced(rs_a, k)}
+            fb = {(r["scenario"], r["ic_seed"]): r["feasible"] for k, _ in targets if key in ("", k)
+                  for r in forced(rs_b, k)}
+            both = sorted(set(fa) & set(fb))
+            return (sum(fa[k] and not fb[k] for k in both), sum(fb[k] and not fa[k] for k in both),
+                    len(both))
+
+        lines += ["", "Paired on the same starts (exact McNemar, two-sided):", ""]
+        for (na, ra), (nb, rb), key, what in (
+                (editions[1], editions[3], "", "all law-change starts"),
+                (editions[1], editions[3], "sentinel", "Lady-racer starts"),
+                (editions[1], editions[2], "sentinel", "Lady-racer starts"),
+                (editions[2], editions[3], "sentinel", "Lady-racer starts"),
+                (editions[1], editions[3], "zem", "interceptor starts")):
+            a_only, b_only, n_pairs = paired(ra, rb, key)
+            if n_pairs:
+                lines.append(f"- {na} against {nb}, {what}: {n_pairs} pairs, {b_only} won only by "
+                             f"the {nb.lower()}, {a_only} only by the {na.lower()}, "
+                             f"p = {mcnemar(a_only, b_only):.3g}.")
 
     btw_no, btw_v2 = arms[ARMS[12][0]], arms[ARMS[13][0]]
     if btw_no or btw_v2:
@@ -356,8 +397,9 @@ def main() -> None:
         picks = {(q["scenario"], q["ic_seed"], q["geometry"]): q["pick"]
                  for q in (json.loads(picks_file.read_text()) if picks_file.exists() else [])}
         geo = lambda r: r.get("geometry") or "behind"  # noqa: E731
-        starts = sorted({(r["scenario"], r["ic_seed"], geo(r)) for rs in spec.values() for r in rs},
-                        key=lambda k: (k[2], BLIND_SCENARIOS.index(k[0]), k[1]))
+        all_starts = sorted({(r["scenario"], r["ic_seed"], geo(r)) for rs in spec.values() for r in rs},
+                            key=lambda k: (k[2], BLIND_SCENARIOS.index(k[0]), k[1]))
+        starts = [k for k in all_starts if k[1] < HINDSIGHT_SEED]
         find = lambda rs, st_: next((r for r in rs if (r["scenario"], r["ic_seed"], geo(r)) == st_),  # noqa: E731
                                     None)
         lines += ["", "## Specialists against the generalist", "",
@@ -408,6 +450,125 @@ def main() -> None:
                   "bound no router can beat)."]
         lines += ["", "The interface refuses a command outside a specialist's set, so the recorded tool "
                   "traces contain none."]
+
+        hs_file = ROOT / "results" / "hindsight_search.json"
+        hs = {(q["scenario"], q["ic_seed"]): q
+              for q in (json.loads(hs_file.read_text()) if hs_file.exists() else [])}
+        new = [k for k in all_starts if k[1] >= HINDSIGHT_SEED]
+        if hs and new:
+            n_win = sum(q["legs_feasible"] > 0 for q in hs.values())
+            n_plain = sum(q["plain_feasible"] for q in hs.values())
+            n_need = sum(q["legs_feasible"] > 0 and not q["plain_feasible"] for q in hs.values())
+            leg_wins: dict = {}
+            for q in hs.values():
+                for signs, secs in q.get("feasible_legs", []):
+                    leg_wins[(tuple(signs), secs)] = leg_wins.get((tuple(signs), secs), 0) + 1
+            n_fixed = max(leg_wins.values(), default=0)
+            lines += ["", "## Winnable law-change starts chosen by a hindsight search", "",
+                      "`live/scripted_pass.py --search`: on every law-change start of seeds 41-60 "
+                      f"({len(hs)} starts, seen by no notes file and no earlier flight) the scripted "
+                      "pass is flown after one opening leg, full thrust toward one of the 8 far "
+                      "corners for 20 to 200 s, for all 64 legs, against the real Guard. It uses the "
+                      "Guard's future, so it is not a pilot; it shows which starts can be won. "
+                      f"The plain scripted pass is feasible on {n_plain} of {len(hs)}; some leg is "
+                      f"feasible on {n_win} of {len(hs)}; {n_need} are winnable and need more than "
+                      "the plain pass. No single leg does this: the best one, flown on every start, "
+                      f"is feasible on {n_fixed} of {len(hs)}, so the winning opening has to be chosen "
+                      "per start. The test set is the two lowest winnable seeds per scenario that the "
+                      "plain pass loses, fixed before any agent flew them. One flight per cell.", "",
+                      "| Guard (hidden) | Seed | Scripted pass | Winning legs of 64 | No notes | "
+                      "First edition | + re-check rule | Second edition (generalist) | Tactician | "
+                      "Tuner | Geometer | Router pick |",
+                      "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+            cols = (("No notes", bl_no), ("First edition", bl_notes), ("+ re-check rule", v1w),
+                    ("Second edition", v2), *((k.capitalize(), spec[k]) for k in SPECIALISTS))
+            t2 = {name: [0, 0] for name, _ in cols}
+            t2.update({"Best specialist": [0, 0], "Router": [0, 0]})
+            for st_ in new:
+                row = [st_[0], str(st_[1]), cell(scripted(*st_)),
+                       str(hs[st_[:2]]["legs_feasible"]) if st_[:2] in hs else "-"]
+                for name, rs in cols:
+                    r = find(rs, st_)
+                    row.append(cell(r) if r else "-")
+                    if r:
+                        t2[name][0] += bool(r["feasible"])
+                        t2[name][1] += 1
+                flown = {k: find(spec[k], st_) for k in SPECIALISTS}
+                pick = picks.get(st_)
+                row.append(f"{pick}: {cell(flown[pick])}" if pick and flown.get(pick) else pick or "-")
+                if all(flown.values()):
+                    t2["Best specialist"][0] += any(r["feasible"] for r in flown.values())
+                    t2["Best specialist"][1] += 1
+                if pick and flown.get(pick):
+                    t2["Router"][0] += bool(flown[pick]["feasible"])
+                    t2["Router"][1] += 1
+                lines.append("| " + " | ".join(row) + " |")
+            lines += ["", "Feasible: " + "; ".join(f"{k} {rate(a, b)}" for k, (a, b) in t2.items() if b) + "."]
+
+            # Fair pooled comparison: the generalist's repeat on the six selected starts (its
+            # first flight chose them), its only flight on the hindsight-chosen starts.
+            fair = lambda st_: (find(repeat, st_) if st_[1] < HINDSIGHT_SEED  # noqa: E731
+                                else find(v2, st_))
+            pool = [st_ for st_ in all_starts if fair(st_) and all(find(spec[k], st_) for k in SPECIALISTS)]
+            g = sum(fair(st_)["feasible"] for st_ in pool)
+            per = {k: sum(find(spec[k], st_)["feasible"] for st_ in pool) for k in SPECIALISTS}
+            sp = sum(per.values())
+            best = sum(any(find(spec[k], st_)["feasible"] for k in SPECIALISTS) for st_ in pool)
+            routed = [find(spec[picks[st_]], st_) for st_ in pool if picks.get(st_)]
+            lines += ["", f"Pooled with the six selected starts above ({len(pool)} starts; the "
+                      "generalist's repeat flight stands for it on those six): "
+                      f"generalist {rate(g, len(pool))}; "
+                      + "; ".join(f"{k.capitalize()} {rate(v, len(pool))}" for k, v in per.items())
+                      + f"; all specialist flights {rate(sp, 3 * len(pool))}; at least one "
+                      f"specialist {rate(best, len(pool))}; router {rate(sum(r['feasible'] for r in routed), len(routed))}."]
+            lines += ["", "Tests (exact, two-sided): specialist flights against generalist flights, "
+                      f"Fisher p = {fisher(sp, 3 * len(pool) - sp, g, len(pool) - g):.3g}."]
+            for k in SPECIALISTS:
+                b_ = sum(find(spec[k], st_)["feasible"] and not fair(st_)["feasible"] for st_ in pool)
+                c_ = sum(fair(st_)["feasible"] and not find(spec[k], st_)["feasible"] for st_ in pool)
+                lines.append(f"{k.capitalize()} against the generalist, paired: {b_} starts won only by "
+                             f"the {k}, {c_} only by the generalist, McNemar p = {mcnemar(b_, c_):.3g}.")
+            b_ = sum(any(find(spec[k], st_)["feasible"] for k in SPECIALISTS) and not fair(st_)["feasible"]
+                     for st_ in pool)
+            c_ = sum(fair(st_)["feasible"] and not any(find(spec[k], st_)["feasible"] for k in SPECIALISTS)
+                     for st_ in pool)
+            lines.append(f"At least one specialist against the generalist, paired: {b_} to {c_}, "
+                         f"McNemar p = {mcnemar(b_, c_):.3g}.")
+            lines += ["", "## Adversary knowledge by Guard type", "",
+                      "All law-change starts (both selections), by what the agent's notes say about "
+                      "Guards outside the five known laws: nothing (first edition, Tuner), a rule to "
+                      "re-check only, or behaviour types and manoeuvres (second edition, Tactician, "
+                      "Geometer). Each cell: feasible flights; median end time and median minimum "
+                      "Guard distance of the feasible ones.", "",
+                      "| Agent | Notes on unseen Guards | Lady-racer starts | Interceptor starts |",
+                      "| --- | --- | --- | --- |"]
+
+            def by_type(rs, key):
+                sel = forced(rs, key)
+                win = [r for r in sel if r["feasible"]]
+                if not sel:
+                    return "-"
+                tail = (f"; {med([r['t_end_s'] for r in win], '{:.0f}')} s, "
+                        f"{med([r['d_BG_min'] for r in win], '{:.0f}')} m") if win else ""
+                return f"{len(win)}/{len(sel)}{tail}"
+
+            for name, rs, knows in (("No notes", bl_no, "none"), ("First edition", bl_notes, "none"),
+                                    ("First edition + re-check rule", v1w, "re-check rule only"),
+                                    ("Second edition (generalist)", v2, "types and manoeuvres"),
+                                    ("Tactician", spec["tactician"], "manoeuvres"),
+                                    ("Geometer", spec["geometer"], "types and tests"),
+                                    ("Tuner", spec["tuner"], "none")):
+                lines.append(f"| {name} | {knows} | {by_type(rs, 'sentinel')} | {by_type(rs, 'zem')} |")
+            w = lambda rs, key: (sum(r["feasible"] for r in forced(rs, key)), len(forced(rs, key)))  # noqa: E731
+            for key, label in targets:
+                a1, n1 = (sum(x) for x in zip(w(spec["tactician"], key), w(spec["geometer"], key)))
+                a0, n0 = w(spec["tuner"], key)
+                lines.append("")
+                lines.append(f"{label}: specialists whose slice covers unseen Guards {a1}/{n1}, the "
+                             f"Tuner {a0}/{n0}, Fisher p = {fisher(a1, n1 - a1, a0, n0 - a0):.3g}.")
+            pk = [picks[st_] for st_ in all_starts if picks.get(st_)]
+            lines.append("Router picks: " + ", ".join(f"{k} {pk.count(k)}" for k in SPECIALISTS)
+                         + f" of {len(pk)}.")
 
     scan_file = ROOT / "results" / "scripted_pass_scan.json"
     if scan_file.exists():

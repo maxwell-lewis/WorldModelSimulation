@@ -273,6 +273,13 @@ runs stay gitignored.
   rule (far-waypoint signs from the zero-effort miss), no knowledge of the
   Guard. `compare_models.py` puts it in every hidden-Guard table;
   `scripted_pass.py --scan` writes its results on unselected seeds 21-40.
+  `scripted_pass.py --search` is the hindsight search: the pass after one
+  opening leg (8 far corners x 8 durations), flown against the real Guard on
+  law-change starts of seeds 41-60, written to `results/hindsight_search.json`.
+  It certifies starts as winnable (a lower bound) and fixed the second
+  law-change test set: the two lowest seeds per scenario that some leg wins
+  and the plain pass loses. Seeds 41-60 are now used; take new test starts
+  from 61 up.
 - Test: `tests/test_live_blind.py`. Spec:
   `../docs/superpowers/specs/2026-11-26-universal-notes-blind-guard-design.md`.
 

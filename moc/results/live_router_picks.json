@@ -46,5 +46,69 @@
   "pick": "geometer",
   "why": "Blind Guard, law may switch mid-flight. Geometer holds the Guard-ID and re-check notes plus guard_fit, propagate and imagine. Guard sits on the B-L line, so check the race before committing.",
   "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law unknown and can change. Guard sits 417 m behind the Bandit, on the far side from Lady (991 m off), so this is a race, and geometer has the race check, guard ID/re-check notes, propagate and imagine.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law not given and may change, so the main job is to identify it and keep re-checking (guard_fit, propagate, imagine, in-flight tests); geometry at the start is not tight (Guard 597 m out, Lady 903 m), so there is time to reason before committing.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law is blind and may change, so the flight needs identification and re-checking (guard_fit, imagine, propagate). Guard sits 417 m behind the Bandit on the far side from the Lady (990 m away), so a race check comes before committing.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard trails 620 m behind, Lady 917 m ahead, law unknown and may switch. Race-check geometry plus Guard ID/re-check tools (propagate, imagine, guard_fit) fit best.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law unknown and may switch mid-flight; geometer holds Guard identification and re-check notes plus propagate and imagine to plan the 712 m approach with the Guard 511 m away on the opposite side.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law blind and may switch, so ID and re-check notes matter most. Guard sits behind Bandit (597 m) with Lady 903 m ahead, so a race check plus propagate/imagine decides the commit.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law unknown and may switch. Guard sits 435 m behind Bandit, Lady 870 m ahead: classic race geometry. Geometer has the race check, Guard ID/re-check notes, plus propagate/imagine to verify before committing.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law is unknown and may switch mid-flight, so identifying it comes first. Guard is 597 m behind the Bandit, on the side away from the Lady (903 m), so the opening is a race. Geometer is the only one with guard_fit plus the ID notes, a race check, propagate and imagine.",
+  "model": "claude-opus-5-5"
  }
 ]

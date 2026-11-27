@@ -65,6 +65,16 @@ def main() -> int:
     check("scripted pass: loses to a Guard that turns into the Lady-racer",
           not scripted_pass.fly("switch_def_sentinel_t80", 9)["feasible"])
 
+    leg = ((-1.0, -1.0, -1.0), 40.0)
+    a, b = (scripted_pass.fly("switch_def_sentinel_t80", 9, opening=leg) for _ in range(2))
+    check("scripted pass: an opening leg is replayed exactly and changes the flight",
+          a == b and a["opening"] == [list(leg[0]), leg[1]]
+          and a["d_BL_min"] != scripted_pass.fly("switch_def_sentinel_t80", 9)["d_BL_min"])
+    one = scripted_pass._search_one(("pd", 16, "behind"))
+    check("hindsight search: counts winning legs and keeps the plain result",
+          one["plain_feasible"] and one["legs_tried"] == 64
+          and one["legs_feasible"] == len(one["feasible_legs"]))
+
     # -- guard_fit ---------------------------------------------------------
     for scen, law in (("pd", "pd"), ("lqdg", "lqdg"), ("lqdg_defender_hard", "lqdg_defender_a0.7"),
                       ("lqdg_defender_easy", "lqdg_defender_a0.3"), ("lqdg_hybrid", "lqdg_hybrid_a0.3")):

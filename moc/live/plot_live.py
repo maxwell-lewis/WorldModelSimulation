@@ -203,7 +203,41 @@ def fig_lawchange() -> None:
     save(fig, "live_lawchange")
 
 
+def fig_hindsight() -> None:
+    """What a fixed procedure wins on unseen law-change starts, against a per-start choice."""
+    import itertools
+    f = ROOT / "results" / "hindsight_search.json"
+    if not f.exists():
+        return
+    hs = json.loads(f.read_text())
+    wins: dict = {}
+    for q in hs:
+        for signs, secs in q["feasible_legs"]:
+            wins.setdefault((tuple(signs), secs), set()).add((q["scenario"], q["ic_seed"]))
+    n = len(hs)
+    one = max(len(v) for v in wins.values())
+    two = max(len(a | b) for a, b in itertools.combinations(wins.values(), 2))
+    rows = [("Plain scripted pass", sum(q["plain_feasible"] for q in hs)),
+            ("Best single opening, flown on every start", one),
+            ("Best two openings, perfect choice between them", two),
+            ("Opening chosen for each start (hindsight)", sum(q["legs_feasible"] > 0 for q in hs))]
+    fig, ax = plt.subplots(figsize=(6.4, 2.3))
+    for y, (label, k) in enumerate(rows):
+        ax.barh(y, k / n, height=0.5, color=BLUE, linewidth=0)
+        ax.text(k / n + 0.015, y, f"{k}/{n}", va="center", ha="left", color=INK)
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows])
+    ax.set_ylim(len(rows) - 0.5, -0.6)
+    ax.set_xlim(0, 1)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "25%", "50%", "75%", "100%"])
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel(f"Feasible starts of {n} (law changes at 80 s, seeds 41-60)")
+    ax.set_title("Most law-change starts can be won, but not by one fixed procedure", loc="left",
+                 fontsize=10.5, color=INK, pad=10)
+    save(fig, "live_hindsight")
+
+
 if __name__ == "__main__":
+    fig_hindsight()
     fig_lawchange()
     fig_feasible()
     fig_pairs()
