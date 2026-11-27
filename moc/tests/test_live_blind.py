@@ -4,6 +4,7 @@ stored imagine results of fly_cli.
 Run: .venv-live/bin/python tests/test_live_blind.py
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -14,9 +15,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from live import fly_cli, guard_fit  # noqa: E402
+from live import fly_cli, guard_fit, scripted_pass  # noqa: E402
 from live.flight import Flight  # noqa: E402
-from live.session import LIVE_SCENARIOS, LiveSession  # noqa: E402
+from live.session import LIVE_SCENARIOS, LiveSession, jittered_ics  # noqa: E402
 
 CLI = [sys.executable, str(ROOT / "live" / "fly_cli.py")]
 
@@ -41,6 +42,28 @@ def main() -> int:
     k = int(round(300.0 / sw.params.dt))        # the step at t = 300 s flies the second law
     check("switch_pd_hybrid: Guard equals pd up to the switch", np.array_equal(g_sw[:k + 1], g_pd[:k + 1]))
     check("switch_pd_hybrid: Guard differs after the switch", not np.allclose(g_sw[k + 50], g_pd[k + 50]))
+
+    # -- start geometry ----------------------------------------------------
+    behind, between = jittered_ics(9), jittered_ics(9, "between")
+    check("geometry: 'behind' is the default and seeds are unchanged",
+          behind == jittered_ics(9, "behind") and behind["G0"][:3] == [-416.7, -135.2, 224.6])
+    b, l, g = (np.array(between[k][:3]) for k in ("B0", "L0", "G0"))
+    check("geometry between: same Lady, Guard nearer the Lady than the Bandit is",
+          between["L0"] == behind["L0"] and np.linalg.norm(g - l) < np.linalg.norm(b - l)
+          and np.linalg.norm(g - b) < np.linalg.norm(l - b))
+    try:
+        LiveSession("pd", None, "between")
+        needs_seed = False
+    except ValueError:
+        needs_seed = True
+    check("geometry between needs a seed", needs_seed)
+
+    # -- scripted pass (non-LLM baseline) ----------------------------------
+    a, b = scripted_pass.fly("pd", 16), scripted_pass.fly("pd", 16)
+    check("scripted pass: deterministic, feasible against pd on seed 16",
+          a == b and a["feasible"] and a["d_BG_min"] >= 80.0)
+    check("scripted pass: loses to a Guard that turns into the Lady-racer",
+          not scripted_pass.fly("switch_def_sentinel_t80", 9)["feasible"])
 
     # -- guard_fit ---------------------------------------------------------
     for scen, law in (("pd", "pd"), ("lqdg", "lqdg"), ("lqdg_defender_hard", "lqdg_defender_a0.7"),
@@ -67,6 +90,23 @@ def main() -> int:
           all(w["rms_residual_mm_s2"]["pd"] < 1e-3 for w in wins[:5]))
     check("guard_fit switch: pd stops explaining it after 300 s",
           all(w["rms_residual_mm_s2"]["pd"] > 1e-2 for w in wins[5:]))
+    seen = {}
+
+    def fake(h):
+        seen.update(h)
+        return {"law": "pd", "confidence": 0.9}
+
+    out = guard_fit.fit(sw, 60.0, 2, recogniser=fake)
+    check("guard_fit recogniser: gets the history, result is reported",
+          out["recogniser"] == {"law": "pd", "confidence": 0.9}
+          and seen["x_g"].shape == (len(seen["u_g_observed"]) + 1, 6) and seen["dt"] == sw.params.dt)
+    check("guard_fit recogniser: a failing plug-in is reported, not raised",
+          "error" in guard_fit.fit(sw, 60.0, 2, recogniser=lambda h: 1 / 0)["recogniser"])
+    os.environ[guard_fit.RECOGNISER_ENV] = "json:dumps"     # any importable callable
+    check("guard_fit recogniser: resolved from the environment",
+          "recogniser" in guard_fit.fit(sw, 60.0, 1))
+    del os.environ[guard_fit.RECOGNISER_ENV]
+    check("guard_fit: no recogniser, no key", "recogniser" not in guard_fit.fit(sw, 60.0, 1))
     check("guard_fit: no history yet is an error, not a crash",
           guard_fit.fit(LiveSession("pd")).get("ok") is False)
 
@@ -89,6 +129,22 @@ def main() -> int:
         p = subprocess.run(CLI + ["prompt", "--state", st, "--scenario", "zem_dg"],
                            capture_output=True, text=True)
         check("live-only scenario needs --blind", p.returncode != 0)
+        subprocess.run(CLI + ["prompt", "--state", st, "--scenario", "pd", "--blind", "--ic-seed", "9",
+                              "--geometry", "between"], capture_output=True, text=True)
+        subprocess.run(CLI + ["continue", "--state", st, "--next-s", "20"], capture_output=True, text=True)
+        out = str(Path(d) / "rec.json")
+        subprocess.run(CLI + ["record", "--state", st, "--out", out], capture_output=True, text=True)
+        rec = json.loads(Path(out).read_text())
+        subprocess.run(CLI + ["prompt", "--state", st, "--scenario", "pd", "--blind", "--ic-seed", "9",
+                              "--tools", "guard_fit"], capture_output=True, text=True)
+        subprocess.run(CLI + ["continue", "--state", st, "--next-s", "20"], capture_output=True, text=True)
+        no = subprocess.run(CLI + ["propagate", "--state", st], capture_output=True, text=True)
+        yes = subprocess.run(CLI + ["guard_fit", "--state", st], capture_output=True, text=True)
+        check("tool subset: a command outside it is refused, one inside it runs",
+              json.loads(no.stdout)["ok"] is False and "windows" in yes.stdout
+              and len(json.loads(Path(st).read_text())["actions"]) == 2)
+        check("geometry is stored and replayed",
+              rec["geometry"] == "between" and rec["ics"] == between)
         p = subprocess.run(CLI + ["prompt", "--state", st, "--scenario", "pd"],
                            capture_output=True, text=True)
         check("named prompt unchanged: names the Guard, no new commands",

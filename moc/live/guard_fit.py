@@ -5,10 +5,18 @@ The Guard's applied acceleration is recovered from its recorded states
 recorded states (lbg.moc_guard_accels) and scored by the RMS difference per
 time window. No verdict is given: a Guard outside the candidate list fits
 none of them, and a Guard that changes law shows a different best fit in
-later windows. This is the slot for a learned Guard recogniser.
+later windows.
+
+A Guard recogniser can be plugged in: set MOC_GUARD_RECOGNISER to
+"module:function" (or pass ``recogniser=``). The function gets the flight
+history as one dict (see ``history``) and returns a JSON-serialisable dict,
+which is reported under "recogniser" next to the window table. A recogniser
+that raises is reported as {"error": ...}; it never fails the flight.
 """
 from __future__ import annotations
 
+import importlib
+import os
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -30,6 +38,24 @@ CANDIDATES = [
 ]
 WINDOW_S = (20.0, 300.0)
 WINDOWS = (1, 8)
+RECOGNISER_ENV = "MOC_GUARD_RECOGNISER"
+
+
+def _env_recogniser():
+    spec = os.environ.get(RECOGNISER_ENV)
+    if not spec:
+        return None
+    module, _, func = spec.partition(":")
+    return getattr(importlib.import_module(module), func or "recognise")
+
+
+def history(x_b: np.ndarray, x_l: np.ndarray, x_g: np.ndarray, u_g: np.ndarray,
+            n: float, dt: float) -> dict:
+    """What a recogniser is given: N + 1 states per craft (LVLH, m and m/s), the
+    Guard's N recovered accelerations (m/s^2), and the candidate laws' names."""
+    return {"dt": dt, "n_mean_motion": n, "t_s": np.arange(len(x_g)) * dt,
+            "x_b": x_b, "x_l": x_l, "x_g": x_g, "u_g_observed": u_g,
+            "known_laws": [c[0] for c in CANDIDATES]}
 
 
 def observed_accel(x_g: np.ndarray, n: float, dt: float) -> np.ndarray:
@@ -39,7 +65,7 @@ def observed_accel(x_g: np.ndarray, n: float, dt: float) -> np.ndarray:
     return resid @ np.linalg.pinv(b_d).T
 
 
-def fit(session, window_s: float = 60.0, windows: int = 4) -> dict:
+def fit(session, window_s: float = 60.0, windows: int = 4, recogniser=None) -> dict:
     window_s = float(min(max(window_s, WINDOW_S[0]), WINDOW_S[1]))
     windows = int(min(max(windows, WINDOWS[0]), WINDOWS[1]))
     p = session.params
@@ -74,6 +100,13 @@ def fit(session, window_s: float = 60.0, windows: int = 4) -> dict:
             "guard_accel_max_axis_mm_s2": round(float(np.abs(u_obs[lo:hi]).max()) * 1e3, 3),
         })
     rows.reverse()
+    extra = {}
+    try:
+        recogniser = recogniser or _env_recogniser()
+        if recogniser is not None:
+            extra["recogniser"] = recogniser(history(x_b, x_l, x_g, u_obs, n, p.dt))
+    except Exception as e:  # noqa: BLE001  a plug-in must not end the flight
+        extra["recogniser"] = {"error": f"{type(e).__name__}: {e}"}
     return {
         "note": ("RMS difference between the Guard's observed thrust and each known law run on "
                  "the recorded states, per window (mm/s^2; ~0 = that law explains the Guard). "
@@ -81,4 +114,5 @@ def fit(session, window_s: float = 60.0, windows: int = 4) -> dict:
                  "between windows = the Guard changed law."),
         "candidates": [c[0] for c in CANDIDATES],
         "windows": rows,
+        **extra,
     }

@@ -251,7 +251,11 @@ records the report reads (`results/live_runs`, `live_runs_fast`,
 runs stay gitignored.
 
 - `LiveSession(scenario, ic_seed)` shifts the Lady and Guard start (up to
-  150 m per axis), so a copied command timeline does not transfer.
+  150 m per axis), so a copied command timeline does not transfer. The pinned
+  layout has the Guard 440-750 m behind the Bandit; `geometry="between"`
+  (`prompt --geometry between`, needs a seed) starts it on the Bandit-Lady
+  line instead. Seeds 1-8 fed the first notes edition and 9-20 the second;
+  use seeds 21 and above for a start no notes file has seen.
 - Live-only Guards (`live/session.py`, `LIVE_SCENARIOS`; not in the oracle, BO
   or the config-only study): `sentinel`, `zem_dg`, and `switch_*`, which fly
   one law and then another after a time or Bandit-Lady range trigger
@@ -260,8 +264,15 @@ runs stay gitignored.
   `guard_fit` (observed Guard thrust against the five study laws, per time
   window; `live/guard_fit.py`) and `imagine` (4 calls; results are stored in
   the state file, so replays never rerun the world model).
+- A Guard recogniser plugs into `guard_fit`: set `MOC_GUARD_RECOGNISER` to
+  `module:function`; the function gets the flight history
+  (`guard_fit.history`) and its returned dict is printed under `recogniser`.
 - To keep a pilot blind, the orchestrator runs `prompt` and `record` itself
   under an opaque state-file name; the pilot runs `briefing`.
+- `live/scripted_pass.py` is the non-LLM baseline: one fast pass by a fixed
+  rule (far-waypoint signs from the zero-effort miss), no knowledge of the
+  Guard. `compare_models.py` puts it in every hidden-Guard table;
+  `scripted_pass.py --scan` writes its results on unselected seeds 21-40.
 - Test: `tests/test_live_blind.py`. Spec:
   `../docs/superpowers/specs/2026-11-26-universal-notes-blind-guard-design.md`.
 

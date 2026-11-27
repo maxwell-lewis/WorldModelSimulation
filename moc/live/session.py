@@ -8,7 +8,9 @@ starts at the Params() defaults. Only the tunable knobs can change mid-flight
 With ``ic_seed`` the Lady's and Guard's initial positions are shifted by a
 seeded uniform offset (``IC_JITTER_M`` per axis), so a memorised command
 timeline from one flight does not carry over to the next. The Bandit stays
-at the origin; the Guard type and the bars are unchanged.
+at the origin; the Guard type and the bars are unchanged. ``geometry="between"``
+(with a seed) starts the Guard between the Bandit and the Lady instead of behind
+the Bandit.
 """
 from __future__ import annotations
 
@@ -74,16 +76,28 @@ LIVE_SCENARIOS.update({
     # the time a first fast pass does, so a pilot who stops watching meets it there.
     "switch_def_sentinel_t80": _switch(("lqdg_defender", {"alpha": 0.3}), ("sentinel", {}), switch_t_s=80.0),
     "switch_lqdg_sentinel_t80": _switch(("lqdg", {}), ("sentinel", {}), switch_t_s=80.0),
+    # Known law first, then the norm-capped interceptor, early enough to matter.
+    "switch_def_zem_t80": _switch(("lqdg_defender", {"alpha": 0.3}), ("zem_dg", {}), switch_t_s=80.0),
+    "switch_lqdg_zem_t80": _switch(("lqdg", {}), ("zem_dg", {}), switch_t_s=80.0),
 })
 ALL_SCENARIOS: dict[str, dict] = {**SCENARIOS, **LIVE_SCENARIOS}
 
 IC_JITTER_M = 150.0          # per-axis uniform shift of Lady and Guard positions
 IC_MIN_D_BG0_M = 300.0       # resample if the Guard starts closer than this
 IC_D_BL0_RANGE_M = (600.0, 1100.0)
+# Start geometries. "behind": the pinned layout, the Guard 440-750 m behind the
+# Bandit. "between": the Guard on the Bandit-Lady line, 35-65 % of the way to
+# the Lady, shifted up to IC_BETWEEN_LATERAL_M per axis.
+GEOMETRIES = ("behind", "between")
+IC_BETWEEN_FRACTION = (0.35, 0.65)
+IC_BETWEEN_LATERAL_M = 100.0
+IC_MIN_D_GL0_M = 200.0       # "between" only: the Guard must not start on the Lady
 
 
-def jittered_ics(ic_seed: int) -> dict[str, list[float]]:
+def jittered_ics(ic_seed: int, geometry: str = "behind") -> dict[str, list[float]]:
     """Seeded initial states: the pinned ICs with the Lady and Guard moved."""
+    if geometry not in GEOMETRIES:
+        raise ValueError(f"unknown geometry {geometry!r}; choices: {GEOMETRIES}")
     base = SCENARIOS["pd"]          # every scenario shares the same FIXED_ICS
     rng = np.random.default_rng(ic_seed)
     b0 = np.asarray(base["B0"], float)
@@ -92,6 +106,12 @@ def jittered_ics(ic_seed: int) -> dict[str, list[float]]:
         g0 = np.asarray(base["G0"], float)
         l0[:3] += rng.uniform(-IC_JITTER_M, IC_JITTER_M, 3)
         g0[:3] += rng.uniform(-IC_JITTER_M, IC_JITTER_M, 3)
+        if geometry == "between":   # extra draws, so "behind" seeds are unchanged
+            frac = rng.uniform(*IC_BETWEEN_FRACTION)
+            g0[:3] = (b0[:3] + frac * (l0[:3] - b0[:3])
+                      + rng.uniform(-IC_BETWEEN_LATERAL_M, IC_BETWEEN_LATERAL_M, 3))
+            if float(np.linalg.norm(g0[:3] - l0[:3])) < IC_MIN_D_GL0_M:
+                continue
         d_bl = float(np.linalg.norm(l0[:3] - b0[:3]))
         d_bg = float(np.linalg.norm(g0[:3] - b0[:3]))
         if d_bg >= IC_MIN_D_BG0_M and IC_D_BL0_RANGE_M[0] <= d_bl <= IC_D_BL0_RANGE_M[1]:
@@ -105,14 +125,18 @@ def default_config() -> dict:
 
 
 class LiveSession:
-    def __init__(self, scenario_name: str, ic_seed: int | None = None):
+    def __init__(self, scenario_name: str, ic_seed: int | None = None,
+                 geometry: str = "behind"):
         if scenario_name not in ALL_SCENARIOS:
             raise ValueError(f"unknown scenario {scenario_name!r}; choices: {list(ALL_SCENARIOS)}")
         scen = ALL_SCENARIOS[scenario_name]
         self.scenario_name = scenario_name
         self.ic_seed = ic_seed
+        if ic_seed is None and geometry != "behind":
+            raise ValueError("geometry other than 'behind' needs an ic_seed")
+        self.geometry = geometry
         self.ics = ({k: list(scen[k]) for k in ("B0", "L0", "G0")} if ic_seed is None
-                    else jittered_ics(ic_seed))
+                    else jittered_ics(ic_seed, geometry))
         self.params = _params_from_config(default_config(), scen, seed=0)
         self._s = lbg.MocSession(self.params.to_json(), self.ics["B0"],
                                  self.ics["L0"], self.ics["G0"])

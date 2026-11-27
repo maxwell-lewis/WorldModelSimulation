@@ -1,0 +1,50 @@
+[
+ {
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law unknown and may change; geometer has the notes on identifying and re-checking the Guard, plus propagate and imagine.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law unknown and may switch. Geometer owns Guard ID, re-check and race-check notes, plus propagate and imagine.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law not given and may switch mid-flight. Geometer's notes cover watching the Guard, re-checking it, telling which law it runs, and in-flight tests for unknown laws. It also gets propagate and imagine.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "pick": "geometer",
+  "why": "Guard law is unknown and may switch mid-flight. Geometer's notes cover watching and re-checking the Guard and identifying its law, and it has propagate and imagine.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "pd",
+  "ic_seed": 22,
+  "geometry": "between",
+  "pick": "geometer",
+  "why": "Guard sits almost on the Bandit-Lady line, so it looks like a blocking law. That calls for identifying the Guard first, re-checking it and running a race check, and only geometer's notes and tools cover that.",
+  "model": "claude-opus-5-5"
+ },
+ {
+  "scenario": "lqdg",
+  "ic_seed": 22,
+  "geometry": "between",
+  "pick": "geometer",
+  "why": "Blind Guard, law may switch mid-flight. Geometer holds the Guard-ID and re-check notes plus guard_fit, propagate and imagine. Guard sits on the B-L line, so check the race before committing.",
+  "model": "claude-opus-5-5"
+ }
+]

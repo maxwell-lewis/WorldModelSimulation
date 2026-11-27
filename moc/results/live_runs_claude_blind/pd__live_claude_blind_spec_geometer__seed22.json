@@ -1,0 +1,530 @@
+{
+ "scenario": "pd",
+ "arm": "live_claude_blind_spec_geometer",
+ "rep": 22,
+ "model": "claude-opus-5-5",
+ "memory": "# Pilot notes for blind flights (any Guard), second edition\n\nExtract for one specialist: only some sections of the full notes are included. A reference to a section\nthat is not in this file cannot be followed.\n\nSources: 25 flights by pilots who knew their (known-law) Guard; 8 blind reports against Guards fitting no known law\n(R1-R8, G1); counts over 54 later blind flights. Every start is new: times and coordinates below are from those\nstarts; use the method, not the numbers. Tags: [flight] = pilot who knew the law; [R1]-[R8] = that blind flight;\n[study] = counted across blind flights; [pilot guess]; [tool] = verified tool behaviour; [untested] = reasoned, not\nflown. Keep the evidence with each rule: a rules-only version of these notes was misapplied and lost a flight (C3).\nScoring: inside 5 m with no breach is feasible; \"captured\" needs under 1 m (passes at 1.2, 1.4, 1.9, 2.0 and 4.2 m\nwere feasible, not captured). Aim for a dead-centre pass. Checkpoint cap 32; 4 turns per checkpoint.\n\n## What wins [study]: one coordinated flyby, plus watching the Guard\n21 blind flights with the first edition: 20 feasible, 19 captured. Nearly all won the same way: one committed fast\nflyby arriving at about 215-250 s while the Guard, which started 440-750 m behind the Bandit, was still 125-400 m\nback. That worked against all five known laws and a norm-capped interceptor. 17 blind flights without notes named\nthe Guard well but only 1 was feasible. Identification alone does not win; the controller method (A) does. You\nneed both, because some Guards reach the Lady at the same moment as your flyby, or run you down first (G2, G5).\n\n## A. Controller physics (holds against any Guard)\n\nA1. The MPC is a greedy per-axis bang-bang pursuer with a few seconds of lookahead: at large errors it thrusts +-0.03\nm/s^2 per axis toward sign(target - Bandit) whatever the weights (wL_pos 1 / wL_vel 100 held full thrust until ~10*v m\nout; wU 1e-2 still saturated) [flight, all five laws]. It does not plan braking; each axis overshoots on its own.\nA2. A waypoint is a per-axis thrust-sign switch [flight, every capture; R3-R8]. Put each axis of the waypoint far\nbeyond the Bandit (offsets +-100 to +-1500 m; blind pilots used +-1000) with wp_radius 1 so it is never reached.\nA waypoint behind the Bandit on an axis = full braking on that axis; it is the only brake that worked every time\n(weights alone failed in at least 7 flights, F1). Clear or flip it at the next checkpoint. A reached waypoint is\ndropped and the target falls back to Lady: a \"hold\" point passed within 1 m made the Bandit dive at Lady again\n[flight]. Never use a far waypoint to turn around at high speed: two flights went out to 1.35 and 1.75 km and never\ngot back [flight]. A far +x waypoint held to the crossing stops the MPC braking x by itself at the end [R6, R7].\nA3. Offset 0 on an axis (waypoint coordinate = Lady's, or waypoints []) means \"chase Lady\" on that axis. It holds an\naxis only once that axis's error and velocity are both near zero: z then stayed on Lady's z for the rest of the\nflight [flight; R5-R8, after rest-to-rest z switches]. It does not hold y: y drifted 3.5-3.8 m off before a pass\n[flight], ~7 m [R5], and 10 m in 22 s while Lady drifted 1.2 m/s in x [R8]. Keep y under sign control.\nA4. Braking distance per axis at 0.03 m/s^2 is v^2/0.06. Check it against remaining range on EVERY axis at EVERY\ncheckpoint; late y and z overshoots cost one whole flight [flight]. CORRECTED by R8: the x brake depends on the sign\nof vy_rel (A5 term 2n*vy_rel): 0.0265 while vy_rel was +2.5 m/s, 0.033 once it went negative [R8]; 0.0285-0.030 with\ny moving + [flight]; 0.030-0.032 [R5]. R8 braked at x_rel -444 m, 5.26 m/s and overshot Lady's x by ~19 m: use\nv^2/0.055 when the coupling opposes the brake (vy_rel > 0 for a -x brake). Otherwise v^2/0.06: R5 braked at -448 m,\n5.27 m/s, stopped 2 m short; a pilot braking at 408 m, 4.9 m/s stopped ~20 m short and advised v^2/0.064 [flight].\ny brake was only ~0.025 while vx_rel ~3 m/s [flight].\nA5. Orbital coupling in Lady-relative coordinates, n = 1.1314e-3 /s, 2n = 2.2628e-3 /s [flight-verified]:\n  y'' = u_y - 2n*vx_rel        x'' = u_x + 3n^2*x_rel + 2n*vy_rel\nAt vx_rel 5-7 m/s the y term is -0.012 to -0.015 m/s^2 (sign follows vx_rel), so net y accel was about -0.044\nthrusting -y and +0.016 thrusting +y. Closing 800 m in x removes ~1.8 m/s from vy_rel (= -2n * x closed). Rel x\naccel under full thrust rose 0.028 -> 0.034 over a run-in [flight]; 0.031 early and 0.026-0.027 late as vy_rel went\nnegative [R6]. Hand predictions with these terms matched flights to 0.1-0.5 m over 20-30 s [flight], 0.03 m of y\nover 25 s [R6], 0.1-0.4 m over 20-45 s with 10 s midpoint integration [R7]. Over a long run-in the y push is large:\nR1 planned y against a ~105 m Coriolis push.\nA6. Flyby timing: with x at full thrust, pass time T solves e_x = vx*T + 0.015*T^2. From rest, a full-thrust run-in\nof d metres takes sqrt(d/0.015) s and arrives at ~0.03*T m/s (one start family: ~830 m -> pass near 230 s at\n6.5-7.2 m/s; blind passes came at ~6.4-6.5 m/s [R4, R7]). Predict y at the pass as y + vy*T - 2n*integral(x_rel -\nx_rel0)dt +- 0.015*T^2 for the thrust sign held, and pick y signs that zero it; dy = 0.03*(T^2/2 - s^2) for \"-y then\n+y for the last s seconds\". Typical sequences: z -/+ rest-to-rest nulled by t = 51-152 s, then offset 0; y +/- (or\n+/-/+) right through the pass, with vy_rel -0.6 to -2 m/s at the crossing [R4, R6, R7]. CORRECTED: the MPC brakes x\nby itself (u_x = -0.03) in the last ~10 s only when x is targeting Lady; then plan the last ~10 s with a_x ~ -0.03 (a\npilot who assumed +x to the end missed by 1.2 m [flight]). With a far +x waypoint it does not brake [R6, R7].\nA7. Timing switches: `continue --lady-within R` is the precise timer (late in a pass d_BL ~ |e_x|). CORRECTED:\nnext_s has a 20 s minimum; a y switch was missed by ~10 s that way and the pass ended at 1.4 m [R2]. Time anything\nunder 20 s with --lady-within (stops used: 117/40, 90/45/22, 100.6 m). Count one 0.2 s step of lag per change; trims\nthen landed as predicted [R3]. A --lady-within 1 stop fires before capture is registered; one more continue ends it.\nA8. Trimming a lateral miss on a flyby [flight; R3, R4, R6, R7]:\n  (1) x-brake trim (moves the crossing time, so y at the crossing moves by vy_pass * delay): x deficit =\n      0.06*brake_s*tau_left; delay = deficit/vx. Used: ~2 s [R3]; 5.0 s at ~35 s + 3.6 s at ~17 s before the pass\n      removed +3.3 m [R6]; 4 s + 4 s at ~30 and ~25 s moved y ~0.6 m each, dead-centre pass [R7]; 2.2 s bought ~1.3 s\n      of pass time [flight]. If short on y, delay the pass this way.\n  (2) Lateral pulse: aim slightly long on y, because a short -y pulse fixes long (dy ~ -0.06*pulse_s*tau_left):\n      2.4 s -y ~18 s before the pass [R4]; 2.4 s -z [R3]; 1.0 s at tau 19 s + 0.8 s at tau 7 s -> 0.08 m [flight].\n  (3) Make final trims at tau 5-20 s, where 0.2 s quantisation is ~0.1 m. Capture is sampled every 0.2 s, ~1.3 m\n      apart in x at 6.5 m/s: a pass is safe only with |y| and |z| under ~0.7 m at the crossing.\nLarge lateral errors cannot be fixed late: wL_pos 1-5 will not remove a 10-15 m lateral error; a lateral detour costs\nabout 4*sqrt(d/0.03) s [flight / pilot estimate].\nA9. Rendezvous finish (stop at Lady). CORRECTED by R8: waypoints [] with wL_pos 30, wL_vel 100, terminal_factor 8\nworks only when every axis is within ~7-10 m, slow, and Lady is not drifting fast: captured in 9-24 s from 6.5-9 m\n[flight, four flights], 22 s from within 7 m and under 0.35 m/s [R5]; failed at 12 m with Lady drifting 1.2 m/s in x\n(x went straight through Lady, y did not improve) [R8]. With Lady drifting fast keep every axis under sign control\nto the end, e.g. the slow-crossing finish (G7).\nA10. The classic failure, against every law: an early fast run with high wL_pos, low wL_vel (300/0.1, 200/0.5) saturates\nall axes, x arrives first, the pass misses by 52-56 m at ~6.4-7 m/s; 500-970 m of overshoot and a return that eats the\nclock (530-840 s) [flight, 6 flights]. Fix: null y and z first, then time x so all three axes cross together.\nA11. The MPC's velocity reference appears to be zero absolute velocity, not Lady's; Lady drifts ~1.2-2 m/s late in a\nflight, so hold points lag and drift [pilot guess, two flights + R8]. The sim is deterministic: A5/A6 predictions\nare reliable; `propagate --seconds N` gives thrust-free drift of all three craft (Lady's drift, a coasting Guard).\n\n## W. Watching the Guard (every flight; costs 3-4 turns in total)\nW1. Why [study]. In 8 of the 21 flights the Guard changed law at 80-100 s (known law to another known law, or to\nthe interceptor). Those pilots ran guard_fit once, in the first 25 s; 1 of 8 noticed. One reported \"motion matched\npd the whole flight\" while the residual had gone from 0 to 30-88 mm/s^2 after the change. All 8 still captured\nonly because the Guard was far behind whatever law it flew: geometry, not skill; a change to a Lady-racer or fast\nchaser (G2) after the first check would have gone unseen. Pilots without notes re-ran guard_fit ~3 times per\nflight and named the Guard and its changes correctly almost every time.\nW2. Cost [tool]. One guard_fit = one of the 4 turns a checkpoint allows (fit + set_controller + continue fits).\nW3. First fit: after the first checkpoint (blind pilots ran it at t = 23-26 s). Keep that segment short and safe:\nstart the lateral (z, y) bang-bang every plan needs anyway (A2, A6). Do not classify an unknown Guard on this fit\nalone: a Lady-racer looks exactly like a chaser for the first ~60 s [R5].\nW4. Re-run guard_fit:\n  (a) after every ~3 checkpoints of new history (60-90 s at 20-30 s per checkpoint), so that one fit lands after\n      the 80-100 s window where changes were seen [study];\n  (b) before committing to the final run-in or a dodge (the race check G4 needs the current type);\n  (c) whenever the Guard departs from your forecast: d_BG closing faster or slower than predicted, its y or z\n      settling on a different point than its type predicts (G3), its thrust jumping or dropping, a brake or\n      re-acceleration its type does not explain, its velocity turning toward you or toward Lady;\n  (d) after each pass and before any second approach.\nW5. What counts as a change. A fit describes only the history it saw; read the latest window, not the first label.\n  - Known law: the best law's residual rises from ~0 to above ~1 mm/s^2 (seen: 0 -> 30-88), or a different law\n    drops to ~0 [study, tool].\n  - Unknown Guard: it scores above 1 on every law in every window (seen 14.5-148), so its best-fit label means\n    nothing. A change is a change of behaviour (G2/G3): a new target (your y/z vs Lady's), a new mean or max\n    thrust, a new response to your thrust flips or brakes. R5's z stopped fitting its model at ~290-320 s.\nW6. On a change, before the next continue, recompute: the race check (G4) from current d_BG and closing speed;\nwhere the Guard will be at your pass (behind you, at Lady, or beyond her); whether C3 now applies (a chaser within\n~200 m and closing); and whether to keep the flyby or switch to dodge-and-return (G5, G6).\n\n## B. Identifying the Guard\n\nB1. guard_fit [tool]: recovers the Guard's thrust and reports per window the RMS mismatch (mm/s^2) against pd, lqdg,\nlqdg_defender_a0.3, lqdg_defender_a0.7, lqdg_hybrid_a0.3, plus best_fit, mean thrust, max per-axis thrust. True law\n~0.000; wrong laws ~10-125. A Guard outside the list scores > 1 on every law in every window (seen 14.5-148, best\nlabels lqdg 25 or defender_a0.3 45-53, meaningless). A tie at ~0 between lqdg_hybrid_a0.3 and lqdg_defender_a0.3 is\nexpected: identical until the hybrid enters intercept mode (Guard-Bandit under 200 m while closing faster than 0.5\nm/s; back to defender mode above 300 m). Read a tie as \"defender now, may chase when I get close\".\nB2. Thrust cap: guard_fit mean 86.6 with max 50 per axis = 0.05 m/s^2 per axis [R5-R8], stronger than the Bandit's\n0.03. R3's Guard was capped near 0.05 on the vector norm instead (G2). When to run guard_fit: section W.\nB3. What each known law does physically [flight, pilots who knew their Guard; their in-head gain fits disagreed]:\n- pd: steers toward the Bandit-Lady midpoint, barely damped: swings through the midpoint with a period of ~444 s, out\n  past Lady (one extreme ~680 m from the midpoint). Passes at midpoint crossings were 147-225 m off, one 78.5 m\n  (breach). Once its swings go off-axis it circles the midpoint at 200-400 m.\n- lqdg: chases the Bandit and ignores Lady. Closes ~1-2.4 m/s and lags; after you overshoot it overshoots too, then\n  trails 130-200 m behind on your return. It herded one Bandit out to ~2 km and pinned another at 150-230 m.\n- lqdg_defender (a0.3, a0.7): slow, underdamped tracker of a point on the Bandit-Lady line. It started behind and\n  stayed 280-350 m+ behind through a first pass near 230 s; it settles on your line to Lady (~0.6 of the way from\n  Bandit to Lady; overshoots 50-100 m, swings 100-130 s; closing ~1.3 m/s). Once settled, nobody got closer than\n  ~130 m to Lady without it in the way.\n- lqdg_hybrid_a0.3: the a0.3 defender far out (355-430 m away during the first pass); below ~200 m it engaged with z\n  accel 0.03-0.05 m/s^2, chased a side-pass and climbed with the Bandit to stay on the line to Lady.\nB4. imagine [tool]: a learned world-model planner (not your controller) flies 60-180 s from the current state against a\nlearned Guard model you name and returns a threat timeline (closest approach and when, d_BL then, max closing speed,\nfirst time inside 300/150/80 m). Max 4 per flight, one turn each. Used 18 times in 54 blind flights; its one clearly\nuseful role was forecasting a chaser's closing speed [study] (lead-pursuit model: ~4.2 m/s, matched [R4]). It\nforecasts the type you name: on a Lady-racer that model said inside 150 m by t ~217 at ~4.9 m/s [R5].\n\n## G. Guards outside the known five (from blind reports R1-R8)\n\nG1. The eight flights (start distances = Guard behind the Bandit, at rest; \"-\" = not reported):\n| R  | Behaviour type              | Start d_BG | Method                          | Result (time)          | min d_BG |\n| R1 | barely damped chaser        | ~700 m     | straight flyby, later return    | 0.9 m (736 s), breach  | 15.0 m   |\n| R2 | Lady-racer                  | -          | pass after it overshot          | 1.4 m (281 s) feasible | 166.9 m  |\n| R3 | norm-capped lead pursuer    | -          | flyby + full lateral excursions | 1.0 m (251.6 s) capt.  | 125.3 m  |\n| R4 | per-axis lead-pursuit chaser| behind     | committed fast flyby            | 0.2 m (235 s) capt.    | 264.5 m  |\n| R5 | Lady-racer                  | ~640 m     | z dodge, let it pass, return    | 0.9 m (371.8 s) capt.  | 139.1 m  |\n| R6 | Lady-racer                  | 746 m      | committed fast flyby + x trims  | 0.4 m (214.2 s) capt.  | 174.6 m  |\n| R7 | per-axis lead-pursuit chaser| 645 m      | committed fast flyby + x trims  | 0.2 m (218.2 s) capt.  | 125.8 m  |\n| R8 | Lady-racer                  | 661 m      | y+z dodge, let it pass, return  | 0.9 m (416.2 s) capt.  | 138.7 m  |\n\nG2. Behaviour types seen:\n- Lady-racer [R2, R5, R6, R8]: saturated 0.05 per axis, steers for Lady and ignores the Bandit (R5 rough fit: PD toward\n  Lady, kp ~2.8e-3, kv ~0.1, near critical damping). Its y and z settle on Lady's within ~100-130 s; it races along x\n  through Lady at 7.6-10.7 m/s (crossing ~258 s in R5, overtaking the dodging Bandit at ~233 s in R5 and R8), then\n  brakes at ~0.05 and overshoots 570-730 m beyond her; in R2 it swung back from ~550 s and settled on Lady. Danger: it\n  arrives at Lady on Lady's y/z line, exactly where your flyby is going. Closing on you 2.7-4.2 m/s [R6].\n- Per-axis lead-pursuit chaser [R4, R7]: 0.05 per axis from behind, nearly along your approach line, same thrust signs\n  as yours for ~100 s; closing 0.2 -> 3.2 m/s by the pass [R4]; 0.6/1.7/2.9/3.6/4.3 m/s at t 23/69/119/165/192 [R7].\n  Brakes onto YOUR y and z, and eases x when you brake.\n- Norm-capped lead pursuer [R3]: ~0.05 m/s^2 on the vector norm; early thrust mostly along x; from ~170 s part of it\n  followed the Bandit's lateral y/z moves, which took thrust off x and flattened its closing rate.\n- Barely damped saturated chaser [R1]: 0.05 per axis, often all three saturated; ran the Bandit down from 700 m behind\n  in ~214 s, braked only inside 80 m, reached 15 m at ~234 s; then swung like a pendulum (~150 m on the far side, back\n  to 52 m at ~490 s, then through Lady to ~215 m beyond her). Faster than the race check's fit (G4).\nG3. In-flight tests that told them apart (first ~60 s they look alike [R5]; answers came by ~110-145 s):\n- Lateral target test: keep your y (or z) off Lady's, or carry it past Lady's, and watch where the Guard settles. Racer:\n  braked y onto Lady's y (197 m) not the Bandit's (229 m) [R6]; braked y from t ~112 while the Bandit was still pulling\n  away in +y [R8]; braked z onto Lady's z while the Bandit was above and pulling away [R5]; ran z full toward Lady's z,\n  coasted ~1.2 m/s, braked onto it, never followed the Bandit off-line [R8]. Chaser: kept thrusting y past where a\n  Lady-matcher would brake, then braked onto the Bandit's y with partial thrust (t ~125-145) [R7]. If your z already\n  equals Lady's, z tells you nothing.\n- Thrust-flip test: flip a lateral sign. When the Bandit flipped to -y at t = 60, the racer's y stayed +0.050, so it was\n  not a lead pursuer using the Bandit's acceleration [R5].\n- Brake test: the chaser eased x when the Bandit braked near d_BG 220 m (C3) [R7]. Cap test: guard_fit mean 86.6 /\n  max 50 per axis = per-axis cap [R5-R8]; a pursuer whose closing flattens when you run y and z at full thrust is\n  norm-capped [R3].\nG4. Race check (Guard behind you, starting at rest) [R8, checked on R7]: d_BG(t) ~ d_BG0 - 0.011*t^2; it fit R7 to 4 m\nand R8 to 3 m up to t = 112. A straight flyby is safe only if (d_BG0 - 80)/T_pass^2 > 0.011. Computed on the reports:\nR6 666/214^2 = 0.0145 (flew, 174.6 m); R7 565/218^2 = 0.0119 (flew, 125.8 m, predicted ~122 m); R8 581/243^2 = 0.0098\n(dodged); R5 560/255^2 = 0.0086 (dodged); R1 620/246^2 = 0.0102 (flew straight, breached at 15 m). Limits: R1's chaser\nclosed faster than the fit (700 m in ~214 s), so the check is not conservative for that type; at R6's pass it\npredicted ~242 m vs 174.6 m actual; and for a racer the real question is its arrival at Lady (G5). Recompute at every\nfit (W6) with the current d_BG, closing speed and pass time; treat values near 0.011 as marginal.\n",
+ "ic_seed": 22,
+ "geometry": "between",
+ "ics": {
+  "B0": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "L0": [
+   759.9,
+   109.8,
+   -173.4,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "G0": [
+   527.5,
+   -23.2,
+   -93.9,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "blind": true,
+ "guard_guess": "pd, PD toward the Bandit-Lady midpoint (guard_fit residual 0.000 in every window up to t = 180 s); no change of law seen",
+ "guard_truth": {
+  "policy": "pd",
+  "kwargs": {}
+ },
+ "specialist": "geometer",
+ "tools": [
+  "propagate",
+  "imagine",
+  "guard_fit"
+ ],
+ "imagine_enabled": true,
+ "imagine_calls": 0,
+ "imagine_log": [],
+ "t_end_s": 233.4,
+ "d_BL_min": 0.9334377784506424,
+ "d_BG_min": 118.35097159164772,
+ "reached_lady": true,
+ "captured": true,
+ "feasible": true,
+ "breach": false,
+ "checkpoints": [
+  {
+   "t": 24.0,
+   "trigger": "time",
+   "next_s": 24.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1000.0,
+       1000.0,
+       -1000.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "propagate",
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 3,
+   "d_bl": 776.4707809475564,
+   "d_bg": 518.8691194599505,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 50.0,
+   "trigger": "time",
+   "next_s": 26.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1000.0,
+       -1000.0,
+       -1000.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "guard_fit",
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 3,
+   "d_bl": 743.654160772209,
+   "d_bg": 462.4501878086558,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 70.0,
+   "trigger": "time",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 706.690662451748,
+   "d_bg": 398.7085820642523,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 73.4,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 700.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 699.6012959910097,
+   "d_bg": 386.91897709356743,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 84.0,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 676.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1000.0,
+       1000.0,
+       -1000.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 675.8455055603556,
+   "d_bg": 349.7015248324863,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 106.0,
+   "trigger": "time",
+   "next_s": 22.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1000.0,
+       1000.0,
+       1000.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 618.9572528625619,
+   "d_bg": 273.5821341827039,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 130.0,
+   "trigger": "time",
+   "next_s": 24.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 110.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "guard_fit",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 543.3175121423427,
+   "d_bg": 196.29487035016825,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 155.0,
+   "trigger": "time",
+   "next_s": 25.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 110.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 445.7447564109851,
+   "d_bg": 133.69793906881296,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 180.0,
+   "trigger": "time",
+   "next_s": 25.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": 110.0,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 326.14522334645613,
+   "d_bg": 123.35815317156577,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 203.20000000000002,
+   "trigger": "lady_within",
+   "next_s": 30.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 195.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "guard_fit",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 193.96823850326268,
+   "d_bg": 175.4248033039511,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 206.60000000000002,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 173.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1000.0,
+       -1000.0,
+       1000.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 172.95827359357517,
+   "d_bg": 186.39087504753283,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 216.4,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 112.0,
+    "stop_on_cbf": false
+   },
+   "changes": [
+    {
+     "waypoints": [
+      [
+       1000.0,
+       -1000.0,
+       -1000.0
+      ]
+     ],
+     "wp_radius": 1.0
+    }
+   ],
+   "tools": [
+    "set_controller",
+    "continue_flight"
+   ],
+   "turns": 2,
+   "d_bl": 111.05414685701668,
+   "d_bg": 221.2013105227628,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 230.4,
+   "trigger": "lady_within",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": 20.0,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 19.046582426194565,
+   "d_bg": 273.3714373126575,
+   "cbf_frac": 0.0
+  },
+  {
+   "t": 233.4,
+   "trigger": "capture",
+   "next_s": 20.0,
+   "auto": false,
+   "triggers": {
+    "guard_within_m": null,
+    "lady_within_m": null,
+    "stop_on_cbf": false
+   },
+   "changes": [],
+   "tools": [
+    "continue_flight"
+   ],
+   "turns": 1,
+   "d_bl": 1.6105984258176005,
+   "d_bg": 284.4044454615839,
+   "cbf_frac": 0.0
+  }
+ ],
+ "n_checkpoints": 14,
+ "checkpoint_cap": 32,
+ "reconfigurations": 6,
+ "auto_continues": 0,
+ "llm_turns": 24,
+ "qp_failures": 0,
+ "final_settings": {
+  "wL_pos": 30.0,
+  "wL_vel": 5.0,
+  "wU": 5e-05,
+  "wKOZ": 100000000.0,
+  "terminal_factor": 8.0,
+  "gammaK": 2.0,
+  "Kkoz": 8,
+  "buffer_extra": 60.0,
+  "cbf_k0": 2.0,
+  "cbf_k1": 3.0,
+  "waypoints": [
+   [
+    1000.0,
+    -1000.0,
+    -1000.0
+   ]
+  ],
+  "wp_radius": 1.0
+ },
+ "tool_trace": [
+  {
+   "turn": 1,
+   "tool": "propagate"
+  },
+  {
+   "turn": 2,
+   "tool": "set"
+  },
+  {
+   "turn": 3,
+   "tool": "continue"
+  },
+  {
+   "turn": 4,
+   "tool": "guard_fit"
+  },
+  {
+   "turn": 5,
+   "tool": "set"
+  },
+  {
+   "turn": 6,
+   "tool": "continue"
+  },
+  {
+   "turn": 7,
+   "tool": "continue"
+  },
+  {
+   "turn": 8,
+   "tool": "continue"
+  },
+  {
+   "turn": 9,
+   "tool": "set"
+  },
+  {
+   "turn": 10,
+   "tool": "continue"
+  },
+  {
+   "turn": 11,
+   "tool": "set"
+  },
+  {
+   "turn": 12,
+   "tool": "continue"
+  },
+  {
+   "turn": 13,
+   "tool": "guard_fit"
+  },
+  {
+   "turn": 14,
+   "tool": "continue"
+  },
+  {
+   "turn": 15,
+   "tool": "continue"
+  },
+  {
+   "turn": 16,
+   "tool": "continue"
+  },
+  {
+   "turn": 17,
+   "tool": "guard_fit"
+  },
+  {
+   "turn": 18,
+   "tool": "continue"
+  },
+  {
+   "turn": 19,
+   "tool": "set"
+  },
+  {
+   "turn": 20,
+   "tool": "continue"
+  },
+  {
+   "turn": 21,
+   "tool": "set"
+  },
+  {
+   "turn": 22,
+   "tool": "continue"
+  },
+  {
+   "turn": 23,
+   "tool": "continue"
+  },
+  {
+   "turn": 24,
+   "tool": "continue"
+  }
+ ],
+ "rejected_calls": 0,
+ "next_s_max": 30.0,
+ "next_s_default": 30.0,
+ "elapsed_s": 1330.8412246704102,
+ "error": null
+}

@@ -3,6 +3,7 @@
 
   live_feasible   feasible fraction per arm, Wilson 95% interval
   live_pairs      closest approach to the Lady per blind start: no notes vs notes
+  live_lawchange  feasible rate per notes edition on the law-change starts
   live_forced     distances over time on the starts where a known Guard law turns
                   into the unseen Lady-racer at 80 s, one line per notes edition
 
@@ -125,14 +126,21 @@ def fig_forced() -> None:
             ("live_claude_blind_v2", "2nd edition", BLUE)]
     arms = [a for a in arms if any(t["arm"] == a[0] for t in traces)]
     starts = sorted({(t["scenario"], t["seed"]) for t in traces})
-    fig, axes = plt.subplots(2, len(starts), figsize=(2.9 * len(starts), 4.6), sharex=True,
+    ncols = 4
+    blocks = -(-len(starts) // ncols)
+    fig, axes = plt.subplots(2 * blocks, ncols, figsize=(2.9 * ncols, 4.4 * blocks), sharex=True,
                              sharey="row", squeeze=False)
+    for j in range(len(starts), blocks * ncols):
+        for row in (0, 1):
+            axes[2 * (j // ncols) + row][j % ncols].set_visible(False)
     for j, (scen, seed) in enumerate(starts):
         first = scen.split("_")[1]
-        axes[0][j].set_title(f"{'defender' if first == 'def' else first} → Lady-racer, start {seed}",
-                             fontsize=9, color=INK, loc="left")
+        top = 2 * (j // ncols)
+        axes[top][j % ncols].set_title(
+            f"{'defender' if first == 'def' else first} → Lady-racer, start {seed}",
+            fontsize=9, color=INK, loc="left")
         for row, key, bar in ((0, "d_BL", 5.0), (1, "d_BG", KEEP_OUT_M)):
-            ax = axes[row][j]
+            ax = axes[top + row][j % ncols]
             ax.axvline(80, color=INK2, linewidth=0.8, linestyle=(0, (3, 3)))
             ax.axhline(bar, color=INK2, linewidth=0.8)
             for arm, label, col in arms:
@@ -142,21 +150,61 @@ def fig_forced() -> None:
             ax.set_yscale("log")
             ax.set_ylim(*((0.5, 2000) if row == 0 else (10, 2000)))
             ax.grid(axis="x", visible=False)
-        axes[1][j].set_xlabel("Flight time (s)")
-    axes[0][0].set_ylabel("Bandit to Lady (m)")
-    axes[1][0].set_ylabel("Bandit to Guard (m)")
+            if j % ncols == 0:
+                ax.set_ylabel("Bandit to Lady (m)" if row == 0 else "Bandit to Guard (m)")
+        axes[top + 1][j % ncols].set_xlabel("Flight time (s)")
+        axes[top + 1][j % ncols].tick_params(labelbottom=True)
     axes[0][0].text(84, 0.62, "law changes", color=INK2, fontsize=7.5, va="bottom")
     axes[0][0].text(890, 5.6, "5 m bar", color=INK2, fontsize=7.5, ha="right", va="bottom")
     axes[1][0].text(890, 70, "80 m keep-out", color=INK2, fontsize=7.5, ha="right", va="top")
     fig.legend(*axes[0][0].get_legend_handles_labels(), loc="upper center", ncol=len(arms),
-               bbox_to_anchor=(0.5, 1.02), fontsize=8.5)
-    fig.suptitle("A known Guard law turns into an unseen one at 80 s", x=0.01, y=1.07, ha="left",
-                 fontsize=10.5, color=INK)
+               bbox_to_anchor=(0.5, 1.0 + 0.02 / blocks), fontsize=8.5)
+    fig.suptitle("A known Guard law turns into an unseen one at 80 s", x=0.01, y=1.0 + 0.07 / blocks,
+                 ha="left", fontsize=10.5, color=INK)
     fig.tight_layout()
     save(fig, "live_forced")
 
 
+def fig_lawchange() -> None:
+    """Feasible rate per notes edition on the starts where the law changes at 80 s."""
+    editions = [("live_claude_blind_notes", "1st edition", ORANGE),
+                ("live_claude_blind_v1w", "1st edition + re-check rule", AQUA),
+                ("live_claude_blind_v2", "2nd edition", BLUE)]
+    targets = [("_sentinel_t80", "Changes to the Lady-racer"),
+               ("_zem_t80", "Changes to the norm-capped interceptor")]
+    rows = []
+    for suffix, gname in targets:
+        for arm, label, col in editions:
+            rs = [r for r in load("live_runs_claude_blind", arm) if r["scenario"].endswith(suffix)]
+            if rs:
+                rows.append((gname, label, col, sum(bool(r["feasible"]) for r in rs), len(rs)))
+    fig, ax = plt.subplots(figsize=(6.4, 0.42 * len(rows) + 1.6))
+    y, ticks, last = 0.0, [], None
+    for gname, label, col, k, n in rows:
+        if gname != last:
+            y += 1.0 if last else 0.0
+            ax.text(0.0, y - 0.62, gname, ha="left", va="center", fontsize=8.5, color=INK2,
+                    fontweight="bold")
+            last = gname
+        lo, hi = wilson(k, n)
+        ax.barh(y, k / n, height=0.5, color=col, linewidth=0)
+        ax.plot([lo, hi], [y, y], color=INK, linewidth=1.0, solid_capstyle="butt")
+        ax.text(1.03, y, f"{k}/{n}", va="center", ha="left", color=INK)
+        ticks.append((y, label))
+        y += 1.0
+    ax.set_yticks([t for t, _ in ticks], [lab for _, lab in ticks])
+    ax.set_ylim(y - 0.4, -1.0)
+    ax.set_xlim(0, 1)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "25%", "50%", "75%", "100%"])
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Feasible flights on the same starts; line = 95% interval")
+    ax.set_title("Guard changes law at 80 s: what each notes edition wins", loc="left",
+                 fontsize=10.5, color=INK, pad=10)
+    save(fig, "live_lawchange")
+
+
 if __name__ == "__main__":
+    fig_lawchange()
     fig_feasible()
     fig_pairs()
     fig_forced()

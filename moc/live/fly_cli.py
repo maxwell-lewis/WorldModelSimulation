@@ -6,7 +6,7 @@ replays the flight from t = 0 through every earlier action, applies the new one
 and prints the checkpoint report as JSON. The Rust Session is deterministic and
 segment-invariant, so the replay is the same flight.
 
-  fly_cli.py prompt   --state F --scenario S [--ic-seed K] [--blind]  # write state, print briefing
+  fly_cli.py prompt   --state F --scenario S [--ic-seed K] [--geometry G] [--blind]  # write state, print briefing
   fly_cli.py briefing --state F                    # reprint the briefing of an existing state
   fly_cli.py set      --state F --json '{"params": {...}, "waypoints": [...], "wp_radius": 30}'
   fly_cli.py continue --state F [--next-s 30] [--lady-within M] [--guard-within M] [--stop-on-cbf]
@@ -41,7 +41,7 @@ from live import flight as fl  # noqa: E402
 from live.flight import Flight  # noqa: E402
 from live import guard_fit, imagine_live  # noqa: E402
 from live.live_lib import build_blind_prompt, build_live_prompt, live_system_prompt  # noqa: E402
-from live.session import ALL_SCENARIOS, LIVE_SCENARIOS, LiveSession  # noqa: E402
+from live.session import ALL_SCENARIOS, GEOMETRIES, LIVE_SCENARIOS, LiveSession  # noqa: E402
 
 PROPAGATE_MAX_S = 300.0
 IMAGINE_CLI_CAP = 4
@@ -80,8 +80,15 @@ def _save(path: Path, st: dict) -> None:
     path.write_text(json.dumps(st, default=_jdefault))
 
 
+OPTIONAL_TOOLS = ("propagate", "imagine", "guard_fit")   # a pilot profile may lack some
+
+
+def _session(st: dict) -> LiveSession:
+    return LiveSession(st["scenario"], st.get("ic_seed"), st.get("geometry") or "behind")
+
+
 def _rebuild(st: dict) -> Flight:
-    flight = Flight(LiveSession(st["scenario"], st.get("ic_seed")))
+    flight = Flight(_session(st))
     for kind, kwargs in st["actions"]:
         _apply(flight, kind, kwargs, replay=True)
     return flight
@@ -177,8 +184,14 @@ def main() -> None:
     ap.add_argument("--state", required=True)
     ap.add_argument("--scenario")
     ap.add_argument("--ic-seed", type=int, help="shift the Lady/Guard start (session.jittered_ics)")
+    ap.add_argument("--geometry", default="behind", choices=GEOMETRIES,
+                    help="start layout: Guard behind the Bandit, or between it and the Lady "
+                         "(needs --ic-seed)")
     ap.add_argument("--blind", action="store_true",
                     help="briefing without the scenario name or the Guard policy")
+    ap.add_argument("--tools", help="prompt: comma list of the optional commands this pilot may "
+                                    "use (propagate, imagine, guard_fit); default all")
+    ap.add_argument("--specialist", help="record: the specialist profile the pilot flew as")
     ap.add_argument("--guard-model")
     ap.add_argument("--horizon-s", type=float)
     ap.add_argument("--window-s", type=float, default=60.0)
@@ -203,15 +216,20 @@ def main() -> None:
             sys.exit("--scenario required")
         if a.scenario in LIVE_SCENARIOS and not a.blind:
             sys.exit(f"{a.scenario} is a live-only scenario: fly it with --blind")
-        flight = Flight(LiveSession(a.scenario, a.ic_seed))
-        _save(path, {"scenario": a.scenario, "ic_seed": a.ic_seed, "blind": a.blind,
-                     "actions": [], "trace": [], "t0": time.time()})
+        flight = Flight(LiveSession(a.scenario, a.ic_seed, a.geometry))
+        tools = None
+        if a.tools is not None:
+            tools = [t for t in a.tools.split(",") if t]
+            bad = [t for t in tools if t not in OPTIONAL_TOOLS]
+            if bad:
+                sys.exit(f"--tools: unknown {bad}; choose from {list(OPTIONAL_TOOLS)}")
+        _save(path, {"scenario": a.scenario, "ic_seed": a.ic_seed, "geometry": a.geometry,
+                     "blind": a.blind, "tools": tools, "actions": [], "trace": [], "t0": time.time()})
         print(_briefing(a.scenario, a.blind, flight))
         return
     if a.cmd == "briefing":   # reprint for a pilot who must not see the scenario name
         st = _load(path)
-        print(_briefing(st["scenario"], bool(st.get("blind")),
-                        Flight(LiveSession(st["scenario"], st.get("ic_seed")))))
+        print(_briefing(st["scenario"], bool(st.get("blind")), Flight(_session(st))))
         return
     if a.cmd == "set":
         try:
@@ -230,6 +248,12 @@ def main() -> None:
               "stop_on_cbf": a.stop_on_cbf}
         _act(path, "continue", kw)
         return
+    if a.cmd in OPTIONAL_TOOLS:
+        allowed = _load(path).get("tools")
+        if allowed is not None and a.cmd not in allowed:
+            print(json.dumps({"ok": False, "error": f"{a.cmd} is not among this flight's commands "
+                                                    f"(set, continue, view, {', '.join(allowed)})"}))
+            return
     if a.cmd == "propagate":
         s = a.seconds if a.seconds is not None else 120.0
         if not (0 < s <= PROPAGATE_MAX_S):
@@ -259,11 +283,12 @@ def main() -> None:
     imagines = [{k: v for k, v in kw.items()} for kind, kw in st["actions"]
                 if kind == "imagine" and "result" in kw]
     rec = {"scenario": st["scenario"], "arm": a.arm, "rep": a.rep, "model": a.model,
-           "memory": memory, "ic_seed": st.get("ic_seed"), "ics": flight.s.ics,
+           "memory": memory, "ic_seed": st.get("ic_seed"),
+           "geometry": st.get("geometry") or "behind", "ics": flight.s.ics,
            "blind": bool(st.get("blind")), "guard_guess": a.guard_guess,
            "guard_truth": {"policy": scen["guard_policy"],
                            "kwargs": scen.get("guard_policy_kwargs", {})},
-           "specialist": None, "imagine_enabled": bool(st.get("blind")),
+           "specialist": a.specialist, "tools": st.get("tools"), "imagine_enabled": bool(st.get("blind")),
            "imagine_calls": len(imagines), "imagine_log": imagines, **flight.record(),
            "tool_trace": st["trace"], "rejected_calls": st.get("errors", 0),
            "next_s_max": fl.NEXT_S_MAX, "next_s_default": fl.NEXT_S_DEFAULT,
