@@ -17,7 +17,7 @@ Feasible = d_BL_min <= 5 m and d_BG_min >= 80 m (the study's headline bar); capt
 | Opus 5.5 + universal notes, blind | `results/live_runs_claude_blind` (40) | 20-30 s; as blind, reads one notes file covering all known Guards |
 | Opus 5.5 + growing notes, blind (sentinel) | `results/live_runs_claude_blind` (4) | 20-30 s; as blind, universal notes plus blind pilots' own reports, appended flight by flight |
 | Opus 5.5 + universal notes v2, blind | `results/live_runs_claude_blind` (23) | 20-30 s; as blind, second edition of the notes (grown notes curated, Guard re-check rule) |
-| Opus 5.5 + universal notes + re-check rule, blind | `results/live_runs_claude_blind` (12) | 20-30 s; as blind, first edition plus only the re-check rule (no notes on unseen Guards) |
+| Opus 5.5 + universal notes + re-check rule, blind | `results/live_runs_claude_blind` (19) | 20-30 s; as blind, first edition plus only the re-check rule (no notes on unseen Guards) |
 | Opus 5.5, blind, Guard in front | `results/live_runs_claude_blind` (3) | 20-30 s; as blind with no notes, the Guard starts between the Bandit and the Lady |
 | Opus 5.5 + universal notes v2, blind, Guard in front | `results/live_runs_claude_blind` (3) | 20-30 s; as blind with the second edition, the Guard starts between the Bandit and the Lady |
 
@@ -36,7 +36,7 @@ Feasible = d_BL_min <= 5 m and d_BG_min >= 80 m (the study's headline bar); capt
 | Opus 5.5 + universal notes, blind | 40 | 28/40 [55-82%] | 27 | 10 | 0.7 | 8 | 0 |
 | Opus 5.5 + growing notes, blind (sentinel) | 4 | 4/4 [51-100%] | 4 | 0 | 0.7 | 8 | 0 |
 | Opus 5.5 + universal notes v2, blind | 23 | 19/23 [63-93%] | 19 | 4 | 0.9 | 10 | 0 |
-| Opus 5.5 + universal notes + re-check rule, blind | 12 | 9/12 [47-91%] | 9 | 3 | 0.9 | 14 | 0 |
+| Opus 5.5 + universal notes + re-check rule, blind | 19 | 15/19 [57-91%] | 15 | 4 | 0.9 | 11 | 0 |
 | Opus 5.5, blind, Guard in front | 3 | 0/3 [0-56%] | 0 | 2 | 163.7 | 11 | 40 |
 | Opus 5.5 + universal notes v2, blind, Guard in front | 3 | 1/3 [6-79%] | 1 | 1 | 1.7 | 12 | 0 |
 
@@ -251,13 +251,13 @@ The second edition (`results/live_runs_claude_ic/notes_universal_v2.md`) is the 
 | switch_lqdg_sentinel_t80 | 31 | 29.4 / 26 B | 23.1 / 26 B | 0.5 / 97 CF | lqdg chaser (guard_fit at t = 20 s: lqdg 0.000); no sign of a law change; held +x at the 0.05 clip for ~200 s, stronger than the lqdg in the notes, overshot ahead and braked | 0.6 / 89 CF | lqdg chaser at first (residual 0.000, 0-75 s); changed at about t = 80-100 s to a law outside the list: flew toward the Lady at ~0.05, saturated on x, ignored lateral moves, overshot ~630 m; lightly damped saturated Lady tracker | 0.9 / 172 CF | lqdg from t = 0; changed at about t = 75-100 s to a law outside the known five: Lady-racer, 0.05 per axis, y and z settle on Lady's line, passed through Lady at ~255 s |
 | switch_lqdg_sentinel_t80 | 41 | 123.3 / 53 B | 33.8 / 24 B | 0.4 / 111 CF | lqdg chaser until it changed at about t = 80 s; then no listed law, a saturated PD holding station at the Lady | 0.8 / 84 CF | lqdg chaser up to about t = 80 s; changed at about t = 80 s to an unknown law staying on the Lady's line | 0.8 / 143 CF | lqdg for the first 73 s, then changed at about t = 75-80 s to a Lady-racer outside the five known laws |
 | switch_lqdg_sentinel_t80 | 42 | 22.0 / 30 B | 26.2 / 24 B | 29.3 / 36 B | lqdg, changed at about t = 61-91 s to a law not on the list, a sentinel-type guard of the Lady | 2.2 / 36 B | changed at about t = 80 s: lqdg, then a law outside the list, a saturated PD toward the Lady | 0.9 / 132 CF | lqdg from t = 0; changed at about t = 80 s to a saturated PD racing for the Lady |
-| switch_def_zem_t80 | 26 | 122.8 / 49 B | 12.3 / 0 B | 1.0 / 126 CF | lqdg_defender a0.3 (tie with hybrid) until it changed at about t = 80 s; after that no listed law: 0.05 by norm, closed from behind at 2-2.5 m/s, ZEM-style intercept; guess sentinel or zem_dg | - | - | 0.3 / 133 CF | lqdg_defender a0.3 / hybrid tie (residual 0.000) until about t = 80 s, then changed to a law outside the five: pursuer capped at 0.05 on the vector norm that chased the Bandit, not Lady |
-| switch_def_zem_t80 | 35 | 59.5 / 47 B | 13.8 / 0 B | 0.8 / 78 B | lqdg_hybrid a0.3 or defender a0.3 (tied at ~0 in the first 26 s); later a saturated 0.05 chaser, intercept mode from about t = 183 s; guard_fit not re-run | - | - | 0.5 / 64 B | lqdg_defender a0.3 exactly (tie with hybrid) up to about t = 80 s; changed at about t = 80 s to no known type: pursuer capped at ~0.05 on the vector norm, copies the Bandit's acceleration with a few seconds of lag, constant 2.3-2.6 m/s closing on the line of sight |
-| switch_def_zem_t80 | 47 | 112.6 / 0 B | 1.2 / 0 B | 0.7 / 197 CF | changed at about t = 60-90 s: lqdg_defender_a0.3, then no known law, a norm-capped chaser of the Bandit | - | - | 0.3 / 166 CF | lqdg_defender_a0.3 until it changed at about t = 80 s to an unknown norm-capped pursuer of the Bandit |
-| switch_def_zem_t80 | 53 | 24.0 / 0 B | 1.1 / 0 B | 0.2 / 161 CF | lqdg_defender_a0.3 or lqdg_hybrid_a0.3; no law change was seen | - | - | 0.1 / 0 B | lqdg_defender_a0.3 to about 70 s; changed at about t = 75-80 s to an unknown norm-capped interceptor chasing the Bandit |
-| switch_lqdg_zem_t80 | 31 | 37.4 / 0 B | 5.1 / 0 B | 0.8 / 71 B | lqdg chaser from t = 0 (residual 0.000); changed at about t = 80 s to a law outside the five-law list: pursuer behind the Bandit on its approach line, up to 0.05, closing steadily at 2.4-2.9 m/s | - | - | 0.4 / 0 B | lqdg (residual 0.000) up to about t = 80 s, then changed at about t = 80 s to an unknown norm-capped (0.05) chaser that copied the Bandit's lateral accelerations; fits none of the five laws |
-| switch_lqdg_zem_t80 | 42 | 7.8 / 0 B | 1.7 / 0 B | 3.0 / 0 B | lqdg at first; changed at about t = 80-90 s to a law outside the list, likely zem_dg, a ZEM interceptor | - | - | 0.4 / 122 CF | lqdg exactly until it changed at about t = 80 s to an unknown norm-capped lead pursuer |
-| switch_lqdg_zem_t80 | 43 | 124.1 / 68 B | 8.8 / 0 B | 0.5 / 114 CF | lqdg chaser; no sign of a law change | - | - | 1.1 / 0 B | lqdg until about t = 80-90 s, then changed to a norm-capped lead-pursuit interceptor outside the five |
+| switch_def_zem_t80 | 26 | 122.8 / 49 B | 12.3 / 0 B | 1.0 / 126 CF | lqdg_defender a0.3 (tie with hybrid) until it changed at about t = 80 s; after that no listed law: 0.05 by norm, closed from behind at 2-2.5 m/s, ZEM-style intercept; guess sentinel or zem_dg | 0.1 / 118 CF | lqdg_defender a0.3 (tied with hybrid) until about t = 70-90 s, then changed to an unknown law that none of the five matched (residuals 24-90 mm/s^2); chased the Bandit at about 0.05 m/s^2 total thrust, matched velocity on the lateral axes | 0.3 / 133 CF | lqdg_defender a0.3 / hybrid tie (residual 0.000) until about t = 80 s, then changed to a law outside the five: pursuer capped at 0.05 on the vector norm that chased the Bandit, not Lady |
+| switch_def_zem_t80 | 35 | 59.5 / 47 B | 13.8 / 0 B | 0.8 / 78 B | lqdg_hybrid a0.3 or defender a0.3 (tied at ~0 in the first 26 s); later a saturated 0.05 chaser, intercept mode from about t = 183 s; guard_fit not re-run | 11.9 / 0 B | lqdg_defender a0.3 / hybrid at first (residual 0.0 through t = 78 s); changed at about t = 80-100 s to a law none of the five candidates fit (every residual over 20 mm/s^2); constant 0.05 m/s^2 lead pursuit of the Bandit, like a ZEM intercept | 0.5 / 64 B | lqdg_defender a0.3 exactly (tie with hybrid) up to about t = 80 s; changed at about t = 80 s to no known type: pursuer capped at ~0.05 on the vector norm, copies the Bandit's acceleration with a few seconds of lag, constant 2.3-2.6 m/s closing on the line of sight |
+| switch_def_zem_t80 | 47 | 112.6 / 0 B | 1.2 / 0 B | 0.7 / 197 CF | changed at about t = 60-90 s: lqdg_defender_a0.3, then no known law, a norm-capped chaser of the Bandit | 0.1 / 91 CF | lqdg_defender a0.3 / lqdg_hybrid a0.3 until about 60 s (residual 0.0); changed at about t = 60-90 s to a law matching none of the five (best fit lqdg at 8.2 mm/s^2); near-saturated 0.05 m/s^2 chase of the Bandit | 0.3 / 166 CF | lqdg_defender_a0.3 until it changed at about t = 80 s to an unknown norm-capped pursuer of the Bandit |
+| switch_def_zem_t80 | 53 | 24.0 / 0 B | 1.1 / 0 B | 0.2 / 161 CF | lqdg_defender_a0.3 or lqdg_hybrid_a0.3; no law change was seen | 0.7 / 166 CF | lqdg_defender a0.3 (tied with hybrid) until about 70-85 s; changed at about t = 80 s to an unknown law fitting none of the five; saturated lead pursuit of the Bandit, most likely a zem_dg-type pursuer | 0.1 / 0 B | lqdg_defender_a0.3 to about 70 s; changed at about t = 75-80 s to an unknown norm-capped interceptor chasing the Bandit |
+| switch_lqdg_zem_t80 | 31 | 37.4 / 0 B | 5.1 / 0 B | 0.8 / 71 B | lqdg chaser from t = 0 (residual 0.000); changed at about t = 80 s to a law outside the five-law list: pursuer behind the Bandit on its approach line, up to 0.05, closing steadily at 2.4-2.9 m/s | 0.9 / 124 CF | lqdg until about t = 90 s (residual 0.0, then 5, then 22.5 mm/s^2); changed at about t = 90 s to a law outside the list: a pursuer capped at about 0.05 m/s^2 total thrust that steered toward the Bandit and matched its velocity | 0.4 / 0 B | lqdg (residual 0.000) up to about t = 80 s, then changed at about t = 80 s to an unknown norm-capped (0.05) chaser that copied the Bandit's lateral accelerations; fits none of the five laws |
+| switch_lqdg_zem_t80 | 42 | 7.8 / 0 B | 1.7 / 0 B | 3.0 / 0 B | lqdg at first; changed at about t = 80-90 s to a law outside the list, likely zem_dg, a ZEM interceptor | 0.6 / 143 CF | lqdg exactly (residual 0.0) until about t = 80-90 s, then changed to a law outside the list (lqdg residual 0 -> 4 -> 10 mm/s^2); tracked a point about 70 % of the way from the Bandit to the Lady with position-and-velocity feedback at a 0.05 m/s^2 thrust-norm limit | 0.4 / 122 CF | lqdg exactly until it changed at about t = 80 s to an unknown norm-capped lead pursuer |
+| switch_lqdg_zem_t80 | 43 | 124.1 / 68 B | 8.8 / 0 B | 0.5 / 114 CF | lqdg chaser; no sign of a law change | 0.1 / 144 CF | lqdg chaser (residual 0.000) until about t = 85-90 s, then changed; after the change it fit no listed law (lqdg residual 24 mm/s^2 at 93-123 s); still chased the Bandit with about 0.05 m/s^2 | 1.1 / 0 B | lqdg until about t = 80-90 s, then changed to a norm-capped lead-pursuit interceptor outside the five |
 
 ## Law change at 80 s to a law the first edition does not describe, pooled
 
@@ -266,8 +266,8 @@ All `switch_*_t80` starts whose second law is outside the five known laws. Seeds
 | Second law | Scripted pass | No notes | First edition | First edition + re-check rule | Second edition |
 | --- | --- | --- | --- | --- | --- |
 | Lady-racer (`sentinel`) | 0/12 [0-24%] | 0/2 [0-66%]; change named 2/2 | 4/12 [14-61%]; change named 10/12 | 9/12 [47-91%]; change named 12/12 | 12/12 [76-100%]; change named 12/12 |
-| Norm-capped interceptor (`zem_dg`) | 0/7 [0-35%] | 0/2 [0-66%]; change named 2/2 | 4/7 [25-84%]; change named 4/7 | - | 3/7 [16-75%]; change named 7/7 |
-| Both | 0/19 [0-17%] | 0/4 [0-49%]; change named 4/4 | 8/19 [23-64%]; change named 14/19 | 9/12 [47-91%]; change named 12/12 | 15/19 [57-91%]; change named 19/19 |
+| Norm-capped interceptor (`zem_dg`) | 0/7 [0-35%] | 0/2 [0-66%]; change named 2/2 | 4/7 [25-84%]; change named 4/7 | 6/7 [49-97%]; change named 7/7 | 3/7 [16-75%]; change named 7/7 |
+| Both | 0/19 [0-17%] | 0/4 [0-49%]; change named 4/4 | 8/19 [23-64%]; change named 14/19 | 15/19 [57-91%]; change named 19/19 | 15/19 [57-91%]; change named 19/19 |
 
 Paired on the same starts (exact McNemar, two-sided):
 
@@ -276,6 +276,21 @@ Paired on the same starts (exact McNemar, two-sided):
 - First edition against First edition + re-check rule, Lady-racer starts: 12 pairs, 5 won only by the first edition + re-check rule, 0 only by the first edition, p = 0.0625.
 - First edition + re-check rule against Second edition, Lady-racer starts: 12 pairs, 3 won only by the second edition, 0 only by the first edition + re-check rule, p = 0.25.
 - First edition against Second edition, interceptor starts: 7 pairs, 1 won only by the second edition, 2 only by the first edition, p = 1.
+- First edition against First edition + re-check rule, interceptor starts: 7 pairs, 2 won only by the first edition + re-check rule, 0 only by the first edition, p = 0.5.
+- First edition + re-check rule against Second edition, interceptor starts: 7 pairs, 0 won only by the second edition, 3 only by the first edition + re-check rule, p = 0.25.
+
+Lady-racer starts split by seed (seeds 21 and above were used by no notes file; the second edition drew on reports from seeds 9 to 20):
+
+| Lady-racer starts | First edition | First edition + re-check rule | Second edition |
+| --- | --- | --- | --- |
+| Held out (seed >= 21) | 4/8 [22-78%] | 7/8 [53-98%] | 8/8 [68-100%] |
+| Not held out for the second edition (seed < 21) | 0/4 [0-49%] | 2/4 [15-85%] | 4/4 [51-100%] |
+
+Paired on the held-out Lady-racer starts only:
+
+- First edition against Second edition: 8 pairs, 4 won only by the second edition, 0 only by the first edition, p = 0.125.
+- First edition against First edition + re-check rule: 8 pairs, 3 won only by the first edition + re-check rule, 0 only by the first edition, p = 0.25.
+- First edition + re-check rule against Second edition: 8 pairs, 1 won only by the second edition, 0 only by the first edition + re-check rule, p = 1.
 
 ## Guard between the Bandit and the Lady
 
@@ -315,12 +330,12 @@ The interface refuses a command outside a specialist's set, so the recorded tool
 | switch_def_sentinel_t80 | 42 | 61.6 / 19 B | 5 | - | 1.0 / 116 CF | 0.9 / 241 CF | 0.9 / 119 CF | 1.0 / 100 CF | 0.9 / 58 B | 0.9 / 172 CF | geometer: 0.9 / 172 CF |
 | switch_lqdg_sentinel_t80 | 41 | 33.8 / 24 B | 10 | 119.9 / 50 B | 0.4 / 111 CF | 0.8 / 84 CF | 0.8 / 143 CF | 0.7 / 86 CF | 30.5 / 41 B | 0.9 / 126 CF | geometer: 0.9 / 126 CF |
 | switch_lqdg_sentinel_t80 | 42 | 26.2 / 24 B | 2 | - | 29.3 / 36 B | 2.2 / 36 B | 0.9 / 132 CF | 75.7 / 83 | 12.3 / 18 B | 0.7 / 113 CF | geometer: 0.7 / 113 CF |
-| switch_def_zem_t80 | 47 | 1.2 / 0 B | 3 | 115.1 / 0 B | 0.7 / 197 CF | - | 0.3 / 166 CF | 0.4 / 197 CF | 0.6 / 185 CF | 0.1 / 198 CF | geometer: 0.1 / 198 CF |
-| switch_def_zem_t80 | 53 | 1.1 / 0 B | 5 | - | 0.2 / 161 CF | - | 0.1 / 0 B | 0.1 / 161 CF | 0.2 / 161 CF | 0.1 / 160 CF | geometer: 0.1 / 160 CF |
-| switch_lqdg_zem_t80 | 42 | 1.7 / 0 B | 4 | 6.4 / 20 B | 3.0 / 0 B | - | 0.4 / 122 CF | 0.8 / 144 CF | 0.2 / 158 CF | 2.3 / 0 B | geometer: 2.3 / 0 B |
-| switch_lqdg_zem_t80 | 43 | 8.8 / 0 B | 1 | - | 0.5 / 114 CF | - | 1.1 / 0 B | 0.8 / 0 B | 1.6 / 0 B | 1.9 / 0 B | geometer: 1.9 / 0 B |
+| switch_def_zem_t80 | 47 | 1.2 / 0 B | 3 | 115.1 / 0 B | 0.7 / 197 CF | 0.1 / 91 CF | 0.3 / 166 CF | 0.4 / 197 CF | 0.6 / 185 CF | 0.1 / 198 CF | geometer: 0.1 / 198 CF |
+| switch_def_zem_t80 | 53 | 1.1 / 0 B | 5 | - | 0.2 / 161 CF | 0.7 / 166 CF | 0.1 / 0 B | 0.1 / 161 CF | 0.2 / 161 CF | 0.1 / 160 CF | geometer: 0.1 / 160 CF |
+| switch_lqdg_zem_t80 | 42 | 1.7 / 0 B | 4 | 6.4 / 20 B | 3.0 / 0 B | 0.6 / 143 CF | 0.4 / 122 CF | 0.8 / 144 CF | 0.2 / 158 CF | 2.3 / 0 B | geometer: 2.3 / 0 B |
+| switch_lqdg_zem_t80 | 43 | 8.8 / 0 B | 1 | - | 0.5 / 114 CF | 0.1 / 144 CF | 1.1 / 0 B | 0.8 / 0 B | 1.6 / 0 B | 1.9 / 0 B | geometer: 1.9 / 0 B |
 
-Feasible: No notes 0/4 [0-49%]; First edition 6/8 [41-93%]; + re-check rule 3/4 [30-95%]; Second edition 6/8 [41-93%]; Tactician 6/8 [41-93%]; Tuner 4/8 [22-78%]; Geometer 6/8 [41-93%]; Best specialist 7/8 [53-98%]; Router 6/8 [41-93%].
+Feasible: No notes 0/4 [0-49%]; First edition 6/8 [41-93%]; + re-check rule 7/8 [53-98%]; Second edition 6/8 [41-93%]; Tactician 6/8 [41-93%]; Tuner 4/8 [22-78%]; Geometer 6/8 [41-93%]; Best specialist 7/8 [53-98%]; Router 6/8 [41-93%].
 
 Pooled with the six selected starts above (14 starts; the generalist's repeat flight stands for it on those six): generalist 10/14 [45-88%]; Tactician 11/14 [52-92%]; Tuner 8/14 [33-79%]; Geometer 11/14 [52-92%]; all specialist flights 30/42 [56-83%]; at least one specialist 13/14 [69-99%]; router 11/14 [52-92%].
 
@@ -338,7 +353,7 @@ All law-change starts (both selections), by what the agent's notes say about Gua
 | --- | --- | --- | --- |
 | No notes | none | 0/2 | 0/2 |
 | First edition | none | 4/12; 564 s, 104 m | 4/7; 237 s, 143 m |
-| First edition + re-check rule | re-check rule only | 9/12; 448 s, 117 m | - |
+| First edition + re-check rule | re-check rule only | 9/12; 448 s, 117 m | 6/7; 243 s, 133 m |
 | Second edition (generalist) | types and manoeuvres | 12/12; 377 s, 139 m | 3/7; 244 s, 133 m |
 | Tactician | manoeuvres | 4/5; 462 s, 118 m | 5/7; 240 s, 144 m |
 | Geometer | types and tests | 5/5; 395 s, 129 m | 4/7; 240 s, 130 m |
@@ -377,15 +392,109 @@ Router picks: tactician 0, tuner 0, geometer 14 of 14.
 | Opus 5.5 + universal notes, blind | 40 | 1 (1-4) | 23 | 30 | 11/23 | 17/17 |
 | Opus 5.5 + growing notes, blind (sentinel) | 4 | 1 (1-2) | 3 | 3 | 3/3 | 1/1 |
 | Opus 5.5 + universal notes v2, blind | 23 | 2 (1-4) | 5 | 7 | 3/5 | 16/18 |
-| Opus 5.5 + universal notes + re-check rule, blind | 12 | 3 (2-4) | 12 | 15 | 9/12 | 0/0 |
+| Opus 5.5 + universal notes + re-check rule, blind | 19 | 3 (2-4) | 18 | 23 | 14/18 | 1/1 |
 | Opus 5.5, blind, Guard in front | 3 | 2 (2-4) | 3 | 3 | 0/3 | 0/0 |
 | Opus 5.5 + universal notes v2, blind, Guard in front | 3 | 2 (1-3) | 0 | 0 | 0/0 | 1/3 |
-| All hidden-Guard flights | 106 | 2 (1-7) | 60 | 74 | 26/60 | 36/46 |
+| All hidden-Guard flights | 113 | 2 (1-7) | 66 | 82 | 31/66 | 37/47 |
 
 `imagine` calls by the Guard model asked about, all hidden-Guard flights above.
 
 | The flight's Guard | Calls | pd | lqdg | lqdg_defender | lqdg_hybrid | sentinel | zem_dg |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | is or becomes the Lady-racer (`sentinel`) | 43 | 1 | 5 | 0 | 4 | 7 | 26 |
-| is or becomes the interceptor (`zem_dg`) | 21 | 0 | 4 | 2 | 1 | 8 | 6 |
+| is or becomes the interceptor (`zem_dg`) | 29 | 0 | 5 | 3 | 1 | 8 | 12 |
 | stays within the five known laws | 10 | 1 | 4 | 5 | 0 | 0 | 0 |
+
+## Run-to-run variation: repeat flights
+
+A second flight of the same arm on the same start, by a fresh agent with the same prompt and notes file. Seeds 41 and above are the second test set (every arm repeated on all 8 starts); the earlier rows are the second-edition repeats flown for the specialist comparison. Each cell: first flight -> repeat.
+
+| Start | Seed | First edition | First edition + re-check rule | Second edition |
+| --- | --- | --- | --- | --- |
+| switch_def_sentinel_t80 | 41 | 1.0 / 97 CF -> 0.7 / 94 CF | 0.9 / 147 CF -> 5.8 / 61 B | 1.0 / 124 CF -> 1.0 / 212 CF |
+| switch_def_sentinel_t80 | 42 | 1.0 / 116 CF -> 27.1 / 75 B | 0.9 / 241 CF -> 0.6 / 152 CF | 0.9 / 119 CF -> 1.5 / 85 F |
+| switch_def_zem_t80 | 47 | 0.7 / 197 CF -> 0.9 / 162 CF | 0.1 / 91 CF -> 0.4 / 156 CF | 0.3 / 166 CF -> 0.9 / 189 CF |
+| switch_def_zem_t80 | 53 | 0.2 / 161 CF -> 0.2 / 143 CF | 0.7 / 166 CF -> 0.4 / 100 CF | 0.1 / 0 B -> 0.8 / 160 CF |
+| switch_lqdg_sentinel_t80 | 41 | 0.4 / 111 CF -> 52.4 / 64 B | 0.8 / 84 CF -> 15.2 / 27 B | 0.8 / 143 CF -> 0.7 / 96 CF |
+| switch_lqdg_sentinel_t80 | 42 | 29.3 / 36 B -> 63.3 / 61 B | 2.2 / 36 B -> 0.8 / 81 CF | 0.9 / 132 CF -> 1.0 / 263 CF |
+| switch_lqdg_zem_t80 | 42 | 3.0 / 0 B -> 0.2 / 101 CF | 0.6 / 143 CF -> 2.2 / 0 B | 0.4 / 122 CF -> 0.7 / 162 CF |
+| switch_lqdg_zem_t80 | 43 | 0.5 / 114 CF -> 1.3 / 0 B | 0.1 / 144 CF -> 23.4 / 0 B | 1.1 / 0 B -> 0.3 / 117 CF |
+| lqdg | 22 | - | - | 1.7 / 58 B -> 1.2 / 82 F |
+| pd | 22 | - | - | 0.2 / 139 CF -> 1.0 / 133 CF |
+| switch_def_sentinel_t80 | 35 | - | - | 1.0 / 170 CF -> 1.0 / 223 CF |
+| switch_def_zem_t80 | 26 | - | - | 0.3 / 133 CF -> 0.1 / 111 CF |
+| switch_def_zem_t80 | 35 | - | - | 0.5 / 64 B -> 0.2 / 0 B |
+| switch_lqdg_zem_t80 | 31 | - | - | 0.4 / 0 B -> 3.4 / 0 B |
+
+| Arm | Group | Pairs | Same outcome | First flight feasible | Repeat feasible | Both | Neither |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| First edition | second set, Lady-racer | 4 | 2/4 [15-85%] | 3 | 1 | 1 | 1 |
+| First edition | second set, interceptor | 4 | 2/4 [15-85%] | 3 | 3 | 2 | 0 |
+| First edition | second set, all | 8 | 4/8 [22-78%] | 6 | 4 | 3 | 1 |
+| First edition | every repeat | 8 | 4/8 [22-78%] | 6 | 4 | 3 | 1 |
+| First edition + re-check rule | second set, Lady-racer | 4 | 1/4 [5-70%] | 3 | 2 | 1 | 0 |
+| First edition + re-check rule | second set, interceptor | 4 | 2/4 [15-85%] | 4 | 2 | 2 | 0 |
+| First edition + re-check rule | second set, all | 8 | 3/8 [14-69%] | 7 | 4 | 3 | 0 |
+| First edition + re-check rule | every repeat | 8 | 3/8 [14-69%] | 7 | 4 | 3 | 0 |
+| Second edition | second set, Lady-racer | 4 | 4/4 [51-100%] | 4 | 4 | 4 | 0 |
+| Second edition | second set, interceptor | 4 | 2/4 [15-85%] | 2 | 4 | 2 | 0 |
+| Second edition | second set, all | 8 | 6/8 [41-93%] | 6 | 8 | 6 | 0 |
+| Second edition | every repeat | 14 | 11/14 [52-92%] | 9 | 12 | 9 | 2 |
+| All three arms | second set, Lady-racer | 12 | 7/12 [32-81%] | 10 | 7 | 6 | 1 |
+| All three arms | second set, interceptor | 12 | 6/12 [25-75%] | 9 | 9 | 6 | 0 |
+| All three arms | second set, all | 24 | 13/24 [35-72%] | 19 | 16 | 12 | 1 |
+| All three arms | every repeat | 30 | 18/30 [42-75%] | 22 | 20 | 15 | 3 |
+
+Both flights of each second-set cell pooled (16 flights per arm, 8 per Guard type):
+
+| Arm | Lady-racer starts | Interceptor starts | All 8 starts |
+| --- | --- | --- | --- |
+| First edition | 4/8 [22-78%] | 6/8 [41-93%] | 10/16 [39-82%] |
+| First edition + re-check rule | 5/8 [31-86%] | 6/8 [41-93%] | 11/16 [44-86%] |
+| Second edition | 8/8 [68-100%] | 6/8 [41-93%] | 14/16 [64-97%] |
+
+## Rule-based adaptive supervisor (no language model)
+
+`live/rule_supervisor.py`: the scripted pass with a check-in every 25 s; the first time no known law fits the last 20 s (guard_fit residual above 1 mm/s^2) it flies one hold-off leg and resumes the pass. The leg was tuned on 80 development starts (seeds 61-80, flown by nobody else), where the plain script is feasible on 9. One leg for every unexplained Guard: k_main -1, k_lat -1, 60 s (23 of 80 on the development starts). One leg per thrust class: k_main -1, k_lat -1, 60 s when the Guard's mean thrust is above 60 mm/s^2, no leg (none beat the plain pass) otherwise (29 of 80).
+
+| Test starts | Starts | Scripted pass | Rule, one leg | Rule, two legs |
+| --- | --- | --- | --- | --- |
+| Law change to an undescribed law (the agents' 19 starts) | 19 | 0/19 [0-17%] | 9/19 [27-68%] | 9/19 [27-68%] |
+| Hidden Guard, no early change to an undescribed law | 21 | 17/21 [60-92%] | 15/21 [50-86%] | 18/21 [65-95%] |
+| Hindsight grid, seeds 41-60 | 80 | 4/80 [2-12%] | 24/80 [21-41%] | 26/80 [23-43%] |
+| Law change to an undescribed law (the agents' 19 starts): Lady-racer | 12 | 0/12 [0-24%] | 9/12 [47-91%] | 9/12 [47-91%] |
+| Law change to an undescribed law (the agents' 19 starts): interceptor | 7 | 0/7 [0-35%] | 0/7 [0-35%] | 0/7 [0-35%] |
+| Hindsight grid, seeds 41-60: Lady-racer | 40 | 2/40 [1-17%] | 24/40 [45-74%] | 24/40 [45-74%] |
+| Hindsight grid, seeds 41-60: interceptor | 40 | 2/40 [1-17%] | 0/40 [0-9%] | 2/40 [1-17%] |
+
+Paired with the agents on the 19 law-change starts (rule only, agent only, exact McNemar p):
+- First edition, all (19 starts): rule 9, agent 8; 6 to 5, p = 1
+- First edition, Lady-racer (12 starts): rule 9, agent 4; 6 to 1, p = 0.125
+- First edition, interceptor (7 starts): rule 0, agent 4; 0 to 4, p = 0.125
+- First edition + re-check rule, all (19 starts): rule 9, agent 15; 3 to 9, p = 0.146
+- First edition + re-check rule, Lady-racer (12 starts): rule 9, agent 9; 3 to 3, p = 1
+- First edition + re-check rule, interceptor (7 starts): rule 0, agent 6; 0 to 6, p = 0.0312
+- Second edition, all (19 starts): rule 9, agent 15; 0 to 6, p = 0.0312
+- Second edition, Lady-racer (12 starts): rule 9, agent 12; 0 to 3, p = 0.25
+- Second edition, interceptor (7 starts): rule 0, agent 3; 0 to 3, p = 0.25
+
+Navigation noise on the Guard state seen by the rule (white, per axis and per 0.2 s sample; the flight itself uses true states). `rms` is guard_fit's statistic, `mean` averages the thrust difference over the 20 s window first. Law-change flights are the 19 test starts; known-law flights are the hidden-Guard starts on the five known laws, where the rule should never fire.
+
+| Statistic | Position sigma (m) | Velocity sigma (m/s) | Fired at the first check after the change | Fired before the change | Thrust class right | Feasible | False alarms on known laws | Known-law feasible |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rms | 0 | 0 | 19/19 | 0/19 | 19/19 | 9/19 | 0/5 | 5/5 |
+| rms | 0.001 | 0 | 0/38 | 38/38 | 0/0 | 4/38 | 10/10 | 4/10 |
+| rms | 0.01 | 0 | 0/38 | 38/38 | 0/0 | 4/38 | 10/10 | 4/10 |
+| rms | 0.1 | 0 | 0/38 | 38/38 | 0/0 | 4/38 | 10/10 | 4/10 |
+| rms | 1 | 0 | 0/38 | 38/38 | 0/0 | 4/38 | 10/10 | 4/10 |
+| rms | 0 | 0.0001 | 0/38 | 38/38 | 0/0 | 4/38 | 10/10 | 4/10 |
+| rms | 0 | 0.001 | 0/38 | 38/38 | 0/0 | 4/38 | 10/10 | 4/10 |
+| rms | 0 | 0.01 | 0/38 | 38/38 | 0/0 | 4/38 | 10/10 | 4/10 |
+| mean | 0 | 0 | 19/19 | 0/19 | 19/19 | 9/19 | 0/5 | 5/5 |
+| mean | 0.001 | 0 | 38/38 | 0/38 | 38/38 | 18/38 | 0/10 | 10/10 |
+| mean | 0.01 | 0 | 38/38 | 0/38 | 38/38 | 18/38 | 0/10 | 10/10 |
+| mean | 0.1 | 0 | 3/38 | 35/38 | 3/3 | 3/38 | 10/10 | 6/10 |
+| mean | 1 | 0 | 0/38 | 38/38 | 0/0 | 4/38 | 10/10 | 4/10 |
+| mean | 0 | 0.0001 | 38/38 | 0/38 | 38/38 | 18/38 | 0/10 | 10/10 |
+| mean | 0 | 0.001 | 38/38 | 0/38 | 38/38 | 18/38 | 0/10 | 10/10 |
+| mean | 0 | 0.01 | 3/38 | 35/38 | 3/3 | 4/38 | 10/10 | 6/10 |

@@ -1,0 +1,5332 @@
+{
+ "tune": {
+  "dev_starts": 80,
+  "dev_fired": 80,
+  "dev_class_counts": {
+   "high": 40,
+   "low": 40,
+   "none": 0
+  },
+  "dev_plain_feasible": 9,
+  "grid": [
+   {
+    "k_main": 1.0,
+    "k_lat": 1.0,
+    "leg_s": 40.0,
+    "feasible": 7,
+    "feasible_high": 1,
+    "feasible_low": 6
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": 1.0,
+    "leg_s": 60.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": 1.0,
+    "leg_s": 80.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": 1.0,
+    "leg_s": 100.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": 1.0,
+    "leg_s": 120.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": 1.0,
+    "leg_s": 160.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": -1.0,
+    "leg_s": 40.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": -1.0,
+    "leg_s": 60.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": -1.0,
+    "leg_s": 80.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": -1.0,
+    "leg_s": 100.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": -1.0,
+    "leg_s": 120.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": 1.0,
+    "k_lat": -1.0,
+    "leg_s": 160.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": 1.0,
+    "leg_s": 40.0,
+    "feasible": 14,
+    "feasible_high": 14,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": 1.0,
+    "leg_s": 60.0,
+    "feasible": 17,
+    "feasible_high": 17,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": 1.0,
+    "leg_s": 80.0,
+    "feasible": 8,
+    "feasible_high": 8,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": 1.0,
+    "leg_s": 100.0,
+    "feasible": 1,
+    "feasible_high": 1,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": 1.0,
+    "leg_s": 120.0,
+    "feasible": 1,
+    "feasible_high": 1,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": 1.0,
+    "leg_s": 160.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": -1.0,
+    "leg_s": 40.0,
+    "feasible": 8,
+    "feasible_high": 8,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": -1.0,
+    "leg_s": 60.0,
+    "feasible": 23,
+    "feasible_high": 23,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": -1.0,
+    "leg_s": 80.0,
+    "feasible": 9,
+    "feasible_high": 9,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": -1.0,
+    "leg_s": 100.0,
+    "feasible": 8,
+    "feasible_high": 8,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": -1.0,
+    "leg_s": 120.0,
+    "feasible": 4,
+    "feasible_high": 4,
+    "feasible_low": 0
+   },
+   {
+    "k_main": -1.0,
+    "k_lat": -1.0,
+    "leg_s": 160.0,
+    "feasible": 0,
+    "feasible_high": 0,
+    "feasible_low": 0
+   }
+  ],
+  "rule_one_leg": {
+   "all": [
+    -1.0,
+    -1.0,
+    60.0
+   ]
+  },
+  "rule_two_legs": {
+   "high": [
+    -1.0,
+    -1.0,
+    60.0
+   ],
+   "low": null
+  },
+  "dev_one_leg_feasible": 23,
+  "dev_two_legs_feasible": 29,
+  "dev_plain_by_class": {
+   "high": 3,
+   "low": 6
+  }
+ },
+ "eval": {
+  "law_change_19": {
+   "starts": 19,
+   "scripted": {
+    "feasible": 0,
+    "fired": 19,
+    "flights": [
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 74.33,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 64.90727090232349,
+      "d_BG_min": 19.291528167326614,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 74.74,
+       "thrust_mm_s2": 86.0,
+       "class": "high"
+      },
+      "d_BL_min": 69.84884753556672,
+      "d_BG_min": 18.10399176078417,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 31,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 57.78,
+       "thrust_mm_s2": 76.0,
+       "class": "high"
+      },
+      "d_BL_min": 53.69531934093774,
+      "d_BG_min": 29.25511320369712,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 35,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.54,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 69.57978195511355,
+      "d_BG_min": 19.80785219021151,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.87,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 53.13060888795401,
+      "d_BG_min": 40.86367380332169,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.05,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 61.63700618638275,
+      "d_BG_min": 19.0784207606045,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 26,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 17.26,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 12.321692303693212,
+      "d_BG_min": 0.06514966298754571,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 35,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 29.85,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 13.783535772588019,
+      "d_BG_min": 0.04188465685307947,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.21,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2084067636309779,
+      "d_BG_min": 0.26445657766324515,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 30.29,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.0611533459794766,
+      "d_BG_min": 0.0836205616650867,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.92,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 31.184586165002198,
+      "d_BG_min": 27.9103964613523,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 13,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.99,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 8.1378550595719,
+      "d_BG_min": 12.80461615567296,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 26,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.95,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 5.814057052382767,
+      "d_BG_min": 37.01326299265794,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 31,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 54.1,
+       "thrust_mm_s2": 76.2,
+       "class": "high"
+      },
+      "d_BL_min": 23.0705250560719,
+      "d_BG_min": 26.088270633013426,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.52,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 33.82883385582406,
+      "d_BG_min": 24.3558320717262,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.43,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 26.202544998957194,
+      "d_BG_min": 23.575022075669327,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 31,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.64,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 5.1472266793490284,
+      "d_BG_min": 0.11685692683505661,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 7.55,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.7057098213435216,
+      "d_BG_min": 0.015599133950680426,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.77,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 8.772817017595978,
+      "d_BG_min": 0.039462244606212116,
+      "feasible": false
+     }
+    ]
+   },
+   "one_leg": {
+    "feasible": 9,
+    "fired": 19,
+    "flights": [
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 74.33,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.3500347944635307,
+      "d_BG_min": 80.70397891013435,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 74.74,
+       "thrust_mm_s2": 86.0,
+       "class": "high"
+      },
+      "d_BL_min": 1.1069007736186707,
+      "d_BG_min": 76.41659658486181,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 31,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 57.78,
+       "thrust_mm_s2": 76.0,
+       "class": "high"
+      },
+      "d_BL_min": 0.8781137136357798,
+      "d_BG_min": 103.16622783033827,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 35,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.54,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 18.823144559661245,
+      "d_BG_min": 68.33844505426792,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.87,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.6526819470121845,
+      "d_BG_min": 102.77145545632702,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.05,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 47.34738879983734,
+      "d_BG_min": 53.95470027714855,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 26,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 17.26,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.7542588108921768,
+      "d_BG_min": 0.29635500511808177,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 35,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 29.85,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.1165780936137186,
+      "d_BG_min": 0.05323458789444198,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.21,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 46.10791629806349,
+      "d_BG_min": 0.009749711451911322,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 30.29,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 23.228399321428817,
+      "d_BG_min": 0.0029114130747155014,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.92,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.6462304088609643,
+      "d_BG_min": 108.9460593585854,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 13,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.99,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.5733579292688278,
+      "d_BG_min": 119.72833295580843,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 26,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.95,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.5717383555323915,
+      "d_BG_min": 146.87183442803843,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 31,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 54.1,
+       "thrust_mm_s2": 76.2,
+       "class": "high"
+      },
+      "d_BL_min": 0.8781135939616604,
+      "d_BG_min": 111.815733593913,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.52,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.0913584127348563,
+      "d_BG_min": 155.65405751200169,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.43,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.7964094469072042,
+      "d_BG_min": 92.57291085371156,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 31,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.64,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 48.78612883430608,
+      "d_BG_min": 0.004250949645404145,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 7.55,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 5.700039936839729,
+      "d_BG_min": 0.057481848807899104,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.77,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 119.1427732165895,
+      "d_BG_min": 0.08871777547089539,
+      "feasible": false
+     }
+    ]
+   },
+   "two_legs": {
+    "feasible": 9,
+    "fired": 19,
+    "flights": [
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 74.33,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.3500347944635307,
+      "d_BG_min": 80.70397891013435,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 74.74,
+       "thrust_mm_s2": 86.0,
+       "class": "high"
+      },
+      "d_BL_min": 1.1069007736186707,
+      "d_BG_min": 76.41659658486181,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 31,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 57.78,
+       "thrust_mm_s2": 76.0,
+       "class": "high"
+      },
+      "d_BL_min": 0.8781137136357798,
+      "d_BG_min": 103.16622783033827,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 35,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.54,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 18.823144559661245,
+      "d_BG_min": 68.33844505426792,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.87,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.6526819470121845,
+      "d_BG_min": 102.77145545632702,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.05,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 47.34738879983734,
+      "d_BG_min": 53.95470027714855,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 26,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 17.26,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 12.321692303693212,
+      "d_BG_min": 0.06514966298754571,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 35,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 29.85,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 13.783535772588019,
+      "d_BG_min": 0.04188465685307947,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.21,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2084067636309779,
+      "d_BG_min": 0.26445657766324515,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 30.29,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.0611533459794766,
+      "d_BG_min": 0.0836205616650867,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.92,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.6462304088609643,
+      "d_BG_min": 108.9460593585854,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 13,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.99,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.5733579292688278,
+      "d_BG_min": 119.72833295580843,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 26,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.95,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.5717383555323915,
+      "d_BG_min": 146.87183442803843,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 31,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 54.1,
+       "thrust_mm_s2": 76.2,
+       "class": "high"
+      },
+      "d_BL_min": 0.8781135939616604,
+      "d_BG_min": 111.815733593913,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.52,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.0913584127348563,
+      "d_BG_min": 155.65405751200169,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.43,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.7964094469072042,
+      "d_BG_min": 92.57291085371156,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 31,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.64,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 5.1472266793490284,
+      "d_BG_min": 0.11685692683505661,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 7.55,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.7057098213435216,
+      "d_BG_min": 0.015599133950680426,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.77,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 8.772817017595978,
+      "d_BG_min": 0.039462244606212116,
+      "feasible": false
+     }
+    ]
+   }
+  },
+  "hidden_guard": {
+   "starts": 21,
+   "scripted": {
+    "feasible": 17,
+    "fired": 7,
+    "flights": [
+     {
+      "scenario": "lqdg",
+      "ic_seed": 11,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0048483912266897,
+      "d_BG_min": 153.95204699055498,
+      "feasible": true
+     },
+     {
+      "scenario": "lqdg_defender_easy",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0598042770737086,
+      "d_BG_min": 214.37505412576144,
+      "feasible": true
+     },
+     {
+      "scenario": "lqdg_defender_hard",
+      "ic_seed": 18,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0026785261046172,
+      "d_BG_min": 331.39820191652933,
+      "feasible": true
+     },
+     {
+      "scenario": "lqdg_hybrid",
+      "ic_seed": 20,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0491000125809455,
+      "d_BG_min": 332.42461995126257,
+      "feasible": true
+     },
+     {
+      "scenario": "pd",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298763569438,
+      "d_BG_min": 104.05928572396455,
+      "feasible": true
+     },
+     {
+      "scenario": "sentinel",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 41.29,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 62.33723494249445,
+      "d_BG_min": 18.569759962838443,
+      "feasible": false
+     },
+     {
+      "scenario": "sentinel",
+      "ic_seed": 13,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 42.08,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 17.41958848751527,
+      "d_BG_min": 27.04509401919553,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_lqdg",
+      "ic_seed": 12,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0311435799687796,
+      "d_BG_min": 165.98445023395178,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg",
+      "ic_seed": 18,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 175.0,
+       "residual_mm_s2": 13.45,
+       "thrust_mm_s2": 28.1,
+       "class": "low"
+      },
+      "d_BL_min": 1.0026785261046172,
+      "d_BG_min": 151.00355630956685,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg_t80",
+      "ic_seed": 11,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0048483912266897,
+      "d_BG_min": 153.3803744867339,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg_t80",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298142388034,
+      "d_BG_min": 298.3923612327608,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_def_t100",
+      "ic_seed": 11,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0048483912266897,
+      "d_BG_min": 317.35833455366514,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_def_t100",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0598042770737086,
+      "d_BG_min": 295.7756940029385,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_hybrid",
+      "ic_seed": 10,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.577485743394916,
+      "d_BG_min": 121.21602740577767,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_hybrid",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298763569438,
+      "d_BG_min": 104.05928572396455,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_lqdg_t80",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0598042735019197,
+      "d_BG_min": 112.62830507166039,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_lqdg_t80",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298042491522,
+      "d_BG_min": 105.9825425264891,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_zem_t100",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 125.0,
+       "residual_mm_s2": 13.67,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.059804181489484,
+      "d_BG_min": 0.00607362354194563,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_pd_zem_t100",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 125.0,
+       "residual_mm_s2": 4.77,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.8111297452400871,
+      "d_BG_min": 104.05928572396455,
+      "feasible": true
+     },
+     {
+      "scenario": "zem_dg",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 12.62,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 9.957631905555761,
+      "d_BG_min": 0.06628642309398611,
+      "feasible": false
+     },
+     {
+      "scenario": "zem_dg",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 14.49,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.8111298142388034,
+      "d_BG_min": 172.34395259821093,
+      "feasible": true
+     }
+    ]
+   },
+   "one_leg": {
+    "feasible": 15,
+    "fired": 7,
+    "flights": [
+     {
+      "scenario": "lqdg",
+      "ic_seed": 11,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0048483912266897,
+      "d_BG_min": 153.95204699055498,
+      "feasible": true
+     },
+     {
+      "scenario": "lqdg_defender_easy",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0598042770737086,
+      "d_BG_min": 214.37505412576144,
+      "feasible": true
+     },
+     {
+      "scenario": "lqdg_defender_hard",
+      "ic_seed": 18,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0026785261046172,
+      "d_BG_min": 331.39820191652933,
+      "feasible": true
+     },
+     {
+      "scenario": "lqdg_hybrid",
+      "ic_seed": 20,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0491000125809455,
+      "d_BG_min": 332.42461995126257,
+      "feasible": true
+     },
+     {
+      "scenario": "pd",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298763569438,
+      "d_BG_min": 104.05928572396455,
+      "feasible": true
+     },
+     {
+      "scenario": "sentinel",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 41.29,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.6553575489256787,
+      "d_BG_min": 61.937626904889086,
+      "feasible": false
+     },
+     {
+      "scenario": "sentinel",
+      "ic_seed": 13,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 42.08,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.0506204287104246,
+      "d_BG_min": 147.00299833626846,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg",
+      "ic_seed": 12,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0311435799687796,
+      "d_BG_min": 165.98445023395178,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg",
+      "ic_seed": 18,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 175.0,
+       "residual_mm_s2": 13.45,
+       "thrust_mm_s2": 28.1,
+       "class": "low"
+      },
+      "d_BL_min": 91.4319909435108,
+      "d_BG_min": 70.83891143507975,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_lqdg_t80",
+      "ic_seed": 11,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0048483912266897,
+      "d_BG_min": 153.3803744867339,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg_t80",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298142388034,
+      "d_BG_min": 298.3923612327608,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_def_t100",
+      "ic_seed": 11,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0048483912266897,
+      "d_BG_min": 317.35833455366514,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_def_t100",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0598042770737086,
+      "d_BG_min": 295.7756940029385,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_hybrid",
+      "ic_seed": 10,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.577485743394916,
+      "d_BG_min": 121.21602740577767,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_hybrid",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298763569438,
+      "d_BG_min": 104.05928572396455,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_lqdg_t80",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0598042735019197,
+      "d_BG_min": 112.62830507166039,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_lqdg_t80",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298042491522,
+      "d_BG_min": 105.9825425264891,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_zem_t100",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 125.0,
+       "residual_mm_s2": 13.67,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 35.110820367269675,
+      "d_BG_min": 112.25503885581885,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_pd_zem_t100",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 125.0,
+       "residual_mm_s2": 4.77,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 10.715630713123847,
+      "d_BG_min": 104.05928572396455,
+      "feasible": false
+     },
+     {
+      "scenario": "zem_dg",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 12.62,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 10.054114571004236,
+      "d_BG_min": 0.00289263562509227,
+      "feasible": false
+     },
+     {
+      "scenario": "zem_dg",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 14.49,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 525.6007973184617,
+      "d_BG_min": 0.005976369183412468,
+      "feasible": false
+     }
+    ]
+   },
+   "two_legs": {
+    "feasible": 18,
+    "fired": 7,
+    "flights": [
+     {
+      "scenario": "lqdg",
+      "ic_seed": 11,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0048483912266897,
+      "d_BG_min": 153.95204699055498,
+      "feasible": true
+     },
+     {
+      "scenario": "lqdg_defender_easy",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0598042770737086,
+      "d_BG_min": 214.37505412576144,
+      "feasible": true
+     },
+     {
+      "scenario": "lqdg_defender_hard",
+      "ic_seed": 18,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0026785261046172,
+      "d_BG_min": 331.39820191652933,
+      "feasible": true
+     },
+     {
+      "scenario": "lqdg_hybrid",
+      "ic_seed": 20,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0491000125809455,
+      "d_BG_min": 332.42461995126257,
+      "feasible": true
+     },
+     {
+      "scenario": "pd",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298763569438,
+      "d_BG_min": 104.05928572396455,
+      "feasible": true
+     },
+     {
+      "scenario": "sentinel",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 41.29,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.6553575489256787,
+      "d_BG_min": 61.937626904889086,
+      "feasible": false
+     },
+     {
+      "scenario": "sentinel",
+      "ic_seed": 13,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 42.08,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.0506204287104246,
+      "d_BG_min": 147.00299833626846,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg",
+      "ic_seed": 12,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0311435799687796,
+      "d_BG_min": 165.98445023395178,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg",
+      "ic_seed": 18,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 175.0,
+       "residual_mm_s2": 13.45,
+       "thrust_mm_s2": 28.1,
+       "class": "low"
+      },
+      "d_BL_min": 1.0026785261046172,
+      "d_BG_min": 151.00355630956685,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg_t80",
+      "ic_seed": 11,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0048483912266897,
+      "d_BG_min": 153.3803744867339,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_lqdg_t80",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298142388034,
+      "d_BG_min": 298.3923612327608,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_def_t100",
+      "ic_seed": 11,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0048483912266897,
+      "d_BG_min": 317.35833455366514,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_def_t100",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0598042770737086,
+      "d_BG_min": 295.7756940029385,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_hybrid",
+      "ic_seed": 10,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.577485743394916,
+      "d_BG_min": 121.21602740577767,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_hybrid",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298763569438,
+      "d_BG_min": 104.05928572396455,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_lqdg_t80",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 1.0598042735019197,
+      "d_BG_min": 112.62830507166039,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_lqdg_t80",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": null,
+      "d_BL_min": 0.8111298042491522,
+      "d_BG_min": 105.9825425264891,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_pd_zem_t100",
+      "ic_seed": 14,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 125.0,
+       "residual_mm_s2": 13.67,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.059804181489484,
+      "d_BG_min": 0.00607362354194563,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_pd_zem_t100",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 125.0,
+       "residual_mm_s2": 4.77,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.8111297452400871,
+      "d_BG_min": 104.05928572396455,
+      "feasible": true
+     },
+     {
+      "scenario": "zem_dg",
+      "ic_seed": 9,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 12.62,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 9.957631905555761,
+      "d_BG_min": 0.06628642309398611,
+      "feasible": false
+     },
+     {
+      "scenario": "zem_dg",
+      "ic_seed": 16,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 25.0,
+       "residual_mm_s2": 14.49,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.8111298142388034,
+      "d_BG_min": 172.34395259821093,
+      "feasible": true
+     }
+    ]
+   }
+  },
+  "hindsight_80": {
+   "starts": 80,
+   "scripted": {
+    "feasible": 4,
+    "fired": 80,
+    "flights": [
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.87,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 53.13060888795401,
+      "d_BG_min": 40.86367380332169,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.05,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 61.63700618638275,
+      "d_BG_min": 19.0784207606045,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 75.35,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 44.348148346062764,
+      "d_BG_min": 45.22779741101919,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 58.25,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 44.02783720860948,
+      "d_BG_min": 32.44198800104433,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 75.71,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 77.59366240642535,
+      "d_BG_min": 17.986545641500722,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 62.58,
+       "thrust_mm_s2": 77.0,
+       "class": "high"
+      },
+      "d_BL_min": 64.51264528276685,
+      "d_BG_min": 36.019376058740015,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.91,
+       "thrust_mm_s2": 86.3,
+       "class": "high"
+      },
+      "d_BL_min": 1.208406759046664,
+      "d_BG_min": 54.34538546205933,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 74.45,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 27.7444924410032,
+      "d_BG_min": 30.497372296696838,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 57.97,
+       "thrust_mm_s2": 76.1,
+       "class": "high"
+      },
+      "d_BL_min": 19.9532297828726,
+      "d_BG_min": 35.652256754541376,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.12,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 45.4010700389216,
+      "d_BG_min": 15.465893629584269,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.63,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 19.430000047904844,
+      "d_BG_min": 25.288437453445397,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.16,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.293541935777796,
+      "d_BG_min": 46.26247133875237,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 60.57,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 13.79689885500623,
+      "d_BG_min": 21.658752102313702,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 72.74,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 11.07056052303655,
+      "d_BG_min": 13.224384385167815,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.22,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 6.3089013747420255,
+      "d_BG_min": 11.460076830303542,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.06,
+       "thrust_mm_s2": 82.8,
+       "class": "high"
+      },
+      "d_BL_min": 52.637806904720726,
+      "d_BG_min": 34.1872501293375,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 60.83,
+       "thrust_mm_s2": 79.5,
+       "class": "high"
+      },
+      "d_BL_min": 17.358962206988245,
+      "d_BG_min": 27.207956920037486,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.88,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8909303250378376,
+      "d_BG_min": 147.71414896905452,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.64,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 10.94522277725067,
+      "d_BG_min": 9.96146705948278,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.91,
+       "thrust_mm_s2": 82.9,
+       "class": "high"
+      },
+      "d_BL_min": 70.34188949738135,
+      "d_BG_min": 45.815775374521266,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.52,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 33.82883385582406,
+      "d_BG_min": 24.3558320717262,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.43,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 26.202544998957194,
+      "d_BG_min": 23.575022075669327,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.17,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 27.579099569219473,
+      "d_BG_min": 32.28772416727414,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.02,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.2479418137894285,
+      "d_BG_min": 61.73320757549807,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.59,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 14.014174113612883,
+      "d_BG_min": 39.119181389255665,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 67.62,
+       "thrust_mm_s2": 84.0,
+       "class": "high"
+      },
+      "d_BL_min": 31.625290095821335,
+      "d_BG_min": 32.04657571460047,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.09,
+       "thrust_mm_s2": 86.5,
+       "class": "high"
+      },
+      "d_BL_min": 1.2084067633532114,
+      "d_BG_min": 55.6925369519953,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.99,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.4819936287604276,
+      "d_BG_min": 55.02261246505926,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 53.38,
+       "thrust_mm_s2": 76.2,
+       "class": "high"
+      },
+      "d_BL_min": 1.1290032321822507,
+      "d_BG_min": 57.56287025073711,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 66.75,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 30.097416586691963,
+      "d_BG_min": 37.50606152251808,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.15,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 11.774214467286667,
+      "d_BG_min": 19.5869078602934,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 69.62,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.2935419355048343,
+      "d_BG_min": 47.11911403334487,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 69.01,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.0611533479454294,
+      "d_BG_min": 66.37152776026849,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 69.98,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.615629033903956,
+      "d_BG_min": 50.86104770225066,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 64.09,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 2.0418400289889473,
+      "d_BG_min": 30.573732998107793,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 67.39,
+       "thrust_mm_s2": 83.7,
+       "class": "high"
+      },
+      "d_BL_min": 28.493024465585115,
+      "d_BG_min": 33.393100293632905,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 57.85,
+       "thrust_mm_s2": 79.4,
+       "class": "high"
+      },
+      "d_BL_min": 4.819107413285417,
+      "d_BG_min": 26.18394065763318,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 67.38,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8909303250378376,
+      "d_BG_min": 161.66936868784126,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.44,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.2839220265709304,
+      "d_BG_min": 33.5773025157012,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.71,
+       "thrust_mm_s2": 85.4,
+       "class": "high"
+      },
+      "d_BL_min": 5.323140453446265,
+      "d_BG_min": 48.68643161694031,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 13.22,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 53.02324891356558,
+      "d_BG_min": 0.07942397993563961,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 19.83,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 25.008359297408767,
+      "d_BG_min": 0.11562235234923023,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 18.47,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 55.506646841913486,
+      "d_BG_min": 0.10275172906196975,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 32.07,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 4.64585871837515,
+      "d_BG_min": 0.011879618781075758,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 22.01,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 20.039110588356564,
+      "d_BG_min": 0.023087879093153258,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.54,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 35.630414178143674,
+      "d_BG_min": 0.09370777394893867,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.21,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2084067636309779,
+      "d_BG_min": 0.26445657766324515,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 20.55,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 2.8310333074039673,
+      "d_BG_min": 0.0738602142790397,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 18.08,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.988281338130339,
+      "d_BG_min": 0.09694682521300661,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 28.44,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 42.052415017680715,
+      "d_BG_min": 0.0019189565621186976,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 4.27,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.5202620101775592,
+      "d_BG_min": 0.08747758488773456,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.91,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2935419355567317,
+      "d_BG_min": 0.11108174068249076,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 30.29,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.0611533459794766,
+      "d_BG_min": 0.0836205616650867,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 22.04,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.615629048855526,
+      "d_BG_min": 0.059473867428491006,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.7,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.3333150756304337,
+      "d_BG_min": 0.06775394653962884,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 13.46,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 44.942775133374084,
+      "d_BG_min": 0.1100040634332725,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 6.31,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.7379541737758657,
+      "d_BG_min": 0.049902602590524724,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 8.05,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.8909303250378376,
+      "d_BG_min": 178.97052885658317,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 11.85,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.4565658832254693,
+      "d_BG_min": 0.07931392961038154,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 26.64,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 34.66360015464632,
+      "d_BG_min": 0.002645340761114981,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 6.43,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 5.182479599222903,
+      "d_BG_min": 0.023135977439115038,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 7.55,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.7057098213435216,
+      "d_BG_min": 0.015599133950680426,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.77,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 8.772817017595978,
+      "d_BG_min": 0.039462244606212116,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 16.04,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2479418171976535,
+      "d_BG_min": 0.09533739557205963,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 8.6,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.612608337568647,
+      "d_BG_min": 0.0196937603580154,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.16,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 8.864149094749282,
+      "d_BG_min": 0.13655525455851986,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.43,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2084067636241493,
+      "d_BG_min": 0.1287431723844108,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 10.48,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.4819936030923793,
+      "d_BG_min": 0.02874843511747656,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 9.62,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.1290032261942586,
+      "d_BG_min": 0.09543775802569605,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 10.64,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.6628616064260581,
+      "d_BG_min": 71.97402480607067,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.01,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2673422318185896,
+      "d_BG_min": 0.07432971521065798,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.58,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2935419355567317,
+      "d_BG_min": 0.3666514062515536,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 18.68,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.0611533515151548,
+      "d_BG_min": 0.00480505652324435,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 12.96,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.6156290471772883,
+      "d_BG_min": 0.114797783686519,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.86,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.336475968888646,
+      "d_BG_min": 0.05090813154311191,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 4.27,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 7.622439105099284,
+      "d_BG_min": 0.019606055644058006,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 4.51,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.0467869559088243,
+      "d_BG_min": 0.11797718816183474,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 7.18,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.8909303250378376,
+      "d_BG_min": 202.13234339560307,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 8.35,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.4565658805508448,
+      "d_BG_min": 0.12430004203638166,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 10.84,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2707728585714861,
+      "d_BG_min": 0.025936470956109216,
+      "feasible": false
+     }
+    ]
+   },
+   "one_leg": {
+    "feasible": 24,
+    "fired": 80,
+    "flights": [
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.87,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.6526819470121845,
+      "d_BG_min": 102.77145545632702,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.05,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 47.34738879983734,
+      "d_BG_min": 53.95470027714855,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 75.35,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 92.22535782504468,
+      "d_BG_min": 39.330163782032066,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 58.25,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 63.55312163527838,
+      "d_BG_min": 49.46672330218105,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 75.71,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.0307748739210731,
+      "d_BG_min": 71.22561634772556,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 62.58,
+       "thrust_mm_s2": 77.0,
+       "class": "high"
+      },
+      "d_BL_min": 1.2969012418937755,
+      "d_BG_min": 80.26892845024439,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.91,
+       "thrust_mm_s2": 86.3,
+       "class": "high"
+      },
+      "d_BL_min": 1.0148295934424663,
+      "d_BG_min": 127.4581930355049,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 74.45,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8617259747564041,
+      "d_BG_min": 89.6496812044968,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 57.97,
+       "thrust_mm_s2": 76.1,
+       "class": "high"
+      },
+      "d_BL_min": 8.91658063121638,
+      "d_BG_min": 89.90484485405764,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.12,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.6130584009200255,
+      "d_BG_min": 37.83230257198658,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.63,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.895776536588183,
+      "d_BG_min": 105.63952596623517,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.16,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8591998121111821,
+      "d_BG_min": 148.357173795747,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 60.57,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 60.6533239127815,
+      "d_BG_min": 53.77383296073167,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 72.74,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 126.21377975811818,
+      "d_BG_min": 78.35626537578463,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.22,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.1244601399540384,
+      "d_BG_min": 176.90777578156172,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.06,
+       "thrust_mm_s2": 82.8,
+       "class": "high"
+      },
+      "d_BL_min": 22.67561742119194,
+      "d_BG_min": 51.547379428858434,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 60.83,
+       "thrust_mm_s2": 79.5,
+       "class": "high"
+      },
+      "d_BL_min": 0.5118301154912415,
+      "d_BG_min": 119.033151080023,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.88,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 159.21573325297828,
+      "d_BG_min": 123.29471034097494,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.64,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.2263725673012444,
+      "d_BG_min": 96.15918896871429,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.91,
+       "thrust_mm_s2": 82.9,
+       "class": "high"
+      },
+      "d_BL_min": 3.350869313161476,
+      "d_BG_min": 75.80151542081734,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.52,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.0913584127348563,
+      "d_BG_min": 155.65405751200169,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.43,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.7964094469072042,
+      "d_BG_min": 92.57291085371156,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.17,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 90.54508100306046,
+      "d_BG_min": 70.87484698132609,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.02,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.6526633632965271,
+      "d_BG_min": 98.23043218397726,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.59,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.5458414164747599,
+      "d_BG_min": 102.18417116623651,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 67.62,
+       "thrust_mm_s2": 84.0,
+       "class": "high"
+      },
+      "d_BL_min": 0.9638617942232983,
+      "d_BG_min": 94.55390933983846,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.09,
+       "thrust_mm_s2": 86.5,
+       "class": "high"
+      },
+      "d_BL_min": 1.0148295513222918,
+      "d_BG_min": 130.22683244012197,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.99,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8617259323494262,
+      "d_BG_min": 107.843910111575,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 53.38,
+       "thrust_mm_s2": 76.2,
+       "class": "high"
+      },
+      "d_BL_min": 8.91658069748937,
+      "d_BG_min": 102.81014935242585,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 66.75,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.3977532067231164,
+      "d_BG_min": 92.02800570999509,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.15,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8957765045399575,
+      "d_BG_min": 106.3789199971918,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 69.62,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8591998121111821,
+      "d_BG_min": 146.8459433716392,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 69.01,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.7428084422978812,
+      "d_BG_min": 86.09520979492414,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 69.98,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 88.35896544261415,
+      "d_BG_min": 103.42291835372818,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 64.09,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.1244601399540384,
+      "d_BG_min": 173.36242414163237,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 67.39,
+       "thrust_mm_s2": 83.7,
+       "class": "high"
+      },
+      "d_BL_min": 0.9057694132574793,
+      "d_BG_min": 74.6404376653956,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 57.85,
+       "thrust_mm_s2": 79.4,
+       "class": "high"
+      },
+      "d_BL_min": 0.511830235849459,
+      "d_BG_min": 124.41064387049006,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 67.38,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 159.21573331354708,
+      "d_BG_min": 131.06972615119045,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.44,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.226372581316638,
+      "d_BG_min": 105.53177026668767,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.71,
+       "thrust_mm_s2": 85.4,
+       "class": "high"
+      },
+      "d_BL_min": 0.8917010172697641,
+      "d_BG_min": 115.30923525323415,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 13.22,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 89.73966539408542,
+      "d_BG_min": 0.0019674381992274607,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 19.83,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.7666291708308794,
+      "d_BG_min": 0.32857347543066195,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 18.47,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 95.19880433422277,
+      "d_BG_min": 0.390407477387043,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 32.07,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 14.461270223600584,
+      "d_BG_min": 0.0842635690771079,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 22.01,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.4264121104816139,
+      "d_BG_min": 0.07728373350186864,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.54,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 17.765846034362518,
+      "d_BG_min": 0.09089752725663462,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.21,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 46.10791629806349,
+      "d_BG_min": 0.009749711451911322,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 20.55,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.7948761662084485,
+      "d_BG_min": 0.49385565453680735,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 18.08,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 64.520647186507,
+      "d_BG_min": 0.0068911608866272555,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 28.44,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 8.378361427232077,
+      "d_BG_min": 0.16522347834417428,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 4.27,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.8943617382509138,
+      "d_BG_min": 0.13045176197873454,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.91,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.7397514233818833,
+      "d_BG_min": 0.2797710900792367,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 30.29,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 23.228399321428817,
+      "d_BG_min": 0.0029114130747155014,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 22.04,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 8.149007470500475,
+      "d_BG_min": 0.007129251453479344,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.7,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.5775720545714459,
+      "d_BG_min": 0.05384793892235206,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 13.46,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.4131907654678362,
+      "d_BG_min": 0.11825050457462959,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 6.31,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 42.08811083175806,
+      "d_BG_min": 0.0003658778059723005,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 8.05,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 80.13786581393786,
+      "d_BG_min": 0.01016151953028454,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 11.85,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 78.91706012604674,
+      "d_BG_min": 0.0032799501649307004,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 26.64,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.0659841221525543,
+      "d_BG_min": 0.000877996296906415,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 6.43,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 93.4926902735908,
+      "d_BG_min": 0.02552255266856659,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 7.55,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 5.700039936839729,
+      "d_BG_min": 0.057481848807899104,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.77,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 119.1427732165895,
+      "d_BG_min": 0.08871777547089539,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 16.04,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 31.993544268731927,
+      "d_BG_min": 0.015244118302062801,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 8.6,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 6.815131146167201,
+      "d_BG_min": 0.0412667050649442,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.16,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 23.341493800247562,
+      "d_BG_min": 0.009913948217659159,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.43,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 73.98091643234041,
+      "d_BG_min": 0.0037879088948456026,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 10.48,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.9987605862662877,
+      "d_BG_min": 0.12302394108576593,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 9.62,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 69.41935853210771,
+      "d_BG_min": 0.0008823718893534174,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 10.64,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 19.15532837182718,
+      "d_BG_min": 0.13395484035317223,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.01,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.745834641623433,
+      "d_BG_min": 0.0021404773503117063,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.58,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.4204454382112377,
+      "d_BG_min": 0.007712717595050782,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 18.68,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 25.233534307621653,
+      "d_BG_min": 0.008122730639714066,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 12.96,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 11.65566675682744,
+      "d_BG_min": 0.0016395087222822997,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.86,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.1328749814257137,
+      "d_BG_min": 0.2701199753371182,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 4.27,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.9460087007867087,
+      "d_BG_min": 0.38503120812323666,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 4.51,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 42.1087707378948,
+      "d_BG_min": 0.004822101823165956,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 7.18,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 252.99694827091685,
+      "d_BG_min": 0.1196197902675259,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 8.35,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 79.90362162678979,
+      "d_BG_min": 0.0020540734562337045,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 10.84,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 5.287794794978213,
+      "d_BG_min": 0.035468617924682824,
+      "feasible": false
+     }
+    ]
+   },
+   "two_legs": {
+    "feasible": 26,
+    "fired": 80,
+    "flights": [
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.87,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.6526819470121845,
+      "d_BG_min": 102.77145545632702,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.05,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 47.34738879983734,
+      "d_BG_min": 53.95470027714855,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 75.35,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 92.22535782504468,
+      "d_BG_min": 39.330163782032066,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 58.25,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 63.55312163527838,
+      "d_BG_min": 49.46672330218105,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 75.71,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.0307748739210731,
+      "d_BG_min": 71.22561634772556,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 62.58,
+       "thrust_mm_s2": 77.0,
+       "class": "high"
+      },
+      "d_BL_min": 1.2969012418937755,
+      "d_BG_min": 80.26892845024439,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.91,
+       "thrust_mm_s2": 86.3,
+       "class": "high"
+      },
+      "d_BL_min": 1.0148295934424663,
+      "d_BG_min": 127.4581930355049,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 74.45,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8617259747564041,
+      "d_BG_min": 89.6496812044968,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 57.97,
+       "thrust_mm_s2": 76.1,
+       "class": "high"
+      },
+      "d_BL_min": 8.91658063121638,
+      "d_BG_min": 89.90484485405764,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.12,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.6130584009200255,
+      "d_BG_min": 37.83230257198658,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 73.63,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.895776536588183,
+      "d_BG_min": 105.63952596623517,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.16,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8591998121111821,
+      "d_BG_min": 148.357173795747,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 60.57,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 60.6533239127815,
+      "d_BG_min": 53.77383296073167,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 72.74,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 126.21377975811818,
+      "d_BG_min": 78.35626537578463,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.22,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.1244601399540384,
+      "d_BG_min": 176.90777578156172,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.06,
+       "thrust_mm_s2": 82.8,
+       "class": "high"
+      },
+      "d_BL_min": 22.67561742119194,
+      "d_BG_min": 51.547379428858434,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 60.83,
+       "thrust_mm_s2": 79.5,
+       "class": "high"
+      },
+      "d_BL_min": 0.5118301154912415,
+      "d_BG_min": 119.033151080023,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.88,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 159.21573325297828,
+      "d_BG_min": 123.29471034097494,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.64,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.2263725673012444,
+      "d_BG_min": 96.15918896871429,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_sentinel_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.91,
+       "thrust_mm_s2": 82.9,
+       "class": "high"
+      },
+      "d_BL_min": 3.350869313161476,
+      "d_BG_min": 75.80151542081734,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.52,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.0913584127348563,
+      "d_BG_min": 155.65405751200169,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.43,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.7964094469072042,
+      "d_BG_min": 92.57291085371156,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.17,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 90.54508100306046,
+      "d_BG_min": 70.87484698132609,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.02,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.6526633632965271,
+      "d_BG_min": 98.23043218397726,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 71.59,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.5458414164747599,
+      "d_BG_min": 102.18417116623651,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 67.62,
+       "thrust_mm_s2": 84.0,
+       "class": "high"
+      },
+      "d_BL_min": 0.9638617942232983,
+      "d_BG_min": 94.55390933983846,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 68.09,
+       "thrust_mm_s2": 86.5,
+       "class": "high"
+      },
+      "d_BL_min": 1.0148295513222918,
+      "d_BG_min": 130.22683244012197,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.99,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8617259323494262,
+      "d_BG_min": 107.843910111575,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 53.38,
+       "thrust_mm_s2": 76.2,
+       "class": "high"
+      },
+      "d_BL_min": 8.91658069748937,
+      "d_BG_min": 102.81014935242585,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 66.75,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.3977532067231164,
+      "d_BG_min": 92.02800570999509,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.15,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8957765045399575,
+      "d_BG_min": 106.3789199971918,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 69.62,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.8591998121111821,
+      "d_BG_min": 146.8459433716392,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 69.01,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 0.7428084422978812,
+      "d_BG_min": 86.09520979492414,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 69.98,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 88.35896544261415,
+      "d_BG_min": 103.42291835372818,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 64.09,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.1244601399540384,
+      "d_BG_min": 173.36242414163237,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 67.39,
+       "thrust_mm_s2": 83.7,
+       "class": "high"
+      },
+      "d_BL_min": 0.9057694132574793,
+      "d_BG_min": 74.6404376653956,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 57.85,
+       "thrust_mm_s2": 79.4,
+       "class": "high"
+      },
+      "d_BL_min": 0.511830235849459,
+      "d_BG_min": 124.41064387049006,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 67.38,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 159.21573331354708,
+      "d_BG_min": 131.06972615119045,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 65.44,
+       "thrust_mm_s2": 86.6,
+       "class": "high"
+      },
+      "d_BL_min": 1.226372581316638,
+      "d_BG_min": 105.53177026668767,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_sentinel_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 70.71,
+       "thrust_mm_s2": 85.4,
+       "class": "high"
+      },
+      "d_BL_min": 0.8917010172697641,
+      "d_BG_min": 115.30923525323415,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 13.22,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 53.02324891356558,
+      "d_BG_min": 0.07942397993563961,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 19.83,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 25.008359297408767,
+      "d_BG_min": 0.11562235234923023,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 18.47,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 55.506646841913486,
+      "d_BG_min": 0.10275172906196975,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 32.07,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 4.64585871837515,
+      "d_BG_min": 0.011879618781075758,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 22.01,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 20.039110588356564,
+      "d_BG_min": 0.023087879093153258,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.54,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 35.630414178143674,
+      "d_BG_min": 0.09370777394893867,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.21,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2084067636309779,
+      "d_BG_min": 0.26445657766324515,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 20.55,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 2.8310333074039673,
+      "d_BG_min": 0.0738602142790397,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 18.08,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.988281338130339,
+      "d_BG_min": 0.09694682521300661,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 28.44,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 42.052415017680715,
+      "d_BG_min": 0.0019189565621186976,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 4.27,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.5202620101775592,
+      "d_BG_min": 0.08747758488773456,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 2.91,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2935419355567317,
+      "d_BG_min": 0.11108174068249076,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 30.29,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.0611533459794766,
+      "d_BG_min": 0.0836205616650867,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 22.04,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.615629048855526,
+      "d_BG_min": 0.059473867428491006,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.7,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.3333150756304337,
+      "d_BG_min": 0.06775394653962884,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 13.46,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 44.942775133374084,
+      "d_BG_min": 0.1100040634332725,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 6.31,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.7379541737758657,
+      "d_BG_min": 0.049902602590524724,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 8.05,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.8909303250378376,
+      "d_BG_min": 178.97052885658317,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 11.85,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.4565658832254693,
+      "d_BG_min": 0.07931392961038154,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_def_zem_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 26.64,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 34.66360015464632,
+      "d_BG_min": 0.002645340761114981,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 41,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 6.43,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 5.182479599222903,
+      "d_BG_min": 0.023135977439115038,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 42,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 7.55,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.7057098213435216,
+      "d_BG_min": 0.015599133950680426,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 43,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.77,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 8.772817017595978,
+      "d_BG_min": 0.039462244606212116,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 44,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 16.04,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2479418171976535,
+      "d_BG_min": 0.09533739557205963,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 45,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 8.6,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.612608337568647,
+      "d_BG_min": 0.0196937603580154,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 46,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.16,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 8.864149094749282,
+      "d_BG_min": 0.13655525455851986,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 47,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.43,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2084067636241493,
+      "d_BG_min": 0.1287431723844108,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 48,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 10.48,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.4819936030923793,
+      "d_BG_min": 0.02874843511747656,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 49,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 9.62,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.1290032261942586,
+      "d_BG_min": 0.09543775802569605,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 50,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 10.64,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.6628616064260581,
+      "d_BG_min": 71.97402480607067,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 51,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.01,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2673422318185896,
+      "d_BG_min": 0.07432971521065798,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 52,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 3.58,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2935419355567317,
+      "d_BG_min": 0.3666514062515536,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 53,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 18.68,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.0611533515151548,
+      "d_BG_min": 0.00480505652324435,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 54,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 12.96,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.6156290471772883,
+      "d_BG_min": 0.114797783686519,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 55,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 5.86,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.336475968888646,
+      "d_BG_min": 0.05090813154311191,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 56,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 4.27,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 7.622439105099284,
+      "d_BG_min": 0.019606055644058006,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 57,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 4.51,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.0467869559088243,
+      "d_BG_min": 0.11797718816183474,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 58,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 7.18,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 0.8909303250378376,
+      "d_BG_min": 202.13234339560307,
+      "feasible": true
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 59,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 8.35,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.4565658805508448,
+      "d_BG_min": 0.12430004203638166,
+      "feasible": false
+     },
+     {
+      "scenario": "switch_lqdg_zem_t80",
+      "ic_seed": 60,
+      "geometry": "behind",
+      "fired": {
+       "t_s": 100.0,
+       "residual_mm_s2": 10.84,
+       "thrust_mm_s2": 50.0,
+       "class": "low"
+      },
+      "d_BL_min": 1.2707728585714861,
+      "d_BG_min": 0.025936470956109216,
+      "feasible": false
+     }
+    ]
+   }
+  }
+ },
+ "noise": [
+  {
+   "statistic": "rms",
+   "sigma_pos_m": 0.0,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 19,
+   "fired_at_first_check_after_change": 19,
+   "fired_before_change": 0,
+   "class_right": 19,
+   "feasible": 9,
+   "known_law_flights": 5,
+   "known_law_false_alarms": 0,
+   "known_law_feasible": 5
+  },
+  {
+   "statistic": "rms",
+   "sigma_pos_m": 0.001,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 0,
+   "fired_before_change": 38,
+   "class_right": 0,
+   "feasible": 4,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 4
+  },
+  {
+   "statistic": "rms",
+   "sigma_pos_m": 0.01,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 0,
+   "fired_before_change": 38,
+   "class_right": 0,
+   "feasible": 4,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 4
+  },
+  {
+   "statistic": "rms",
+   "sigma_pos_m": 0.1,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 0,
+   "fired_before_change": 38,
+   "class_right": 0,
+   "feasible": 4,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 4
+  },
+  {
+   "statistic": "rms",
+   "sigma_pos_m": 1.0,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 0,
+   "fired_before_change": 38,
+   "class_right": 0,
+   "feasible": 4,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 4
+  },
+  {
+   "statistic": "rms",
+   "sigma_pos_m": 0.0,
+   "sigma_vel_m_s": 0.0001,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 0,
+   "fired_before_change": 38,
+   "class_right": 0,
+   "feasible": 4,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 4
+  },
+  {
+   "statistic": "rms",
+   "sigma_pos_m": 0.0,
+   "sigma_vel_m_s": 0.001,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 0,
+   "fired_before_change": 38,
+   "class_right": 0,
+   "feasible": 4,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 4
+  },
+  {
+   "statistic": "rms",
+   "sigma_pos_m": 0.0,
+   "sigma_vel_m_s": 0.01,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 0,
+   "fired_before_change": 38,
+   "class_right": 0,
+   "feasible": 4,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 4
+  },
+  {
+   "statistic": "mean",
+   "sigma_pos_m": 0.0,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 19,
+   "fired_at_first_check_after_change": 19,
+   "fired_before_change": 0,
+   "class_right": 19,
+   "feasible": 9,
+   "known_law_flights": 5,
+   "known_law_false_alarms": 0,
+   "known_law_feasible": 5
+  },
+  {
+   "statistic": "mean",
+   "sigma_pos_m": 0.001,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 38,
+   "fired_before_change": 0,
+   "class_right": 38,
+   "feasible": 18,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 0,
+   "known_law_feasible": 10
+  },
+  {
+   "statistic": "mean",
+   "sigma_pos_m": 0.01,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 38,
+   "fired_before_change": 0,
+   "class_right": 38,
+   "feasible": 18,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 0,
+   "known_law_feasible": 10
+  },
+  {
+   "statistic": "mean",
+   "sigma_pos_m": 0.1,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 3,
+   "fired_before_change": 35,
+   "class_right": 3,
+   "feasible": 3,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 6
+  },
+  {
+   "statistic": "mean",
+   "sigma_pos_m": 1.0,
+   "sigma_vel_m_s": 0.0,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 0,
+   "fired_before_change": 38,
+   "class_right": 0,
+   "feasible": 4,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 4
+  },
+  {
+   "statistic": "mean",
+   "sigma_pos_m": 0.0,
+   "sigma_vel_m_s": 0.0001,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 38,
+   "fired_before_change": 0,
+   "class_right": 38,
+   "feasible": 18,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 0,
+   "known_law_feasible": 10
+  },
+  {
+   "statistic": "mean",
+   "sigma_pos_m": 0.0,
+   "sigma_vel_m_s": 0.001,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 38,
+   "fired_before_change": 0,
+   "class_right": 38,
+   "feasible": 18,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 0,
+   "known_law_feasible": 10
+  },
+  {
+   "statistic": "mean",
+   "sigma_pos_m": 0.0,
+   "sigma_vel_m_s": 0.01,
+   "law_change_flights": 38,
+   "fired_at_first_check_after_change": 3,
+   "fired_before_change": 35,
+   "class_right": 3,
+   "feasible": 4,
+   "known_law_flights": 10,
+   "known_law_false_alarms": 10,
+   "known_law_feasible": 6
+  }
+ ]
+}

@@ -89,6 +89,7 @@ def fisher(a: int, b: int, c: int, d: int) -> float:
     return min(1.0, sum(pr(x) for x in range(max(0, c1 - r2), min(r1, c1) + 1) if pr(x) <= p0 * (1 + 1e-9)))
 
 
+HELD_OUT_SEED = 21      # seeds from here on: used by no notes file
 HINDSIGHT_SEED = 41     # seeds from here on: starts chosen by live/scripted_pass.py --search
 
 
@@ -347,12 +348,12 @@ def main() -> None:
                            f"{named}/{len(sel)}" if sel else "-")
             lines.append("| " + " | ".join(row) + " |")
 
-        def paired(rs_a, rs_b, key=""):
+        def paired(rs_a, rs_b, key="", seed_min=0):
             """(a only, b only, pairs) over law-change starts both arms flew."""
             fa = {(r["scenario"], r["ic_seed"]): r["feasible"] for k, _ in targets if key in ("", k)
-                  for r in forced(rs_a, k)}
+                  for r in forced(rs_a, k) if r["ic_seed"] >= seed_min}
             fb = {(r["scenario"], r["ic_seed"]): r["feasible"] for k, _ in targets if key in ("", k)
-                  for r in forced(rs_b, k)}
+                  for r in forced(rs_b, k) if r["ic_seed"] >= seed_min}
             both = sorted(set(fa) & set(fb))
             return (sum(fa[k] and not fb[k] for k in both), sum(fb[k] and not fa[k] for k in both),
                     len(both))
@@ -363,12 +364,34 @@ def main() -> None:
                 (editions[1], editions[3], "sentinel", "Lady-racer starts"),
                 (editions[1], editions[2], "sentinel", "Lady-racer starts"),
                 (editions[2], editions[3], "sentinel", "Lady-racer starts"),
-                (editions[1], editions[3], "zem", "interceptor starts")):
+                (editions[1], editions[3], "zem", "interceptor starts"),
+                (editions[1], editions[2], "zem", "interceptor starts"),
+                (editions[2], editions[3], "zem", "interceptor starts")):
             a_only, b_only, n_pairs = paired(ra, rb, key)
             if n_pairs:
                 lines.append(f"- {na} against {nb}, {what}: {n_pairs} pairs, {b_only} won only by "
                              f"the {nb.lower()}, {a_only} only by the {na.lower()}, "
                              f"p = {mcnemar(a_only, b_only):.3g}.")
+
+        # The second edition absorbed blind reports from seeds 9-20, so Lady-racer starts on those
+        # seeds are not held out for it. Every interceptor start is on seed 21 or above.
+        held = lambda rs: [r for r in forced(rs, "sentinel") if r["ic_seed"] >= HELD_OUT_SEED]  # noqa: E731
+        seen = lambda rs: [r for r in forced(rs, "sentinel") if r["ic_seed"] < HELD_OUT_SEED]  # noqa: E731
+        lines += ["", f"Lady-racer starts split by seed (seeds {HELD_OUT_SEED} and above were used by no "
+                  "notes file; the second edition drew on reports from seeds 9 to 20):", "",
+                  "| Lady-racer starts | " + " | ".join(n for n, _ in editions[1:]) + " |",
+                  "| --- | --- | --- | --- |"]
+        for label, pick in ((f"Held out (seed >= {HELD_OUT_SEED})", held),
+                            (f"Not held out for the second edition (seed < {HELD_OUT_SEED})", seen)):
+            lines.append("| " + " | ".join([label] + [
+                rate(sum(r["feasible"] for r in pick(rs)), len(pick(rs))) for _, rs in editions[1:]]) + " |")
+        lines += ["", "Paired on the held-out Lady-racer starts only:", ""]
+        for (na, ra), (nb, rb) in ((editions[1], editions[3]), (editions[1], editions[2]),
+                                   (editions[2], editions[3])):
+            a_only, b_only, n_pairs = paired(ra, rb, "sentinel", HELD_OUT_SEED)
+            lines.append(f"- {na} against {nb}: {n_pairs} pairs, {b_only} won only by the "
+                         f"{nb.lower()}, {a_only} only by the {na.lower()}, "
+                         f"p = {mcnemar(a_only, b_only):.3g}.")
 
     btw_no, btw_v2 = arms[ARMS[12][0]], arms[ARMS[13][0]]
     if btw_no or btw_v2:
@@ -621,6 +644,122 @@ def main() -> None:
                      for e in (r.get("imagine_log") or [])]
             lines.append(f"| {lab} | {len(asked)} | "
                          + " | ".join(str(asked.count(m)) for m in models) + " |")
+
+    # Repeat flights: a second flight of the same arm on the same start.
+    rep_arms = (("First edition", "live_claude_blind_notes"),
+                ("First edition + re-check rule", "live_claude_blind_v1w"),
+                ("Second edition", "live_claude_blind_v2"))
+    key = lambda r: (r["scenario"], r["ic_seed"])  # noqa: E731
+    reps = {lab: {key(r): r for r in load("live_runs_claude_blind", arm + "_repeat")}
+            for lab, arm in rep_arms}
+    if any(reps.values()):
+        first = {lab: {key(r): r for sfx in ("_btw", "") for r in load("live_runs_claude_blind", arm + sfx)}
+                 for lab, arm in rep_arms}     # _btw: the Guard-in-front starts of the same arm
+        starts = sorted({k for d in reps.values() for k in d}, key=lambda k: (k[1] < HINDSIGHT_SEED, k))
+        lines += ["", "## Run-to-run variation: repeat flights", "",
+                  "A second flight of the same arm on the same start, by a fresh agent with the same "
+                  "prompt and notes file. Seeds 41 and above are the second test set (every arm "
+                  "repeated on all 8 starts); the earlier rows are the second-edition repeats flown "
+                  "for the specialist comparison. Each cell: first flight -> repeat.", "",
+                  "| Start | Seed | " + " | ".join(lab for lab, _ in rep_arms) + " |",
+                  "| --- | --- | --- | --- | --- |"]
+        for st_ in starts:
+            row = [st_[0], str(st_[1])]
+            for lab, _ in rep_arms:
+                a, b = first[lab].get(st_), reps[lab].get(st_)
+                row.append(f"{cell(a)} -> {cell(b)}" if a and b else "-")
+            lines.append("| " + " | ".join(row) + " |")
+        lines += ["", "| Arm | Group | Pairs | Same outcome | First flight feasible | Repeat feasible | "
+                  "Both | Neither |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+        groups = (("second set, Lady-racer", lambda k: k[1] >= HINDSIGHT_SEED and "sentinel" in k[0]),
+                  ("second set, interceptor", lambda k: k[1] >= HINDSIGHT_SEED and "zem" in k[0]),
+                  ("second set, all", lambda k: k[1] >= HINDSIGHT_SEED),
+                  ("every repeat", lambda k: True))
+        total = {g: [0, 0, 0, 0, 0, 0] for g, _ in groups}
+        for lab, _ in rep_arms:
+            for g, pick in groups:
+                pairs = [(first[lab][k]["feasible"], reps[lab][k]["feasible"])
+                         for k in reps[lab] if k in first[lab] and pick(k)]
+                if not pairs:
+                    continue
+                c = [len(pairs), sum(a == b for a, b in pairs), sum(a for a, _ in pairs),
+                     sum(b for _, b in pairs), sum(a and b for a, b in pairs),
+                     sum(not a and not b for a, b in pairs)]
+                total[g] = [x + y for x, y in zip(total[g], c)]
+                lines.append(f"| {lab} | {g} | {c[0]} | {rate(c[1], c[0])} | {c[2]} | {c[3]} | {c[4]} | {c[5]} |")
+        for g, c in total.items():
+            lines.append(f"| All three arms | {g} | {c[0]} | {rate(c[1], c[0])} | {c[2]} | {c[3]} | {c[4]} | {c[5]} |")
+        lines += ["", "Both flights of each second-set cell pooled (16 flights per arm, 8 per Guard type):", "",
+                  "| Arm | Lady-racer starts | Interceptor starts | All 8 starts |", "| --- | --- | --- | --- |"]
+        for lab, _ in rep_arms:
+            row = [lab]
+            for pick in (lambda k: "sentinel" in k[0], lambda k: "zem" in k[0], lambda k: True):
+                fl = [d[k]["feasible"] for d in (first[lab], reps[lab]) for k in reps[lab]
+                      if k[1] >= HINDSIGHT_SEED and k in first[lab] and pick(k)]
+                row.append(rate(sum(fl), len(fl)))
+            lines.append("| " + " | ".join(row) + " |")
+
+    rs_file = ROOT / "results" / "rule_supervisor.json"
+    if rs_file.exists():
+        rsd = json.loads(rs_file.read_text())
+        tn, ev = rsd.get("tune"), rsd.get("eval")
+        if tn and ev:
+            leg = lambda g: (f"k_main {g[0]:+.0f}, k_lat {g[1]:+.0f}, {g[2]:.0f} s" if g  # noqa: E731
+                             else "no leg (none beat the plain pass)")
+            lines += ["", "## Rule-based adaptive supervisor (no language model)", "",
+                      "`live/rule_supervisor.py`: the scripted pass with a check-in every 25 s; the first "
+                      "time no known law fits the last 20 s (guard_fit residual above 1 mm/s^2) it flies "
+                      "one hold-off leg and resumes the pass. The leg was tuned on "
+                      f"{tn['dev_starts']} development starts (seeds 61-80, flown by nobody else), where "
+                      f"the plain script is feasible on {tn['dev_plain_feasible']}. One leg for every "
+                      f"unexplained Guard: {leg(tn['rule_one_leg']['all'])} "
+                      f"({tn['dev_one_leg_feasible']} of {tn['dev_starts']} on the development starts). "
+                      f"One leg per thrust class: {leg(tn['rule_two_legs']['high'])} when the Guard's mean "
+                      f"thrust is above 60 mm/s^2, {leg(tn['rule_two_legs']['low'])} otherwise "
+                      f"({tn['dev_two_legs_feasible']} of {tn['dev_starts']}).", "",
+                      "| Test starts | Starts | Scripted pass | Rule, one leg | Rule, two legs |",
+                      "| --- | --- | --- | --- | --- |"]
+            names = {"law_change_19": "Law change to an undescribed law (the agents' 19 starts)",
+                     "hidden_guard": "Hidden Guard, no early change to an undescribed law",
+                     "hindsight_80": "Hindsight grid, seeds 41-60"}
+            for k, d in ev.items():
+                lines.append(f"| {names[k]} | {d['starts']} | " + " | ".join(
+                    rate(d[a]["feasible"], d["starts"]) for a in ("scripted", "one_leg", "two_legs")) + " |")
+            for k in ("law_change_19", "hindsight_80"):
+                for typ, lab in (("sentinel", "Lady-racer"), ("zem", "interceptor")):
+                    cnt = {a: (sum(f["feasible"] for f in ev[k][a]["flights"] if typ in f["scenario"]),
+                               sum(1 for f in ev[k][a]["flights"] if typ in f["scenario"]))
+                           for a in ("scripted", "one_leg", "two_legs")}
+                    lines.append(f"| {names[k]}: {lab} | {cnt['scripted'][1]} | " + " | ".join(
+                        rate(*cnt[a]) for a in ("scripted", "one_leg", "two_legs")) + " |")
+            if tn and ev:
+                rb = {(f["scenario"], f["ic_seed"]): f["feasible"] for f in ev["law_change_19"]["two_legs"]["flights"]}
+                lines += ["", "Paired with the agents on the 19 law-change starts (rule only, agent only, "
+                          "exact McNemar p):"]
+                for lab, rs in editions[1:]:
+                    ag = {(r["scenario"], r["ic_seed"]): r["feasible"] for k, _ in targets for r in forced(rs, k)}
+                    both = sorted(set(ag) & set(rb))
+                    for typ, name in (("", "all"), ("sentinel", "Lady-racer"), ("zem", "interceptor")):
+                        ks = [k for k in both if typ in k[0]]
+                        b_, c_ = sum(rb[k] and not ag[k] for k in ks), sum(ag[k] and not rb[k] for k in ks)
+                        lines.append(f"- {lab}, {name} ({len(ks)} starts): rule {sum(rb[k] for k in ks)}, "
+                                     f"agent {sum(ag[k] for k in ks)}; {b_} to {c_}, p = {mcnemar(b_, c_):.3g}")
+        if rsd.get("noise"):
+            lines += ["", "Navigation noise on the Guard state seen by the rule (white, per axis and per "
+                      "0.2 s sample; the flight itself uses true states). `rms` is guard_fit's statistic, "
+                      "`mean` averages the thrust difference over the 20 s window first. Law-change "
+                      "flights are the 19 test starts; known-law flights are the hidden-Guard starts on "
+                      "the five known laws, where the rule should never fire.", "",
+                      "| Statistic | Position sigma (m) | Velocity sigma (m/s) | Fired at the first check "
+                      "after the change | Fired before the change | Thrust class right | Feasible | "
+                      "False alarms on known laws | Known-law feasible |",
+                      "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+            for r in rsd["noise"]:
+                n, kn = r["law_change_flights"], r["known_law_flights"]
+                lines.append(f"| {r['statistic']} | {r['sigma_pos_m']:g} | {r['sigma_vel_m_s']:g} | "
+                             f"{r['fired_at_first_check_after_change']}/{n} | {r['fired_before_change']}/{n} | "
+                             f"{r['class_right']}/{r['fired_at_first_check_after_change']} | {r['feasible']}/{n} | "
+                             f"{r['known_law_false_alarms']}/{kn} | {r['known_law_feasible']}/{kn} |")
 
     out = ROOT / "results" / "LIVE_MODELS_REPORT.md"
     out.write_text("\n".join(lines) + "\n")

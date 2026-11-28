@@ -236,15 +236,18 @@ def fig_forced() -> None:
 
 def fig_lawchange() -> None:
     """Feasible rate per notes edition on the starts where the law changes at 80 s."""
-    targets = [("_sentinel_t80", "Law changes to the Lady-racer"),
-               ("_zem_t80", "Law changes to the interceptor")]
+    # Seeds 21 and above were used by no notes file; the second edition drew on seeds 9 to 20.
+    targets = [("_sentinel_t80", 0, "Law changes to the Lady-racer: all 12 starts"),
+               ("_sentinel_t80", 21, "Lady-racer: the 8 starts held out from every notes file"),
+               ("_zem_t80", 0, "Law changes to the interceptor: 7 starts, all held out")]
     rows = []
-    for suffix, gname in targets:
+    for suffix, seed_min, gname in targets:
         for arm, label, col, mk in EDITIONS:
-            rs = [r for r in load("live_runs_claude_blind", arm) if r["scenario"].endswith(suffix)]
+            rs = [r for r in load("live_runs_claude_blind", arm)
+                  if r["scenario"].endswith(suffix) and r["ic_seed"] >= seed_min]
             if rs:
                 rows.append((gname, label, col, mk, sum(bool(r["feasible"]) for r in rs), len(rs)))
-    fig, ax = plt.subplots(figsize=(W - 2.1, 0.3 * len(rows) + 1.2))
+    fig, ax = plt.subplots(figsize=(W - 2.1, 0.3 * len(rows) + 1.5))
     y, last = 0.0, None
     for gname, label, col, mk, k, n in rows:
         if gname != last:
@@ -369,6 +372,7 @@ def fig_paths() -> None:
         _path_panel(ax, flights[key], head, desc, 340, mark_s=80, mark_label="law changes, 80 s",
                     label_dy=dy)
     axes[1].set_xlabel("Radial offset from the Lady (m)")
+    axes[0].set_ylim(top=axes[0].get_ylim()[1] + 60)      # headroom: time labels clear the text above
     save(fig, "live_paths")
 
 
