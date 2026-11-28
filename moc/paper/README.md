@@ -13,8 +13,8 @@
   Appendix A). The doc's text for those sections is not converted, so an edit there has to
   be made in both places.
 - `figures/fig_*.pdf`: the three drawn diagrams, made by `draw_diagrams.py` in the same house
-  style as the data figures. The doc shows the same diagrams as widgets, which keep the doc's
-  own theme colours (widgets may only use theme tokens); a change to one has to be made in both. Data figures
+  style as the data figures. The doc shows the PNG versions of the same files, so after a change
+  re-upload them to the doc and update the `MEDIA` map. Data figures
   come from `../results/figures/*.pdf` (`live/plot_live.py`). Their house style (three validated
   series colours with one marker each, TeX Gyre Heros labels, drawn at the 6.5 in text width)
   is set at the top of that script.

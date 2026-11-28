@@ -6,7 +6,7 @@ Sources:
                          `read` of the doc's body node); prose, tables, lists, captions.
   paper/sections/*.tex   hand-written LaTeX for the math-heavy sections (OVERRIDES); the
                          doc's own text for those sections is not converted.
-  paper/figures/*.png    the three drawn diagrams (screenshots of the doc's widgets).
+  paper/figures/fig_*    the three drawn diagrams (draw_diagrams.py; PDF here, PNG in the doc).
   results/figures/*.pdf  the data figures (live/plot_live.py).
 
 The working table "Status against the submitted abstract" and the draft note are left out.
@@ -36,9 +36,9 @@ MEDIA = {"blob/68206fec-e4bb": ("../results/figures/live_hindsight.pdf", 0.9),
          "blob/2a09379d-c262": ("../results/figures/live_forced.pdf", 1.0),
          "blob/19dfb49f-7a9e": ("../results/figures/live_paths.pdf", 1.0),
          "blob/5e386522-97a4": ("../results/figures/live_freeflight.pdf", 1.0),
-         "node/a7be24c6-6c51": ("figures/fig_geometry.pdf", 1.0),
-         "node/82aad89f-e814": ("figures/fig_system.pdf", 0.95),
-         "node/42ada584-74f4": ("figures/fig_notes.pdf", 1.0)}
+         "blob/b41a0870-d01a": ("figures/fig_geometry.pdf", 1.0),
+         "blob/82ca75a1-e631": ("figures/fig_system.pdf", 0.95),
+         "blob/439a3272-a24d": ("figures/fig_notes.pdf", 1.0)}
 
 SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
            "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}

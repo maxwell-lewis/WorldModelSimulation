@@ -5,7 +5,7 @@
   figures/fig_system    the three layers and what passes between them (Figure 2)
   figures/fig_notes     how the notes files descend from one another (Figure 3)
 
-The doc carries the same three diagrams as widgets; this script is the print version.
+The manuscript uses the PDFs and the doc shows the PNGs, so this script is their one source.
 Run: .venv-live/bin/python paper/draw_diagrams.py
 """
 from __future__ import annotations
