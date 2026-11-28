@@ -1,6 +1,6 @@
 # Manuscript build
 
-The manuscript is the short version (12 pages in the AIAA class, abstract under 200 words).
+The manuscript is the short version (14 pages in the AIAA class, abstract under 200 words).
 `extended.pdf` is the 35-page version it was cut from, with per-start tables, the prompt and
 notes excerpts, the Guard-in-front and free-flight tests, and the full list of limitations; its
 doc snapshot and sections are in git at commit 6cf208b.

@@ -46,7 +46,7 @@ MEDIA = {"blob/68206fec-e4bb": ("../results/figures/live_hindsight.pdf", 0.9),
          "blob/937e08cb-9d4c": ("../results/figures/live_paths.pdf", 0.85),
          "blob/5e386522-97a4": ("../results/figures/live_freeflight.pdf", 1.0),
          "blob/b41a0870-d01a": ("figures/fig_geometry.pdf", 0.75),
-         "blob/0d20245d-0b42": ("figures/fig_system.pdf", 0.95),
+         "blob/0d20245d-0b42": ("figures/fig_system.pdf", 0.8),
          "blob/95ac743e-463c": ("figures/fig_notes.pdf", 1.0)}
 
 SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
