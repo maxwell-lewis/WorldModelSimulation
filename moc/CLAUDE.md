@@ -248,7 +248,14 @@ call, so a state file is the whole flight. Results and tables:
 of one start from `results/figures/live_paths_traces.json`, replayed from state files;
 `live_freeflight` draws the abstract's free-flight test from `live_freeflight_traces.json`).
 The manuscript is built by `paper/build_paper.py` and its three drawn diagrams by
-`paper/draw_diagrams.py` (see `paper/README.md`); the figure house style is set at the top of `plot_live.py`. The notes files
+`paper/draw_diagrams.py` (see `paper/README.md`); the figure house style is set at the top of `plot_live.py`.
+`live/delta_v.py` replays every blind record from its check-in log (all reproduce exactly) and writes
+`results/live_delta_v.json`. `live/sign_check.py` flies the same set under a controller variant and
+writes what changed: `LBG_MOC_ECBF_GUARD_SIGN=+1` selects the derived sign of the Guard term in the
+filter (`ecbf_guard_sign` in `crates/lbg-moc/src/session.rs`, `results/live_sign_check.json`), and
+`LBG_MOC_KOZ_ROW=barrier` the first-order barrier form of the MPC keep-out row (`koz_row_is_barrier`
+in `crates/lbg-moc/src/mpc.rs`, `results/live_koz_check.json`). Both default off, so the Python
+parity tests and every recorded flight use the inherited code; neither changes any outcome. The notes files
 the pilots read are kept in `results/live_notes/` (see its README). The flight
 records the report reads (`results/live_runs`, `live_runs_fast`,
 `live_runs_claude*`) are tracked as data; other `live_runs*`, logs and smoke
@@ -273,6 +280,15 @@ runs stay gitignored.
   (`guard_fit.history`) and its returned dict is printed under `recogniser`.
 - To keep a pilot blind, the orchestrator runs `prompt` and `record` itself
   under an opaque state-file name; the pilot runs `briefing`.
+- `live/rule_supervisor.py` is the adaptive non-LLM baseline: the scripted pass with a 25 s
+  check-in that runs the guard_fit residual on the last 20 s and, the first time no known law
+  fits, flies one hold-off leg. `--tune` picks the leg on seeds 61-80 (2,000 flights, ~15 min),
+  `--eval` flies the frozen rule on the test starts and then a navigation-noise sweep; both
+  write `results/rule_supervisor.json`, which `compare_models.py` reports. Seeds 61-80 are now
+  used: take new test starts from 81 up.
+- Repeat flights are arms `live_claude_blind_{notes,v1w,v2}_repeat` (same prompt and notes as
+  the base arm, a second flight on the same start). `live/prompts/` holds the pilot prompt and
+  the system rules as given; the paper's Appendix C is set from those files.
 - `live/scripted_pass.py` is the non-LLM baseline: one fast pass by a fixed
   rule (far-waypoint signs from the zero-effort miss), no knowledge of the
   Guard. `compare_models.py` puts it in every hidden-Guard table;

@@ -1,0 +1,32 @@
+\noindent
+\begin{tabular}{@{}p{0.16\linewidth}@{\;=\;\;}p{0.78\linewidth}@{}}
+$A_d,\ B_d$ & discrete Clohessy-Wiltshire transition and input matrices for the step $\Delta t$ \\
+$d_{BL},\ d_{BG}$ & Bandit-Lady and Bandit-Guard distances, m \\
+$h$ & barrier function of the safety filter, $\lVert r_B - r_G\rVert - 80$~m \\
+$K_G,\ K_B$ & feedback gains of the Guard and of the Bandit in the linear-quadratic game \\
+$k_0,\ k_1$ & gains of the exponential control barrier function \\
+$n$ & mean motion of the reference orbit, rad/s \\
+$\hat n$ & unit vector from the Guard to the Bandit \\
+$P$ & solution of the game Riccati equation \\
+$Q,\ R_G,\ R_B$ & state weight and the two control weights of the game \\
+$r,\ v$ & position and velocity in the Hill frame, m and m/s \\
+$t_{go}$ & time to go to the predicted intercept, s \\
+$u$ & thrust acceleration, m/s\textsuperscript{2} \\
+$x = (r, v)$ & state of one craft; $x$ alone also denotes the radial coordinate \\
+$x,\ y,\ z$ & radial, along-track and cross-track coordinates, m \\
+$z$ & relative state on which a game is played (Section~2.3) \\
+$\alpha$ & blending weight of the defender point \\
+$\gamma$ & attenuation level of the game \\
+$\Delta t$ & simulation and control step, 0.2~s \\
+$\Delta v$ & time integral of the thrust-acceleration magnitude, m/s \\
+$\rho$ & spectral radius of the closed-loop matrix \\
+\multicolumn{2}{@{}l}{\emph{Subscripts}} \\
+$B,\ G,\ L$ & Bandit, Guard, Lady \\
+$k$ & time step \\
+\multicolumn{2}{@{}l}{\emph{Abbreviations}} \\
+CW & Clohessy-Wiltshire \\
+ECBF & exponential control barrier function \\
+LQDG & linear-quadratic differential game \\
+MPC & model-predictive control \\
+ZEM & zero-effort miss \\
+\end{tabular}

@@ -95,7 +95,7 @@ def fig_system() -> None:
         ["reads its notes once", "reads a report per check-in", "sets 10 settings + waypoints",
          "never commands thrust"], edge=INDIGO, fill="#ecedf9")
     box(ax, 693, 274, 976, 458, "World model",
-        ["learned Guard models", "plus a planner;", "returns a forecast,", "not a plan"])
+        ["learned Guard models", "plus a planner;", "returns a forecast", "of the Guard's threat"])
     box(ax, 1032, 274, 1302, 458, "Orchestrator",
         ["opaque flight number", "hides the Guard law", "starts each flight,", "writes its record"])
     box(ax, 240, 585, 580, 769, "Command interface",
@@ -152,7 +152,7 @@ def fig_notes() -> None:
         arrow(ax, [(x, 383), (x, 418)])
     note(ax, 42, 255, ["Blind reports came from", "seeds 9 to 20. No file", "drew on seeds 21 and up."])
     note(ax, 42, 454, ["Specialist extracts, cut", "along section headings"])
-    note(ax, 42, 548, ["Coloured outlines and markers identify the three editions compared in the results."])
+    note(ax, 42, 548, ["Colored outlines and markers identify the three editions compared in the results."])
     save(fig, "fig_notes")
 
 
