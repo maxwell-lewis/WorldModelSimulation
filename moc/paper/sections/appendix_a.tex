@@ -1,11 +1,11 @@
-Throughout, $A$ and $B$ are the discrete matrices $A_d$ and $B_d$ of Section~2.1, $Q$, $R_G$ and $R_B$ are positive definite, and
+Throughout this appendix, $A$ and $B$ denote the discrete matrices $A_d$ and $B_d$ of Section~2.1, the matrices $Q$, $R_G$ and $R_B$ are positive definite, and
 \begin{equation}
 \begin{gathered}
 \Bt = [-B,\; B], \qquad \Rt = \blkdiag(R_G,\,-\gamma^2 R_B), \qquad M(P) = \Rt + \Bt\T P \Bt, \\
 F(P) = A\T P A + Q - A\T P \Bt\, M(P)^{-1} \Bt\T P A .
 \end{gathered}
 \end{equation}
-The iteration of Section~2.3 is $P_0 = Q$, $P_{j+1} = F(P_j)$. Write $S = R_G^{-1} - \gamma^{-2} R_B^{-1}$, so that $\Bt \Rt^{-1} \Bt\T = B S B\T$. The inertia $\In(\cdot)$ of a symmetric matrix is its number of positive and of negative eigenvalues.
+The iteration of Section~2.3 is $P_0 = Q$, $P_{j+1} = F(P_j)$. Let $S = R_G^{-1} - \gamma^{-2} R_B^{-1}$, so that $\Bt \Rt^{-1} \Bt\T = B S B\T$. The inertia $\In(\cdot)$ of a symmetric matrix is the pair formed by its numbers of positive and negative eigenvalues.
 
 \begin{proposition}[Reduction]\label{prop:reduction}
 Let $P$ be positive definite. (a) $M(P)$ is nonsingular with inertia $(3, 3)$ if and only if $P^{-1} + B S B\T$ is positive definite. (b) In that case
@@ -22,7 +22,7 @@ N = \begin{bmatrix} -P^{-1} & \Bt \\ \Bt\T & \Rt \end{bmatrix}, \qquad
 Here $\In(-P^{-1}) = (0, 6)$ and $\In(\Rt) = (3, 3)$, so $M(P)$ has inertia $(3, 3)$ exactly when $-P^{-1} - B S B\T$ has inertia $(0, 6)$. Part (b) is the matrix inversion lemma, $P - P \Bt M(P)^{-1} \Bt\T P = (P^{-1} + \Bt \Rt^{-1} \Bt\T)^{-1}$.
 \end{proof}
 
-When $S$ is positive definite, part (b) is the Riccati operator of the regulator problem $z^{+} = A z - B \nu$ with stage cost $z\T Q z + \nu\T \Req \nu$ and $\Req = S^{-1}$. The control $\nu$ is the net effort $u_G - u_B$.
+When $S$ is positive definite, part (b) is the Riccati operator of the regulator problem $z^{+} = A z - B \nu$ with stage cost $z\T Q z + \nu\T \Req \nu$ and $\Req = S^{-1}$, in which the control $\nu$ is the net effort $u_G - u_B$.
 
 \begin{proposition}[Existence threshold]\label{prop:threshold}
 (a) If $S$ is positive definite, every positive definite $P$ satisfies the inertia condition of Proposition~\ref{prop:reduction}. (b) If $S$ is negative semidefinite and $A$ has no eigenvalue strictly inside the unit circle, $F$ has no positive definite fixed point that satisfies the inertia condition.
@@ -31,7 +31,7 @@ When $S$ is positive definite, part (b) is the Riccati operator of the regulator
 (a) is immediate. (b) Let $P$ be such a fixed point. Since $B S B\T$ is negative semidefinite, $0 \prec P^{-1} + B S B\T \preceq P^{-1}$, so its inverse dominates $P$, and $P = F(P) \succeq Q + A\T P A$. Then $A\T P A - P \preceq -Q \prec 0$ with $P$ positive definite, which by Lyapunov's theorem puts every eigenvalue of $A$ strictly inside the unit circle, a contradiction.
 \end{proof}
 
-All six eigenvalues of the Clohessy-Wiltshire transition matrix lie on the unit circle. With scalar weights $R_G = r_G I$ and $R_B = r_B I$, $S$ is a multiple of the identity, so one of the two cases always applies: a solution with the saddle-point inertia exists if and only if $\gamma > \sqrt{r_G / r_B}$.
+All six eigenvalues of the Clohessy-Wiltshire transition matrix lie on the unit circle. With scalar weights $R_G = r_G I$ and $R_B = r_B I$, the matrix $S$ is a multiple of the identity, so one of the two cases always applies: a solution with the saddle-point inertia exists if and only if $\gamma > \sqrt{r_G / r_B}$.
 
 \begin{proposition}[Convergence and stability]\label{prop:convergence}
 Let $S$ be positive definite and $(A, B)$ stabilisable. Then:
@@ -55,8 +55,8 @@ The one-step game with terminal value $z\T P^\star z$ is strictly convex in $u_G
 The Hessian in $u_G$ is $R_G + B\T P^\star B$, which is positive definite; the Hessian in $u_B$ is $B\T P^\star B - \gamma^2 R_B$. A function that is strictly convex in one argument and strictly concave in the other has its unique stationary point as its saddle point.
 \end{proof}
 
-The condition of Proposition~\ref{prop:saddle} is checked numerically. For \code{lqdg} the largest eigenvalue of $B\T P^\star B$ is $4.8\times10^{5}$ against $\gamma^2 r_B = 2.0\times10^{8}$; for the defender solve it is $3.1\times10^{5}$ against $9.0\times10^{8}$.
+The condition of Proposition~\ref{prop:saddle} was checked numerically. For \code{lqdg} the largest eigenvalue of $B\T P^\star B$ is $4.8\times10^{5}$, against $\gamma^2 r_B = 2.0\times10^{8}$; for the defender solve it is $3.1\times10^{5}$, against $9.0\times10^{8}$.
 
 %%TABLE:A1%%
 
-These results concern the linear game. The Guards that fly clip the command per axis at 0.05~m/s\textsuperscript{2}, the defender applies its gain to the offset from a defender point and not to the game's own state, and the hybrid switches between two gains; none of that is covered by the propositions.
+These results concern the linear game only. The Guards that are flown clip the command per axis at 0.05~m/s\textsuperscript{2}, the defender applies its gain to the offset from a defender point and not to the game's own state, and the hybrid switches between two gains; none of this is covered by the propositions.

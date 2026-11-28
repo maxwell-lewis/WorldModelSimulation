@@ -1,11 +1,11 @@
-All states are positions and velocities in the local-vertical local-horizontal (Hill) frame of a circular reference orbit at 400~km altitude: $x$ radial, $y$ along-track, $z$ cross-track. For separations of a few kilometres, the motion of a craft with thrust acceleration $u$ relative to that orbit follows the Clohessy-Wiltshire equations~\cite{r8}:
+All states are positions and velocities expressed in the local-vertical local-horizontal (Hill) frame of a circular reference orbit at an altitude of 400~km, with $x$ radial, $y$ along-track and $z$ cross-track. For separations of a few kilometres, the motion of a craft with thrust acceleration $u$ relative to that orbit obeys the Clohessy-Wiltshire equations~\cite{r8}:
 \begin{equation}
 \ddot{x} = 3n^2 x + 2n\dot{y} + u_x, \qquad \ddot{y} = -2n\dot{x} + u_y, \qquad \ddot{z} = -n^2 z + u_z .
 \end{equation}
-The mean motion is $n = 1.131\times10^{-3}$~rad/s, an orbital period of 5553~s. With the state $x = (r, v) \in \mathbb{R}^6$ and thrust held constant over a step of $\Delta t = 0.2$~s, the dynamics are exactly
+The mean motion is $n = 1.131\times10^{-3}$~rad/s, which corresponds to an orbital period of 5553~s. With the state $x = (r, v) \in \mathbb{R}^6$ and the thrust held constant over a step of $\Delta t = 0.2$~s, the dynamics are given exactly by
 \begin{equation}
 x_{k+1} = A_d\,x_k + B_d\,u_k, \qquad A_d = e^{A\,\Delta t}, \qquad B_d = \int_0^{\Delta t} e^{A\tau}\,d\tau\; B ,
 \end{equation}
-where $A_d$ is the closed-form Clohessy-Wiltshire transition matrix. The simulator, every Guard law, the controller's prediction and the supervisor's tools all use this one pair $(A_d, B_d)$. All separations stay under 2~km, where the linearisation holds. A flight lasts 900~s, 16\,\% of an orbit.
+where $A_d$ is the closed-form Clohessy-Wiltshire transition matrix. The simulator, every Guard law, the controller's prediction and the supervisor's tools all use this single pair $(A_d, B_d)$. All separations remain below 2~km, where the linearisation is valid. A flight lasts 900~s, or 16\,\% of an orbit.
 
-Two consequences shape the game. First, nothing is at rest: a craft with zero velocity in this frame drifts unless it sits on the reference orbit. The Lady of the pinned start, at rest 800~m radially from the Bandit, has moved 140~m after 300~s and 1.4~km by the end of the flight, without thrusting. Second, the radial and along-track axes are coupled, so a push along one axis bends into the other over a few hundred seconds. A supervisor that reasons in straight lines is wrong by tens of metres at the Lady.
+Two consequences of these dynamics shape the game. First, nothing stays at rest: a craft with zero velocity in this frame drifts unless it lies on the reference orbit. The Lady of the pinned start, initially at rest 800~m radially from the Bandit, has moved 140~m after 300~s and 1.4~km by the end of the flight, without any thrust. Second, the radial and along-track axes are coupled, so that a push along one axis bends into the other over a few hundred seconds. A supervisor that reasons in straight lines will be wrong by tens of metres by the time the Bandit reaches the Lady.
