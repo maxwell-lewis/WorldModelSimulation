@@ -20,6 +20,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -236,7 +237,97 @@ def fig_hindsight() -> None:
     save(fig, "live_hindsight")
 
 
+def _path_panel(ax, r: dict, title: str, t_show: float, mark_s: float | None = None,
+                mark_label: str = "", every_s: int = 60, label_dy: int = -34,
+                label_xy: tuple[float, float] | None = None) -> None:
+    """One flight in the Lady's frame (orbital plane): both paths, the closest Guard pass."""
+    n = min(int(t_show), len(r["bandit"]) - 1)
+    b, g = np.asarray(r["bandit"])[:n + 1], np.asarray(r["guard"])[:n + 1]
+    for xy, col, name in ((g, ORANGE, "Guard"), (b, BLUE, "Bandit")):
+        ax.plot(xy[:, 0], xy[:, 1], color=col, linewidth=2, solid_capstyle="round", label=name)
+        ax.plot(xy[every_s::every_s, 0], xy[every_s::every_s, 1], linestyle="none", marker="o",
+                markersize=4.5, markerfacecolor=col, markeredgecolor=SURFACE, markeredgewidth=1.2)
+        ax.plot(*xy[0, :2], marker="o", markersize=8, markerfacecolor=col,
+                markeredgecolor=SURFACE, markeredgewidth=2)
+        ax.annotate(f"{name} at 0 s", xy[0, :2], textcoords="offset points",
+                    xytext=(10, -3) if name == "Guard" else (8, -12), color=INK2, fontsize=8)
+    k = int(round(r["t_dBG_min_s"]))
+    if k <= n:
+        ax.add_patch(plt.Circle(g[k, :2], KEEP_OUT_M, facecolor=ORANGE, alpha=0.14, linewidth=0))
+        ax.add_patch(plt.Circle(g[k, :2], KEEP_OUT_M, fill=False, edgecolor=ORANGE, linewidth=1))
+        ax.plot([b[k, 0], g[k, 0]], [b[k, 1], g[k, 1]], color=INK2, linewidth=0.8)
+        text = f"closest Guard pass: {r['d_BG_min']:.0f} m at {k} s"
+        if label_xy is None:
+            ax.annotate(text, g[k, :2], textcoords="offset points", xytext=(0, label_dy),
+                        ha="center", color=INK, fontsize=8)
+        else:       # label parked in clear space, tied to the disc by a leader
+            ax.annotate(text, g[k, :2], xytext=label_xy, ha="left", va="center", color=INK,
+                        fontsize=8, arrowprops={"arrowstyle": "-", "color": INK2, "linewidth": 0.8,
+                                                "shrinkB": 12})
+    if mark_s is not None and mark_s <= n:
+        m = int(mark_s)
+        ax.plot(*g[m, :2], marker="s", markersize=7, markerfacecolor=SURFACE,
+                markeredgecolor=ORANGE, markeredgewidth=1.8)
+        ax.annotate(mark_label, g[m, :2], textcoords="offset points", xytext=(8, -14),
+                    color=INK2, fontsize=8)
+    ax.plot(0, 0, marker="o", markersize=8, markerfacecolor=SURFACE, markeredgecolor=INK,
+            markeredgewidth=2)
+    ax.annotate("Lady", (0, 0), textcoords="offset points", xytext=(8, 8), color=INK, fontsize=8)
+    end = (f"capture at {r['t_end_s']:.0f} s" if r["d_BL_min"] < 1.0
+           else f"closest to the Lady: {r['d_BL_min']:.0f} m at {r['t_dBL_min_s']:.0f} s")
+    ax.set_title(f"{title}\n{end}; path shown to {n} s, dots every {every_s} s", loc="left",
+                 fontsize=9.5, color=INK, pad=8)
+    ax.set_aspect("equal")
+    ax.set_ylabel("Along-track offset from the Lady, m")
+
+
+def fig_paths() -> None:
+    """Two flights on one law-change start, drawn in the Lady's frame (orbital plane)."""
+    f = OUT / "live_paths_traces.json"
+    if not f.exists():
+        return
+    flights = {r["notes"]: r for r in json.loads(f.read_text())}
+    panels = [("v1", "First edition: commits to the pass and meets the Guard at the Lady", -34),
+              ("v2", "Second edition: holds off while the Guard overshoots, then captures", 30)]
+    if any(k not in flights for k, _, _ in panels):
+        return
+    fig, axes = plt.subplots(2, 1, figsize=(7.2, 5.9), sharex=True, sharey=True)
+    for ax, (key, title, dy) in zip(axes, panels):
+        _path_panel(ax, flights[key], title, 340, mark_s=80, mark_label="law changes, 80 s",
+                    label_dy=dy)
+    axes[0].legend(loc="lower right", ncol=2)
+    axes[1].set_xlabel("Radial offset from the Lady, m")
+    fig.tight_layout()
+    save(fig, "live_paths")
+
+
+def fig_freeflight() -> None:
+    """The abstract's free-flight start, repeated on the pinned lqdg_hybrid start."""
+    f = OUT / "live_freeflight_traces.json"
+    if not f.exists():
+        return
+    flights = {r["key"]: r for r in json.loads(f.read_text())["flights"]}
+    panels = [("rest_default", "At rest, default settings", 720, (-1380, 70)),
+              ("matched_default", "Energy-matched start (1.81 m/s along-track), default settings",
+               790, (-1380, 250)),
+              ("rest_searched", "At rest, settings found by search", 240, (-1380, 50))]
+    fig, axes = plt.subplots(3, 1, figsize=(7.2, 8.0), sharex=True,
+                             gridspec_kw={"height_ratios": [560, 720, 520]})
+    for ax, (key, title, t_show, xy) in zip(axes, panels):
+        _path_panel(ax, flights[key], title, t_show, every_s=120 if t_show > 400 else 60,
+                    label_xy=xy)
+    axes[0].set_ylim(-440, 120)
+    axes[1].set_ylim(-440, 280)
+    axes[2].set_ylim(-440, 80)
+    axes[0].legend(loc="lower right", ncol=2)
+    axes[-1].set_xlabel("Radial offset from the Lady, m")
+    fig.tight_layout()
+    save(fig, "live_freeflight")
+
+
 if __name__ == "__main__":
+    fig_paths()
+    fig_freeflight()
     fig_hindsight()
     fig_lawchange()
     fig_feasible()

@@ -590,7 +590,9 @@ def main() -> None:
         calls = lambda r, tool: sum(t["tool"] == tool for t in r["tool_trace"])  # noqa: E731
         lines += ["", "## Tool use on hidden-Guard flights", "",
                   "`guard_fit` and `imagine` calls per flight, from the tool trace. `imagine` is "
-                  "capped at 4 per flight and can only be asked about a named known law.", "",
+                  "capped at 4 per flight. It forecasts against one of six learned Guard models, "
+                  "named in the briefing: `pd`, `lqdg`, `lqdg_defender`, `lqdg_hybrid`, and learned "
+                  "models of `sentinel` and `zem_dg`, the two laws no notes file describes.", "",
                   "| Arm | Flights | guard_fit calls, median (range) | Flights using imagine | "
                   "imagine calls | Feasible with imagine | Feasible without |",
                   "| --- | --- | --- | --- | --- | --- | --- |"]
@@ -604,6 +606,21 @@ def main() -> None:
                          f"{len(im)} | {sum(r['imagine_calls'] for r in im)} | "
                          f"{sum(r['feasible'] for r in im)}/{len(im)} | "
                          f"{sum(r['feasible'] for r in no)}/{len(no)} |")
+
+        # Which learned Guard model the pilots asked about, by the flight's Guard.
+        groups = (("is or becomes the Lady-racer (`sentinel`)", lambda s: "sentinel" in s),
+                  ("is or becomes the interceptor (`zem_dg`)", lambda s: "zem" in s),
+                  ("stays within the five known laws", lambda s: "sentinel" not in s and "zem" not in s))
+        every = [r for _, rs in blind_arms for r in rs]
+        models = ("pd", "lqdg", "lqdg_defender", "lqdg_hybrid", "sentinel", "zem_dg")
+        lines += ["", "`imagine` calls by the Guard model asked about, all hidden-Guard flights above.", "",
+                  "| The flight's Guard | Calls | " + " | ".join(models) + " |",
+                  "| --- | --- | " + " | ".join("---" for _ in models) + " |"]
+        for lab, pick in groups:
+            asked = [e.get("guard_model") for r in every if pick(r["scenario"])
+                     for e in (r.get("imagine_log") or [])]
+            lines.append(f"| {lab} | {len(asked)} | "
+                         + " | ".join(str(asked.count(m)) for m in models) + " |")
 
     out = ROOT / "results" / "LIVE_MODELS_REPORT.md"
     out.write_text("\n".join(lines) + "\n")

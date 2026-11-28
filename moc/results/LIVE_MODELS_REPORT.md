@@ -369,7 +369,7 @@ Router picks: tactician 0, tuner 0, geometer 14 of 14.
 
 ## Tool use on hidden-Guard flights
 
-`guard_fit` and `imagine` calls per flight, from the tool trace. `imagine` is capped at 4 per flight and can only be asked about a named known law.
+`guard_fit` and `imagine` calls per flight, from the tool trace. `imagine` is capped at 4 per flight. It forecasts against one of six learned Guard models, named in the briefing: `pd`, `lqdg`, `lqdg_defender`, `lqdg_hybrid`, and learned models of `sentinel` and `zem_dg`, the two laws no notes file describes.
 
 | Arm | Flights | guard_fit calls, median (range) | Flights using imagine | imagine calls | Feasible with imagine | Feasible without |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -381,3 +381,11 @@ Router picks: tactician 0, tuner 0, geometer 14 of 14.
 | Opus 5.5, blind, Guard in front | 3 | 2 (2-4) | 3 | 3 | 0/3 | 0/0 |
 | Opus 5.5 + universal notes v2, blind, Guard in front | 3 | 2 (1-3) | 0 | 0 | 0/0 | 1/3 |
 | All hidden-Guard flights | 106 | 2 (1-7) | 60 | 74 | 26/60 | 36/46 |
+
+`imagine` calls by the Guard model asked about, all hidden-Guard flights above.
+
+| The flight's Guard | Calls | pd | lqdg | lqdg_defender | lqdg_hybrid | sentinel | zem_dg |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| is or becomes the Lady-racer (`sentinel`) | 43 | 1 | 5 | 0 | 4 | 7 | 26 |
+| is or becomes the interceptor (`zem_dg`) | 21 | 0 | 4 | 2 | 1 | 8 | 6 |
+| stays within the five known laws | 10 | 1 | 4 | 5 | 0 | 0 | 0 |
