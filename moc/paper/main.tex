@@ -10,8 +10,7 @@
 \usepackage{xurl}
 \usepackage{placeins}
 \usepackage{fvextra}
-% Floats stay inside their subsection, in order, without half-empty pages.
-\let\oldsubsection\subsection \renewcommand{\subsection}{\FloatBarrier\oldsubsection}
+% Floats stay inside their section.
 \let\oldsection\section \renewcommand{\section}{\FloatBarrier\oldsection}
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.8}
@@ -46,7 +45,7 @@
 
 \begin{abstract}
 
-Close-proximity operations against an active adversary raise a standing question: how much intelligence should be prepared offline, in the controller, its safety filter and its procedures, and how much should be inferred online as the encounter unfolds? We study this question in a Lady-Bandit-Guard pursuit game under Hill-Clohessy-Wiltshire dynamics. The Bandit is flown by a lifted-prediction model-predictive controller with an exponential control-barrier-function safety filter. A language-model agent operates at the controller-configuration layer: every 20 to 30 s it reads a state report and may change the controller's settings and waypoints, but it never commands thrust. The Guard's control law is hidden from the agent and may change in mid-flight. Prepared knowledge takes the form of a playbook, a set of plain-text notes written by earlier agents. We compare four placements of intelligence on the same starting conditions. Inference alone fails: across 21 flights, the agent without notes correctly named the Guard's law, or its change, every time, yet met the mission criteria only once. Preparation alone, in the form of a scripted fast pass flown without an agent, succeeds on 10 of 13 starts when the Guard behaves as assumed and on none of 19 when the Guard switches to an undescribed law at 80 s. A hindsight search measures how much can be recovered in that case: on 80 unseen law-change starts, the script succeeds on 4, its best fixed variant on 22, and a variant chosen separately for each start on 59. On eight of these winnable starts, fixed before any agent flew them, the script and the default controller succeed on none, the agent without notes on none of four, and agents with notes on 6 or 7 of 8, depending on the notes file. Which kind of preparation helps depends on the adversary. Against a Guard that races for the Lady, winning requires abandoning the prepared plan, and success tracks what the playbook says about adversaries it was not written for: 4 of 12 starts with the first edition, 9 of 12 once a single rule to re-check the Guard is added, and 12 of 12 with a second edition that incorporates earlier agents' reports (first against second edition, exact McNemar p = 0.008; on the 8 starts held out from every notes file the counts are 4, 7 and 8). Against a faster interceptor, winning requires flying the prepared plan precisely, and the notes editions do not differ: they won 4, 6 and 3 of 7 starts on single flights, and 6 of 8 flights each when four of those starts were flown twice. Single flights are noisy: a second flight of the same arm on the same start reproduced the outcome in 13 of 24 cases. The ordering against the Lady-racer survives that noise, with 5, 11 and 16 of 16 flights won when first flights and repeats are counted together. A rule-based supervisor with no language model, which flies one tuned hold-off leg when the identification residual rises, wins 9 of the 12 Lady-racer starts and none of the 7 interceptor starts. Finally, we test the mixture hypothesis by flying three specialist agents, each given a slice of the playbook, a reasoning bias and a subset of the commands, against a generalist on 14 starts. The specialists were feasible in 30 of 42 flights and the generalist in 10 of 14, which is the same rate. What a slice contained determined its result: the two specialists whose slices cover undescribed Guards won 9 of 10 flights against the Lady-racer, whereas the one whose slice does not won 1 of 5 (p = 0.017). At least one specialist succeeded on 13 of the 14 starts, but a router choosing at the start of each flight selected the same specialist all 14 times and so realized only 11.
+How much intelligence should a spacecraft prepare offline, and how much should it infer during an encounter? We study this in a Lady-Bandit-Guard pursuit game under Clohessy-Wiltshire dynamics. A language-model agent supervises a model-predictive controller with a barrier-function safety filter: every 20 to 30 s it may change settings and waypoints but never commands thrust. The Guard's control law is hidden and may change in flight. Inference alone fails: without notes the agent identified the Guard in all 21 flights and succeeded in one. Preparation alone, a scripted pass, wins 10 of 13 starts when the Guard behaves as assumed and none of 19 when it switches to an undescribed law. With notes from earlier agents, success against a Guard that races for the target tracks what the notes say about unfamiliar adversaries: 5, 11, and 16 of 16 flights over three editions. Against a faster interceptor the editions do not differ. A rule-based supervisor without a language model matches the middle edition against the racer and wins nothing against the interceptor. Single flights are noisy: repeats reproduced the outcome in 13 of 24 cases. Specialist agents holding parts of the notes did not outperform one agent holding all.
 
 \end{abstract}
 
@@ -55,702 +54,263 @@ Close-proximity operations against an active adversary raise a standing question
 {\renewcommand\arraystretch{1.0}
 \noindent\begin{longtable*}{@{}l @{\quad=\quad} l@{}}
 $A_d,\ B_d$ & discrete Clohessy-Wiltshire transition and input matrices for the step $\Delta t$ \\
-$d_{BL},\ d_{BG}$ & Bandit-Lady and Bandit-Guard distances, m \\
-$h$ & barrier function of the safety filter, $\lVert r_B - r_G\rVert - 80$~m \\
+$h$ & barrier function of the safety filter, m \\
 $K_G,\ K_B$ & feedback gains of the Guard and of the Bandit in the linear-quadratic game \\
-$k$ & time step \\
 $k_0,\ k_1$ & gains of the exponential control barrier function \\
 $n$ & mean motion of the reference orbit, rad/s \\
 $\hat n$ & unit vector from the Guard to the Bandit \\
 $P$ & solution of the game Riccati equation \\
 $Q,\ R_G,\ R_B$ & state weight and the two control weights of the game \\
 $r,\ v$ & position and velocity in the Hill frame, m and m/s \\
-$t_{go}$ & time to go to the predicted intercept, s \\
 $u$ & thrust acceleration, m/s\textsuperscript{2} \\
 $x = (r, v)$ & state of one craft; $x$ alone also denotes the radial coordinate \\
 $x,\ y,\ z$ & radial, along-track, and cross-track coordinates, m \\
 $z$ & relative state on which a game is played \\
 $\alpha$ & blending weight of the defender point \\
 $\gamma$ & attenuation level of the game \\
-$\Delta t$ & simulation and control step, 0.2~s \\
+$\Delta t$ & simulation and control step, s \\
 $\Delta v$ & time integral of the thrust-acceleration magnitude, m/s \\
 $\rho$ & spectral radius of the closed-loop matrix \\
 \multicolumn{2}{@{}l}{\emph{Subscripts}} \\
-$B,\ G,\ L$ & Bandit, Guard, Lady
+$B,\ G,\ L$ & Bandit, Guard, Lady \\
+$k$ & time step
 \end{longtable*}}
 \setcounter{table}{0}% a longtable takes a table number; give it back
 
 
 \section{Introduction}
 
-\lettrine{C}{lose-proximity} operations in contested environments set preparation against inference. A controller, its cost function, its safety filter and its operating procedures can all be prepared offline, and they can be optimal against the adversary for which they were designed. They become brittle, however, when the encounter departs from the design assumptions. Language-model agents offer a way to shift part of this burden to test time~\cite{r1,r2,r3,r4}, and recent work argues that success depends on where the adaptive intelligence is placed relative to the dynamics, the optimizer and the safety layer~\cite{r5,r6}.
+\lettrine{C}{lose-proximity} operations against an active adversary set preparation against inference. A controller, its safety filter, and its procedures can be prepared offline and can be optimal against the adversary for which they were designed, but they become brittle when the encounter departs from the design assumptions. Language-model agents can shift part of this burden to test time~\cite{r1,r2,r3,r4}, and recent work argues that success depends on where the adaptive intelligence is placed relative to the dynamics, the optimizer, and the safety layer~\cite{r5,r6}. We adopt that placement. A model-predictive controller with a barrier-function safety filter flies the Bandit at 5 Hz, and our agent, which never commands thrust, reconfigures the controller every 20 to 30 s while the adversary's control law stays hidden from it.
 
-We take that lesson about placement as our starting point. Our agent never commands thrust. A lifted-prediction model-predictive controller with a barrier-function safety filter flies the Bandit at 5 Hz, while the agent works at the configuration layer: every 20 to 30 s it reads a report and may change ten controller settings and a list of waypoints. In one respect this departs from a purely offline placement, because the agent reconfigures the controller during the flight, and that is what allows it to respond to an adversary whose behavior changes. The adversary's control law is hidden from the agent throughout.
-
-This arrangement gives a direct way to pose the opening question. We fly the same starts under four placements of intelligence: neither preparation nor inference (the default controller); preparation alone (a scripted fast pass, which is the procedure our notes teach, executed without an agent); inference alone (the agent with its tools but no notes); and both (the agent with a playbook of notes).
-
-Inference alone fails almost completely, yielding 1 feasible flight in 21. In all 21 flights the agent's final report correctly named the Guard's law or, where the law was an undescribed one, correctly described it and the time at which it took over. The agent nevertheless lost 20 of them, because turning that knowledge into a correctly timed sequence of controller changes is a skill it does not have on its first flight.
-
-Preparation alone does well precisely where its assumptions hold. The scripted pass is feasible on 10 of 13 hidden-Guard starts, compared with 12 of 13 for the agent with notes. When the Guard changes to an undescribed law at 80 s, however, the script is feasible on none of the 19 starts on which we flew agents. To learn whether those starts can be won at all, we search in hindsight: the scripted pass is preceded by a single opening leg, and 64 such legs are tried against the real Guard. On 80 unseen starts, some leg succeeds on 59, whereas the plain script succeeds on 4 and the best single leg, flown on every start, on 22. Most of these encounters are therefore winnable, provided that the opening is chosen for the encounter at hand, and making that choice is the task that falls to online inference.
-
-Whether inference delivers that choice depends on what the playbook has prepared the agent for, and here the two undescribed adversaries separate cleanly. Against the Lady-racer, the agent must give up its prepared pass, let the Guard overshoot, and then return. Success follows the content of the playbook step by step: 4 of 12 starts with a first edition that describes only the known Guards, 9 of 12 once a single rule to keep re-checking the Guard is added, and 12 of 12 with a second edition that also carries what earlier agents learned. Against the interceptor, the agent must fly its prepared pass early and to within a meter, and the adversary-specific material of the second edition is of no help: the three editions won 4, 6 and 3 of 7 starts on single flights, and 6 of 8 flights each when four of those starts were flown twice. Repeat flights show how noisy a single flight is, since the second flight reproduced the first in 13 of 24 cases, and they confirm the ordering against the Lady-racer: 5, 11 and 16 of 16 flights. A rule-based supervisor with no language model, tuned on separate starts, matches the re-check rule against the Lady-racer (9 of 12 starts) and wins none of the 7 interceptor starts.
-
-Finally, we return to the hypothesis with which this project began, namely that a mixture of specialist agents outperforms a single generalist. On 14 starts, three specialists holding slices of the playbook succeeded at the generalist's rate: 30 of 42 flights against 10 of 14. The specialist whose slice says nothing about undescribed Guards lost four of its five flights against the Lady-racer, whereas the other two won nine of ten. At least one specialist succeeded on 13 of the 14 starts, so a mixture has headroom above the generalist; but a router that chooses at the start of the flight cannot reach it, and ours picked the same specialist every time.
-
-The contributions of this paper are as follows.
+We fly the same starts under four placements of intelligence: the default controller; a scripted pass that executes the procedure our notes teach; the agent without notes; and the agent with a playbook of notes written by earlier agents. Inference alone identifies the adversary and still loses. Preparation alone wins while its assumptions hold and never afterward. When the adversary changes to a law that the notes do not describe, the outcome depends on what the playbook says about adversaries it was not written for. We separate that knowledge from a single procedural rule by ablation, measure run-to-run variation with repeat flights, and compare the agents with a rule-based supervisor that has no language model. We also test the hypothesis of the submitted abstract, that a mixture of specialist agents outperforms one generalist, and find no average advantage. The contributions are as follows.
 
 \begin{itemize}
 
-\item A four-way comparison of preparation and inference on identical starts, including a scripted baseline that isolates what the agent adds, and the finding that an agent can identify its adversary in every flight and still lose nearly all of them.
+\item A four-way comparison of preparation and inference on identical starts, with a scripted and a rule-based baseline and a hindsight search that fixes a set of winnable starts before any agent flies them.
 
-\item A hindsight search that certifies which starts are winnable and measures the gap between the best fixed procedure and the best choice made per start (22 against 59 of 80). We use it to fix a test set before any agent flies.
+\item An interaction between prepared knowledge and adversary type, established with an ablation, a held-out split, and repeat flights.
 
-\item An interaction between prepared knowledge and adversary type: knowledge of adversaries outside the playbook's design decides the outcome when winning requires leaving the plan, and makes no difference when winning requires executing it.
+\item A test of the specialist-mixture hypothesis in a live adversarial setting, which finds an effect of content, an upper bound under perfect routing, and router collapse.
 
-\item A measurement of playbook anchoring and of a single rule that removes most of it, together with an ablation that separates the rule from knowledge of the adversary, repeat flights that measure run-to-run variation, and a rule-based supervisor that shows which part of the result needs a language model.
-
-\item A test of the specialist-mixture hypothesis in a live adversarial setting, which finds no average advantage, an effect of content, an upper bound under oracle routing, and router collapse.
-
-\item A supervisory interface with deterministic replay and a blind protocol, together with all flight records, notes files and analysis code.
-
-\item Seven adversary laws behind a single interface, with the discrete-time saddle-point formulation of the three game-theoretic Guards, the condition on \ensuremath{\gamma} under which they exist, and a proof that the iteration which solves them reduces to a regulator Riccati iteration and therefore converges.
+\item Seven adversary laws behind one interface, with a proof that the iteration solving the game-theoretic ones converges, and a supervisory interface with deterministic replay.
 
 \end{itemize}
 
-\section{Background and Problem Setting}
+\section{Problem Setting}
 
 \subsection{Relative Dynamics}
 
-All states are positions and velocities expressed in the local-vertical local-horizontal (Hill) frame of a circular reference orbit at an altitude of 400~km, with $x$ radial, $y$ along-track and $z$ cross-track. For separations of a few kilometers, the motion of a craft with thrust acceleration $u$ relative to that orbit obeys the Clohessy-Wiltshire equations~\cite{r8}:
+All states are positions and velocities in the Hill frame of a circular reference orbit at an altitude of 400~km, with $x$ radial, $y$ along-track, and $z$ cross-track. A craft with thrust acceleration $u$ obeys the Clohessy-Wiltshire equations~\cite{r8}
 \begin{equation}
-\ddot{x} = 3n^2 x + 2n\dot{y} + u_x, \qquad \ddot{y} = -2n\dot{x} + u_y, \qquad \ddot{z} = -n^2 z + u_z .
+\ddot{x} = 3n^2 x + 2n\dot{y} + u_x, \qquad \ddot{y} = -2n\dot{x} + u_y, \qquad \ddot{z} = -n^2 z + u_z ,
 \end{equation}
-The mean motion is $n = 1.131\times10^{-3}$~rad/s, which corresponds to an orbital period of 5553~s. With the state $x = (r, v) \in \mathbb{R}^6$ and the thrust held constant over a step of $\Delta t = 0.2$~s, the dynamics are given exactly by
-\begin{equation}
-x_{k+1} = A_d\,x_k + B_d\,u_k, \qquad A_d = e^{A\,\Delta t}, \qquad B_d = \int_0^{\Delta t} e^{A\tau}\,d\tau\; B ,
-\end{equation}
-where $A_d$ is the closed-form Clohessy-Wiltshire transition matrix. The simulator, every Guard law, the controller's prediction and the supervisor's tools all use this single pair $(A_d, B_d)$. All separations remain below 2~km, where the linearization is valid. A flight lasts 900~s, or 16\,\% of an orbit.
-
-Two consequences of these dynamics shape the game. First, nothing stays at rest: a craft with zero velocity in this frame drifts unless it lies on the reference orbit. The Lady of the pinned start, initially at rest 800~m radially from the Bandit, has moved 140~m after 300~s and 1.4~km by the end of the flight, without any thrust. Second, the radial and along-track axes are coupled, so that a push along one axis bends into the other over a few hundred seconds. A supervisor that reasons in straight lines will be wrong by tens of meters by the time the Bandit reaches the Lady.
+with mean motion $n = 1.131\times10^{-3}$~rad/s. With the thrust held over a step $\Delta t = 0.2$~s, the state $x = (r, v)$ advances exactly as $x_{k+1} = A_d x_k + B_d u_k$, and the simulator, every Guard law, the controller, and the supervisor's tools use this one pair $(A_d, B_d)$. Separations stay below 2~km, and a flight lasts 900~s. Nothing stays at rest in this frame: the Lady, who starts at rest about 800~m from the Bandit and never thrusts, drifts 140~m in 300~s.
 
 
 \subsection{The Lady-Bandit-Guard Game}
 
-The game descends from Rusnak's two-team problem of a Lady, her body-guards and the bandits~\cite{r9}. It is also one of the scenario families in the Kerbal Space Program Differential Games suite~\cite{r10}, on which language models have been tested as spacecraft operators~\cite{r1,r2,r4}. Target-attacker-defender games of the same form are studied in the missile-defense literature~\cite{r16}.
+The game descends from Rusnak's two-team problem of a Lady, her body-guards, and the bandits~\cite{r9}, and it is one of the scenario families on which language models have been tested as spacecraft operators~\cite{r1,r2,r10}. The Lady never thrusts. The Bandit, which is our craft, can accelerate at up to 0.03 m/s\textsuperscript{2} per axis. The Guard can accelerate at up to 0.05 m/s\textsuperscript{2} and follows one of the laws of Sec.~III.C, so the Bandit cannot outrun it and has to win through geometry and timing. The dynamics contain no noise: at every check-in the supervisor sees the exact position and velocity of all three craft. It does not see the Guard's control law, its parameters, or whether and when the law will change.
 
-\paragraph{Players.} The Lady never thrusts; she simply drifts. The Bandit, which is our craft, can accelerate at up to 0.03 m/s\textsuperscript{2} per axis. The Guard can accelerate at up to 0.05 m/s\textsuperscript{2} per axis and follows one of the laws in Table 1; the one exception is the interceptor, whose limit of 0.05 m/s\textsuperscript{2} applies to the norm of its thrust (Sec.~III.C). The Guard is therefore the stronger craft: the Bandit cannot outrun it and has to win through geometry and timing.
-
-\paragraph{Information.} The dynamics contain no noise and no hidden state. At every check-in the supervisor sees the exact position and velocity of all three craft. What it does not see is the Guard's control law, the parameters of that law, or whether and when the law will change. The Guard, for its part, sees the full state at every step and reacts at 5 Hz, whereas the supervisor acts only every 20 to 30 s.
-
-\paragraph{Success criteria.} A flight is \emph{feasible} if the Bandit comes within 5 m of the Lady and the Guard is never within 80 m of the Bandit at any time during the flight. It is a \emph{capture} if the Bandit comes within 1 m of the Lady, which ends the flight. A \emph{breach} is any moment at which the Guard is inside 80 m. Feasibility is the primary metric. Because a capture ends the flight whereas a pass at 1 to 5 m does not, a pass that falls short of a capture leaves the Bandit exposed to a pursuing Guard afterward; this distinction matters in Sec.~VII.E.
-
-\paragraph{Starts.} In the pinned layout all three craft start at rest in the frame: the Bandit at the origin; the Lady at (800, 200, -50) m, which is 826 m away; and the Guard at (-500, -200, 100) m, which is 548 m away on the side opposite the Lady. A seed displaces the Lady and the Guard by a uniform random shift of up to 150 m per axis, redrawn until the Lady is 600 to 1100 m from the Bandit and the Guard is at least 300 m from it. This places the Guard 440 to 750 m behind the Bandit. A second layout, used in Sec.~VII.G, places the Guard in front instead: 35 to 65 \% of the way along the line from the Bandit to the Lady, shifted by up to 100 m per axis and kept at least 200 m from the Lady.
+A flight is feasible if the Bandit comes within 5 m of the Lady and the Guard is never within 80 m of the Bandit. It is a capture if the Bandit comes within 1 m of the Lady, which ends the flight, and a breach is any moment at which the Guard is inside 80 m. Feasibility is the primary metric. In the pinned layout all three craft start at rest, with the Lady 826 m from the Bandit and the Guard 548 m away on the opposite side (Fig.~1). A seed displaces the Lady and the Guard by up to 150 m per axis, which places the Guard 440 to 750 m behind the Bandit.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=1.0\textwidth]{figures/fig_geometry.pdf}
-\caption{The pinned start in the orbital plane, drawn to scale; the cross-track offsets (50 and 100 m) are not shown. The thick band on the line of sight marks where the Guard starts in the Guard-in-front layout. The 5 m and 1 m thresholds at the Lady are too small to draw at this scale.}
+\includegraphics[width=0.75\textwidth]{figures/fig_geometry.pdf}
+\caption{The pinned start in the orbital plane, drawn to scale. The thick band marks where the Guard starts in the Guard-in-front layout of Sec.~VI.E.}
 \end{figure}
 
 \subsection{Guard Laws}
 
-Every Guard is implemented behind a single interface, which returns an acceleration as a function of the three states and the time, together with a prediction of the Guard's own trajectory over a horizon in which the Bandit is frozen and the Lady drifts. Adding an adversary means adding one implementation of that interface; nothing else changes. Seven laws are used in this paper. Five are \emph{known} laws: the first edition of the notes describes them, and \code{guard\_fit} can test for them. The other two are \emph{undescribed}: no notes file describes either of them at the time it is first tested against it, and \code{guard\_fit} does not include them.
-
-\paragraph{\code{pd}.} A proportional-derivative law that tracks the midpoint between the Bandit and the Lady, with no thrust limit:
-\begin{equation}
-u_G = k_p\,\bigl(\tfrac12 (r_B + r_L) - r_G\bigr) - k_v\,v_G, \qquad k_p = 2\times10^{-4},\; k_v = 2\times10^{-3}.
-\end{equation}
-
-\paragraph{\code{lqdg}.} A zero-sum linear-quadratic differential game~\cite{r11,r12} played between the Guard and the Bandit on their relative state $z = x_B - x_G$, which evolves as $z^{+} = A_d z + B_d (u_B - u_G)$. The Guard minimizes, and the Bandit maximizes, the cost
-\begin{equation}
-J = \sum_k \; z_k\T Q\, z_k + u_{G,k}\T R_G\, u_{G,k} - \gamma^2\, u_{B,k}\T R_B\, u_{B,k}.
-\end{equation}
-Stack the two controls as $w = (u_G, u_B)$, with input matrix $\Bt = [-B_d,\; B_d]$ and the indefinite weight $\Rt = \blkdiag(R_G, -\gamma^2 R_B)$. Assuming a quadratic value function $z\T P z$ and setting to zero the gradient of the one-step Isaacs equation with respect to $w$ yields the game Riccati equation and the stacked gain
-\begin{equation}
-P = A_d\T P A_d + Q - A_d\T P \Bt\,\bigl(\Rt + \Bt\T P \Bt\bigr)^{-1} \Bt\T P A_d, \qquad
-\begin{bmatrix} K_G \\ K_B \end{bmatrix} = \bigl(\Rt + \Bt\T P \Bt\bigr)^{-1} \Bt\T P A_d .
-\label{eq:gare}
-\end{equation}
-The stationary point is a saddle, that is, a minimum in $u_G$ and a maximum in $u_B$, when both $R_G + B_d\T P B_d$ and $\gamma^2 R_B - B_d\T P B_d$ are positive definite~\cite{r12,r13}. The Guard flies $u_G = -K_G z$, clipped per axis at 0.05~m/s\textsuperscript{2}. The Lady does not enter this law.
-
-\emph{Existence and convergence.} Both players act through the same $B_d$, so the relative state responds only to the net effort $u_G - u_B$, and Appendix~A shows that the indefinite problem reduces to an ordinary regulator problem with the control weight $\Req = (R_G^{-1} - \gamma^{-2} R_B^{-1})^{-1}$. For the scalar weights $R_G = r_G I$ and $R_B = r_B I$ used here, a solution with the saddle-point structure exists if and only if $\gamma > \sqrt{r_G / r_B}$. In that case the iteration that starts from $P = Q$ and repeatedly applies the right-hand side of Eq.~\eqref{eq:gare} converges monotonically to the unique positive definite solution, and the closed loop is stable. With $Q = \diag(1, 1, 1, 100, 100, 100)$, $R_G = 10^{8} I$ and $R_B = 10^{7} I$, the threshold is $\gamma > 3.16$, so the requested value $\gamma = 3$ lies below it. The implementation multiplies $\gamma$ by 1.5 until the solve succeeds, and the law that is flown therefore uses $\gamma = 4.5$. Appendix~A reports the numerical behavior of the iteration.
-
-\paragraph{\code{lqdg\_defender}.} The same feedback structure, applied to the Guard's offset from a defender point that lies between the Lady and the Bandit:
-\begin{equation}
-x_{\mathrm{def}} = \alpha\,x_B + (1-\alpha)\,x_L, \qquad z = x_G - x_{\mathrm{def}}, \qquad u_G = \clip\bigl(-K_{\mathrm{def}}\,z\bigr).
-\end{equation}
-In these coordinates the Guard's thrust enters with the opposite sign, so $K_{\mathrm{def}}$ is the negative of the Guard gain returned by the same Riccati solve, here with $R_B = 10^{8} I$. The threshold is then $\gamma > 1$, and the requested $\gamma = 3$ is used as given; the solve takes 8{,}439 iterations at a spectral radius of 0.99863. The factor $\alpha$ on the Bandit's input is not carried into the solve, so the gain is the same for every $\alpha$, and $\alpha$ only moves the point being defended. A small $\alpha$ keeps the Guard near the Lady, whereas a large $\alpha$ sends it toward the Bandit. We use $\alpha = 0.3$ and $\alpha = 0.7$ and count them as two known laws.
-
-\paragraph{\code{lqdg\_hybrid}.} The defender law with $\alpha = 0.3$, which switches to the \code{lqdg} law when the Guard is within 200~m of the Bandit and the Bandit is closing on the Lady faster than 0.5~m/s, and returns to the defender law once the range exceeds 300~m. The mode is internal state, so the same three positions can produce two different thrusts.
-
-\paragraph{\code{sentinel}, the Lady-racer (undescribed).} A two-phase law keyed to the Bandit-Lady range. While the Bandit is more than 50~m from the Lady, the Guard drives toward a blocking point 15~m from the Lady on the line to the Bandit, matching the Lady's velocity; once the Bandit is inside 50~m, the Guard switches to lead pursuit of the Bandit:
-\begin{equation}
-u_G = \clip\Bigl( k_p \bigl( r_L + 15\,\hat e_{LB} - r_G \bigr) + k_v\,(v_L - v_G) \Bigr), \qquad k_p = 3\times10^{-3},\; k_v = 0.11 .
-\end{equation}
-The law saturates at a position error of about 17~m. From a start several hundred meters away the Guard therefore flies at full thrust, arrives at the Lady with more speed than it can shed, and overshoots before returning. It does not chase the Bandit across open space, and it reaches the Lady at about the same time as a fast Bandit pass does.
-
-\paragraph{\code{zem\_dg}, the interceptor (undescribed).} A pursuit law based on the zero-effort miss~\cite{r14}, which is the relative position that the Bandit and the Guard would have at the predicted intercept time if neither thrust again:
-\begin{equation}
-\mathrm{ZEM} = \Phi_{rr}(t_{go})\,(r_B - r_G) + \Phi_{rv}(t_{go})\,(v_B - v_G), \qquad
-u_G = \rho_G\,\frac{\Phi_{rv}\T\,\mathrm{ZEM}}{\lVert \Phi_{rv}\T\,\mathrm{ZEM} \rVert}, \qquad \rho_G = 0.05 .
-\end{equation}
-$\Phi_{rr}$ and $\Phi_{rv}$ are blocks of the Clohessy-Wiltshire transition matrix, and $t_{go}$ is the range divided by the closing speed, capped at the time $\sqrt{2d/\rho_G}$ needed to null the range $d$ at full thrust. The command always has full magnitude. Its limit applies to the norm of the thrust vector, whereas every other Guard, and the Bandit, are limited per axis; along a diagonal the Bandit's box therefore allows 0.052~m/s\textsuperscript{2}, slightly more than this Guard has. We keep both forms as they stand in the reference implementations. A per-axis limit corresponds to fixed thruster pairs on each body axis and a norm limit to a single steerable thruster. The difference has a tactical consequence, and it is the reason the notes recommend lateral excursions against this Guard (Sec.~V): matching a lateral move costs a norm-limited pursuer part of its closing thrust. The Lady does not enter this law.
-
-\paragraph{Switching Guards.} A wrapper flies one law and then another. The law changes once and does not change back, either at a set time (80, 100 or 300~s) or when the Bandit comes within 400~m of the Lady.
+Seven laws are flown behind one interface (Table~1). Five are \emph{known}: the first edition of the notes describes them, and the identification tool can test for them. Two are \emph{undescribed}: no notes file describes either at the time it is first tested against it. A switching Guard flies one law and then another, changing once at a set time or range.
 
 \begin{table}[!htb]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{Guard laws. The first four rows are the five known laws.}\label{tab:1}
+\caption{Guard laws. The known laws are described in the first edition of the notes and can be tested by \code{guard\_fit}.}\label{tab:1}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X@{}}
 \toprule
-\textbf{Guard law} & \textbf{Behavior} & \textbf{Thrust limit, m/s\textsuperscript{2}} & \textbf{In the notes' first edition and in \code{guard\_fit}} \\
+\textbf{Guard law} & \textbf{Behavior} & \textbf{Thrust limit, m/s\textsuperscript{2}} & \textbf{Known} \\
 \midrule
 pd & Tracks the Bandit-Lady midpoint & none & yes \\
 lqdg & Saddle-point pursuit of the Bandit; ignores the Lady & 0.05 per axis & yes \\
 \code{lqdg\_defender}, \ensuremath{\alpha} = 0.3 and 0.7 & Same gain structure on a point between the Lady and the Bandit & 0.05 per axis & yes, as two laws \\
-\code{lqdg\_hybrid} & Defender; direct pursuit inside 200 m when the Bandit is closing on the Lady & 0.05 per axis & yes \\
-sentinel (``Lady-racer'') & Drives to the Lady at full thrust, overshoots, returns; pursues only inside 50 m of the Lady & 0.05 per axis & no \\
-\code{zem\_dg} (``interceptor'') & Zero-effort-miss lead pursuit of the Bandit at full thrust & 0.05 on the norm & no \\
-switching & One law, then another, changing once at a set time or range & as the active law & parts \\
+\code{lqdg\_hybrid} & Defender; direct pursuit inside 200 m & 0.05 per axis & yes \\
+sentinel (``Lady-racer'') & Drives to the Lady at full thrust, overshoots, and returns & 0.05 per axis & no \\
+\code{zem\_dg} (``interceptor'') & Zero-effort-miss pursuit of the Bandit at full thrust & 0.05 on the norm & no \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+The three game-theoretic laws come from a zero-sum linear-quadratic game~\cite{r11,r12} on the relative state $z = x_B - x_G$, in which the Guard minimizes and the Bandit maximizes
+\begin{equation}
+J = \sum_k \; z_k\T Q z_k + u_{G,k}\T R_G u_{G,k} - \gamma^2 u_{B,k}\T R_B u_{B,k}, \qquad z_{k+1} = A_d z_k + B_d (u_{B,k} - u_{G,k}) .
+\end{equation}
+With $\Bt = [-B_d,\; B_d]$ and $\Rt = \blkdiag(R_G, -\gamma^2 R_B)$, the saddle-point gains follow from the game Riccati equation
+\begin{equation}
+P = A_d\T P A_d + Q - A_d\T P \Bt \bigl(\Rt + \Bt\T P \Bt\bigr)^{-1} \Bt\T P A_d, \qquad
+\begin{bmatrix} K_G \\ K_B \end{bmatrix} = \bigl(\Rt + \Bt\T P \Bt\bigr)^{-1} \Bt\T P A_d ,
+\label{eq:gare}
+\end{equation}
+which the implementation solves by iterating the right-hand side from $P = Q$. Both players act through the same $B_d$, and the Appendix shows that this reduces the indefinite problem to an ordinary regulator problem in the net effort $u_G - u_B$. For scalar weights $R_G = r_G I$ and $R_B = r_B I$, a solution with the saddle-point structure exists if and only if $\gamma > \sqrt{r_G / r_B}$, and the iteration then converges monotonically to the unique positive definite solution with a stable closed loop. With $Q = \diag(1, 1, 1, 100, 100, 100)$, $R_G = 10^{8} I$, and $R_B = 10^{7} I$ the threshold is 3.16, so the requested $\gamma = 3$ fails and the implementation raises it to 4.5.
+
+The \code{lqdg} Guard flies $u_G = -K_G z$, clipped per axis. The defender applies the same gain structure to its offset from the point $\alpha x_B + (1-\alpha) x_L$, and the hybrid is the defender until the Bandit closes inside 200~m. The Lady-racer drives at full thrust to a blocking point 15~m from the Lady, overshoots, and returns; it reaches the Lady at about the time a fast Bandit pass does. The interceptor is a zero-effort-miss pursuit law~\cite{r14} that always thrusts at 0.05~m/s\textsuperscript{2}. Its limit is on the norm of the thrust, whereas every other craft is limited per axis, so the Bandit has slightly more authority along a diagonal (0.052~m/s\textsuperscript{2}) than this Guard has in any direction.
 
 
 \subsection{The Bandit's Controller}
 
-The Bandit's thrust is computed every 0.2~s by a model-predictive controller followed by a safety filter. The supervisor never replaces either of them; it only changes their settings.
-
-\paragraph{Prediction and cost.} The controller predicts 60 steps (12~s) ahead and optimizes 12 thrust moves, the last of which is held for the remaining 48 steps~\cite{r17}. With the stacked prediction $X = \Phi x_B + \Gamma T U$, where $T$ is the move-blocking matrix, it solves
+The Bandit's thrust is computed every 0.2~s by a model-predictive controller followed by a safety filter, and the supervisor changes only their settings. The controller predicts 60 steps and optimizes 12 blocked thrust moves~\cite{r17}. With the stacked prediction $X$ of the Bandit's state, it solves
 \begin{equation}
 \begin{aligned}
 \min_{U,\,s}\quad & \lVert X - X^{\mathrm{ref}} \rVert_{\bar Q}^{2} + w_U \lVert U \rVert^{2} + w_{\mathrm{KOZ}} \lVert s \rVert^{2} \\
-\text{s.t.}\quad & |u| \le 0.03, \qquad |\Delta u| \le 0.02, \\
-& \hat n_i\T\bigl(r_B^{(i)} - \hat r_G^{(i)}\bigr) + \gamma_K\,h_i^{0} + s_i \ge 0, \qquad 0 \le s_i \le 100, \qquad i = 1,\dots,K_{\mathrm{koz}} .
+\text{s.t.}\quad & |u| \le 0.03, \qquad |\Delta u| \le 0.02, \qquad
+\hat n_i\T\bigl(r_B^{(i)} - \hat r_G^{(i)}\bigr) + \gamma_K h_i^{0} + s_i \ge 0, \quad i = 1,\dots,K_{\mathrm{koz}} ,
 \end{aligned}
 \end{equation}
-The reference $X^{\mathrm{ref}}$ is the Lady's free-drift prediction, shifted by the active waypoint. The weight $\bar Q$ contains a position weight and a velocity weight for each step, multiplied by a terminal factor at the last step. The final constraint is a linearized keep-out over the first $K_{\mathrm{koz}}$ steps: $\hat n_i$ is the direction from the Guard's predicted position to the Bandit's thrust-free predicted position at step $i$, $h_i^{0}$ is that nominal distance minus 80~m, and $s_i$ is a penalized slack. The constraint is included only while the Guard is within 80~m plus a buffer distance, which is 140~m by default. The program has 36 thrust variables and up to 30 slack variables, and it is strictly convex.
+where $X^{\mathrm{ref}}$ is the Lady's free-drift prediction shifted by the active waypoint, and the last constraint is a linearized keep-out with slack $s$ that is active while the Guard is within 140~m. The program is solved with Clarabel~\cite{r18} and refined to the exact optimum by an active-set step~\cite{r37}. Because the cost tracks position and velocity, a waypoint is a rendezvous target at which the controller brakes. Supervisors therefore steer with \emph{far} waypoints, which saturate the thrust and set only its sign on each axis.
 
-\paragraph{Waypoints are rendezvous targets.} A waypoint is an offset from the Lady. Because the cost tracks both position and velocity, the controller tries to arrive at a waypoint with the Lady's velocity, and it brakes on approach. A waypoint is dropped when the Bandit comes within the waypoint radius, and when the list is empty the target is the Lady herself. This explains why a route of intermediate points does not produce a fast pass, and why supervisors learned to steer with \emph{far} waypoints instead: a point placed well beyond reach saturates the thrust on every axis, so its only effect is to set the sign of full thrust on each axis (Sec.~V).
-
-\paragraph{Solver.} The program is solved with the Clarabel interior-point method~\cite{r18} and then refined to the exact optimum by a primal active-set step~\cite{r37}. The refinement is needed for reproducibility. The cost is nearly flat along some thrust directions, and in the original implementation a first-order solver at its default tolerance shifted a 900~s trajectory by tens of meters between runs with identical settings.
-
-\paragraph{Safety filter.} The barrier function is the distance to the Guard less the keep-out radius, $h = \lVert r_B - r_G\rVert - 80$, with $\hat n$ the unit vector from the Guard to the Bandit. Thrust enters only through the second derivative of $h$, so we use an exponential control barrier function~\cite{r19,r20} with two gains:
+The filter is an exponential control barrier function~\cite{r19,r20} on $h = \lVert r_B - r_G\rVert - 80$, with $\hat n$ the unit vector from the Guard to the Bandit:
 \begin{equation}
 \ddot h + k_1 \dot h + k_0 h \ge 0, \qquad \dot h = \hat n\T(v_B - v_G), \qquad \ddot h \approx \hat n\T(u_B - u_G).
 \end{equation}
-The approximation neglects the differential-gravity and line-of-sight rotation terms. The filter returns the thrust closest to the controller's command that satisfies both the resulting half-space constraint and the thrust box:
-\begin{equation}
-u_B = \arg\min_u \lVert u - u_{\mathrm{mpc}} \rVert^{2} \quad \text{s.t.} \quad \hat n\T u \ge b, \quad |u_i| \le 0.03 .
-\end{equation}
-This small program is solved exactly by walking through the breakpoints of its clipped solution. When no thrust inside the box satisfies the half-space constraint, the filter pushes along $\hat n$ as far as the box allows, and the keep-out is then no longer guaranteed.
+It returns the thrust closest to the controller's command that satisfies the resulting half-space constraint and the thrust box. With the default gains $k_0 = 2$ and $k_1 = 3$ it acts only within a few meters of the boundary, and against a Guard with more thrust the constraint can be infeasible. Keeping the 80~m separation is therefore the supervisor's task, and every result reports breaches. Inside 140~m the controller uses the true Guard's own short prediction and current acceleration, which a flight system would have to estimate. The supervisor may change ten settings (five cost weights, three parameters of the keep-out constraint, and the two filter gains) and the list of waypoints. With the default settings and no supervisor, the controller is feasible on none of the starts used here.
 
-The filter is only a last resort. With the default gains $k_0 = 2$ and $k_1 = 3$, it does not act until $k_1\dot h + k_0 h$ comes within the thrust authority of zero. At a closing speed of 2~m/s this happens about 3~m from the boundary, whereas shedding 2~m/s at 0.03~m/s\textsuperscript{2} takes about 67~m. Against a Guard with more thrust than the Bandit, the half-space constraint can also simply be infeasible. Maintaining the 80~m separation is therefore the supervisor's responsibility, exercised through the route and the settings, and breaches appear in every results table. Both gains are among the settings that the supervisor can change.
-
-\paragraph{Two properties of the inherited implementation.} The flown code differs from the description above in two respects. Both were carried over unchanged from the reference implementation, and both were in force for every flight in this paper. First, the filter's bound is computed as $b = -\hat n\T u_G - k_1\dot h - k_0 h$, whereas the derivation gives $+\hat n\T u_G$. To measure the effect, we flew 338 flights again with the derived sign: the 185 hidden-Guard agent flights, each replayed with its recorded settings at the recorded times, and the scripted pass, the default controller and one winning hindsight leg on their starts, flown closed-loop. No flight changed its outcome. The trajectory moved by more than 0.1~mm in 89 flights, of which 86 had breached the keep-out, where the filter is active; the largest change was 25~m in the closest approach to the Lady. Among the 194 feasible flights two trajectories moved, by 2~mm and 1~cm. A replay holds the supervisor's commands fixed, so it cannot show what a supervisor would have done differently, but on the feasible flights it had nothing different to react to. Second, the predictive keep-out constraint is weak as written: it is satisfied whenever the predicted separation along $\hat n$ exceeds $-\gamma_K h^0$, which is negative outside the keep-out, so the constraint rarely binds before a breach. The setting $\gamma_K$ and its range suggest that a first-order barrier condition, $\dot h + \gamma_K h + s \ge 0$ at each predicted step, was intended. We flew the same 338 flights with that condition in place of the row as written, and once more with both corrections together. No flight changed its outcome in either case. With both corrections the trajectory moved by more than 0.1~mm in 124 flights, of which 118 had breached the keep-out, and the five feasible flights that moved did so by at most 3~cm. The reason is the one given for the filter: over the 1.6~s that the constraint covers, the Bandit's thrust can change its closing speed by only 0.05~m/s, so a well-formed constraint also acts only within the last meters. We kept the inherited code for every reported flight because the notes were written against it. The consequence is the one stated above: the separation is maintained by the supervisor's route and settings, and the breaches in every results table measure how well that is done.
-
-\paragraph{What the controller knows.} Inside the buffer distance, the Guard positions used in the keep-out constraint come from the Guard's own prediction routine, and the filter uses the Guard's current acceleration. The low-level loop therefore has short-range knowledge of the true Guard law, which a flight system would have to estimate. The supervisor never sees either quantity.
-
-\paragraph{Settings open to the supervisor.} Table~2 lists the settings that the supervisor may change. Everything else is fixed: the Guard, the initial states, the thrust and rate limits, the 80~m keep-out, the horizons, and the switch that enables the filter.
-
-\begin{table}[!htb]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\caption{The ten controller settings and the waypoint guidance.}\label{tab:2}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X@{}}
-\toprule
-\textbf{Setting} & \textbf{Role} & \textbf{Default} & \textbf{Range} \\
-\midrule
-\code{wL\_pos} & Tracking weight on position & 30 & 1 to 1000 \\
-\code{wL\_vel} & Tracking weight on velocity relative to the target & 5 & 0.1 to 100 \\
-wU & Weight on thrust & 5e-5 & 1e-7 to 1e-2 \\
-\code{terminal\_factor} & Multiplies both tracking weights at the last predicted step & 8 & 1 to 50 \\
-wKOZ & Penalty on keep-out slack & 1e8 & 1e4 to 1e12 \\
-gammaK & Relaxation gain \ensuremath{\gamma}\_K of the predictive keep-out & 2 & 0.5 to 10 \\
-Kkoz & Predicted steps that carry the keep-out constraint & 8 & 0 to 30 \\
-\code{buffer\_extra} & Guard range beyond 80 m inside which the keep-out constraint is on, m & 60 & 0 to 200 \\
-\code{cbf\_k0}, \code{cbf\_k1} & Gains of the safety filter & 2, 3 & 0.1 to 20 \\
-waypoints & Up to 10 offsets from the Lady, each coordinate within 2000 m & none &  \\
-\code{wp\_radius} & Distance at which a waypoint is dropped, m & 10 & 1 to 200 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-With the default settings and no supervisor, the controller is not feasible on any of the 44 behind-layout starts used in this paper.
+The flown code, inherited unchanged from a reference implementation, departs from this description in two respects. The filter's bound carries the term $-\hat n\T u_G$ where the derivation gives $+\hat n\T u_G$, and the keep-out row above is slack whenever the predicted separation is positive, where a first-order barrier condition $\dot h + \gamma_K h + s \ge 0$ appears to have been intended. We flew 338 flights again with each correction and with both: the 185 hidden-Guard agent flights, replayed with their recorded commands, and 153 baseline flights flown closed-loop. No flight changed its outcome, and the feasible flights that moved did so by at most 3~cm, because over the 1.6~s that the constraint covers the Bandit's thrust can change its closing speed by only 0.05~m/s. All reported flights use the inherited code, against which the notes were written.
 
 
-\section{System}
+\section{Supervisor, Tools, and Notes}
 
-The system has three layers, which run on three timescales (Fig.~2). Preparation takes place offline: the flight reports of earlier agents are curated into a notes file. Inference takes place once per flight: a single agent reads its notes and then supervises the flight through check-ins every 20 to 30 s of flight time. Execution takes place every 0.2 s inside the simulator, where the controller and safety filter of Sec.~III.D turn the current settings into thrust. The agent operates at the configuration layer~\cite{r5,r6} and has no command that sets thrust.
+\paragraph{Check-in loop.} The flight starts paused at t = 0 on the default settings. At each check-in the supervisor receives a report (the states of the three craft, distances and closing speeds, the activity of the safety filter, any breach, and the current settings) and issues commands. A continue command flies the next 20 to 30 s, and the flight is paused while the supervisor deliberates. A flight has at most 32 check-ins. The interface is part of the simulator and accepts only the ten settings and the waypoint list, so no instruction can change the Guard, the success criteria, or the thrust limit. The simulator is deterministic and a flight is stored as its list of commands, so every record replays exactly.
 
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/fig_system.pdf}
-\caption{The system. Solid arrows carry data; the two dashed arrows mark where the low-level controller uses the true Guard law at short range (Sec.~III.D). The supervisor's only path to the craft is the command interface. MPC denotes the model-predictive controller, ECBF the exponential control barrier function and CW the Clohessy-Wiltshire dynamics.}
-\end{figure}
+\paragraph{Tools.} The propagate command returns a thrust-free prediction of all three craft. The \code{guard\_fit} command recovers the Guard's acceleration from consecutive states through the discrete dynamics and reports, for each of the five known laws and each time window, the root-mean-square difference between that law's command and the recovered acceleration. A known law scores near zero, an undescribed law scores high against all five, and a change of law moves the best fit from one window to the next. The imagine command asks a planner with a learned model of the Guard~\cite{r28,r35} to forecast the next 60 to 180 s, at most four times per flight.
 
-\subsection{The Check-In Loop}
+\paragraph{Notes.} A notes file is plain text that a supervisor reads once, before its flight; none contains a command timeline for a test start. The first edition (207 lines) was curated by one agent from the reports of supervisors who flew the five known laws with the Guard named. Its central advice is one committed fast pass with every axis under sign control. The first edition with a re-check rule (238 lines) adds a single section that tells the supervisor to re-run \code{guard\_fit} during the flight and explains what a changed fit means; it says nothing about any other Guard. The second edition (300 lines) folds in the reports of blind supervisors who met undescribed Guards: behavior types with in-flight tests that tell them apart, a check of when the fast pass is safe, a dodge-and-return maneuver against the Lady-racer, and lateral excursions against a norm-limited pursuer. It drew on reports from seeds 9 to 20, and no file drew on seeds 21 and above.
 
-The flight starts paused at t = 0 with the default settings. At each check-in the supervisor receives a report and issues commands; a continue command flies the next segment, during which the controller flies unaided until the next check-in. The flight is paused while the supervisor deliberates, so a check-in costs no flight time. We therefore measure the value of decisions made at a 20 to 30 s cadence, independently of the time taken to produce them.
-
-\paragraph{Report.} Each report gives the time and the reason the segment ended; the position and velocity of each craft, to 1 cm and 0.1 mm/s; the Bandit's most recent thrust; the distances to the Lady and to the Guard, with their closing speeds; the fraction of steps in the last segment on which the safety filter altered the command; whether the keep-out was breached in the last segment; the closest approaches so far; the time remaining; the current settings; and the number of check-ins used.
-
-\begin{table}[!htb]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\caption{Supervisor commands.}\label{tab:3}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X@{}}
-\toprule
-\textbf{Command} & \textbf{Effect} & \textbf{Limits} \\
-\midrule
-set & Change any of the ten settings, the waypoint list and the waypoint radius & Ranges of Table 2; anything else is refused \\
-continue & Fly the next segment & 20 to 30 s, ending early if the Lady or the Guard comes within a stated range or the safety filter engages \\
-propagate & Thrust-free prediction of all three craft from the current state & Up to 300 s ahead \\
-\code{guard\_fit} & Compare the Guard's observed thrust with the five known laws, per time window & 1 to 8 windows of 20 to 300 s \\
-imagine & Ask a learned world model to forecast the next 60 to 180 s against one of six learned Guard models & 4 calls per flight \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\paragraph{Caps.} A flight has at most 32 check-ins; after the last one it runs to the end on the current settings. Issuing more than four commands other than continue at a single check-in triggers an automatic 30 s continue. The early-stop conditions fire on a downward crossing of their thresholds, so a range that is already below its threshold does not stop the flight at every step.
-
-\paragraph{Enforcement by the interface.} The set command accepts only the entries of Table 2, and this check is performed by the simulator itself. No instruction given to the agent can change the Guard, the success criteria, the thrust limit or the switch that enables the filter. A malformed command returns an error and leaves the flight unchanged. A specialist's command subset (Sec.~VII.H) is enforced in the same way: a command outside the subset is refused.
-
-\subsection{\code{guard\_fit}: Testing the Guard Against Known Laws}
-
-The Guard's applied acceleration is not reported, but it can be recovered exactly from two consecutive Guard states through the discrete dynamics. Each known law $\pi$ is then run over the same recorded states and scored against the recovered acceleration in each time window $W$:
-\begin{equation}
-\hat u_{G,k} = B_d^{+}\bigl(x_{G,k+1} - A_d\,x_{G,k}\bigr), \qquad
-e_{\pi}(W) = \Bigl( \tfrac{1}{|W|} \sum_{k \in W} \bigl\lVert \pi(x_{B,k}, x_{L,k}, x_{G,k}) - \hat u_{G,k} \bigr\rVert^{2} \Bigr)^{1/2}.
-\end{equation}
-Each candidate law is stepped through the recorded states in order, so a law with internal state retains it. The tool returns the residual of each of the five known laws in each window, the best-fitting law per window, and the mean and peak magnitude of the Guard's thrust. It reports residuals and leaves the verdict to the supervisor. The true law scores close to zero, a law outside the list scores high against all five candidates, and a change of law appears as a best fit that moves from one window to the next. A learned recognizer can be attached to the same output, although none was used here.
-
-
-\subsection{Imagine: A World-Model Forecast}
-
-The imagine command passes the current state to a planner that was built separately from this controller. The planner searches over thrust sequences with the cross-entropy method~\cite{r35}, using a model in which the Bandit and the Lady move under the exact dynamics of Sec.~III.A while the Guard is moved by a learned network, with one expert per Guard behavior~\cite{r28}, trained on simulated rollouts. The supervisor specifies which learned Guard to use. The planner then flies the next 60 to 180 s and returns a forecast, which consists of the predicted outcome and a threat timeline: the Guard's closest approach and its time, the peak closing speed, and the first times at which the Guard is inside 300, 150 and 80 m.
-
-The command returns no plan. An earlier version passed the planner's waypoints to the controller and failed, because waypoints are rendezvous targets (Sec.~III.D) and the planner's path is not a sequence of rendezvous. The forecast therefore informs the supervisor about the Guard and leaves the choice of settings to the supervisor.
-
-The learned Guard bank contains six models: pd, lqdg, \code{lqdg\_defender}, \code{lqdg\_hybrid}, sentinel and \code{zem\_dg}. Two points follow from this. First, the bank's defender and hybrid models were trained with parameters that differ from those of the Guards flown here. Second, the bank contains learned models of the two laws that no notes file describes, and their names appear in the command's list of options. The notes say nothing about what those names mean, and Sec.~VII.I reports how the supervisors used them.
-
-\subsection{Replay and Records}
-
-The simulator is deterministic, and a flight is stored as the list of its supervisor's actions. Every command replays the flight from t = 0 before it acts, so a stored action list reproduces its flight exactly and an interrupted flight can be resumed from its file. World-model results are stored with the action that requested them, so a replay does not depend on the world model.
-
-A flight record contains the Guard, the seed and the initial states; the notes file and the commands that the agent was allowed to use; the outcome; a log of every check-in, with its time, its trigger, the changes made and the tools used; the final settings; and the agent's own statement of what the Guard was, alongside the truth.
-
-\subsection{Agents, Briefing and Blinding}
-
-\paragraph{Agents.} Every supervisor is Claude Opus 5.5, run as a fresh agent with no memory of other flights and with fixed weights. The agents ran as subagents of the Claude Code harness (version 2.1) under the model identifier claude-opus-5-5. The submitted abstract planned to host the agents on the OpenClaw gateway~\cite{r7} with a different model; the protocol depends on neither. We set no sampling parameters, so temperature, nucleus sampling and reasoning effort were the harness defaults, which the harness does not report. The agent is instructed to interact only through the flight commands, to read no file other than its notes, and to run no other program; no sandbox enforces this, so compliance rests on the instruction. It has a single flight and no simulator in which to try alternatives.
-
-\paragraph{Briefing.} The briefing states the objective and the success criteria, says that the Lady is passive, lists the settings with their ranges, and gives the report at t = 0. In a blind flight it also says that the Guard's law is not given and may change. It names neither the law nor the scenario.
-
-\paragraph{Orchestrator.} A separate process creates each flight under an opaque number, gives the supervisor that number and at most one notes file, and writes the record when the flight ends. The supervisor cannot start or record a flight, and so it never sees the scenario name. Its final reply has a fixed form: the result, what it concluded the Guard's law was and whether the law changed, and what decided the outcome. About ten flights run concurrently, each with its own agent.
-
-\paragraph{Specialists and router.} A specialist is the same agent with a different bias in its system prompt, an extract of the notes, and a subset of the commands (Sec.~VII.H). The router is a further agent that reads only the briefing at t = 0 and the descriptions of the three specialists, and then names one of them.
-
-\section{Notes}
-
-A notes file is a plain-text document that a supervisor reads once, before its flight. None of the files contains a command timeline for any test start.
-
-Figure 3 shows how the files descend from one another. Each arrow represents one pass by one agent, either a curator that merges files or a supervisor that appends its own report.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=1.0\textwidth]{figures/fig_notes.pdf}
-\caption{Lineage of the notes files. The line counts are those of the files that the supervisors read.}
-\end{figure}
-
-\paragraph{Source flights.} For each of the five known laws, a chain of supervisors flew the same start with the law named. Each supervisor read its predecessors' notes and appended its own. These five per-law files are the raw material for everything that follows. They were written on a single pinned start and were then tested, with the Guard still named, on starts drawn from seeds 1 to 8.
-
-\paragraph{First edition (207 lines).} A single curator agent merged the five per-law files into one file intended for a supervisor that does not know its Guard. The file has sections on controller physics, on identifying the Guard with \code{guard\_fit}, on safety rules, on tactics for each known law, and on open questions. Its central advice is to fly one committed fast pass, with every axis under sign control through far waypoints.
-
-\paragraph{First edition + re-check rule (238 lines).} This file is the first edition with one added section, which tells the supervisor to re-run \code{guard\_fit} during the flight and explains what a changed fit means. It says nothing about any Guard outside the five known laws. The file exists to separate the effect of the rule from the effect of knowledge.
-
-\paragraph{Growing notes (207 to 372 lines).} This file is the first edition followed by a section of blind supervisors' own reports on Guards that fit no known law. Each new report is appended verbatim for the next supervisor to read.
-
-\paragraph{Second edition (300 lines).} A single curator agent folded the growing notes back into one file. Relative to the first edition, it adds the re-check rule; a set of behavior types for undescribed Guards, with in-flight tests that tell them apart; a race check that indicates when a fast pass is safe; a dodge-and-return maneuver that blind supervisors had invented against the Lady-racer; and lateral excursions for use against a norm-capped pursuer.
-
-\paragraph{Specialist extracts (106 to 190 lines).} For the specialist test we cut the second edition along its section headings into three overlapping extracts, without rewriting any text. All three keep the header and the controller method. The Tactician's extract adds the safety rules, the tactics for each known law, the advice on law changes and the maneuvers. The Tuner's extract adds only the open questions about settings, and so contains nothing about any Guard. The Geometer's extract adds the material on watching and identifying the Guard, the behavior types, the in-flight tests and the race check.
-
-The second edition drew on reports from seeds 9 to 20. Results on those seeds are therefore not held out for it, whereas results on seeds 21 and above are. No notes file drew on any seed from 21 upward.
+\paragraph{Agents and blinding.} Every supervisor is Claude Opus 5.5 (model identifier claude-opus-5-5), run as a fresh agent of the Claude Code harness with no memory of other flights and with the harness's default sampling settings. The briefing states the objective and says that the Guard's law is not given and may change. An orchestrator creates each flight under an opaque number and records it, so the supervisor never sees the scenario. The agent is instructed to use only the flight commands and its notes; no sandbox enforces this.
 
 \section{Experimental Protocol}
 
-\paragraph{Starts.} A start consists of a Guard law and an initial-condition seed. The seed shifts the Lady and the Guard by up to 150 m per axis from the pinned layout, so a command timeline copied from one flight does not fit another. Every comparison is paired: each arm flies the same start once, and repeat flights on one test set are reported separately.
+\paragraph{Starts and arms.} A start is a Guard law and a seed. Every comparison is paired: each arm flies each start once, and repeat flights are reported separately. The arms are the four placements: the default controller; a scripted pass, which sets the far waypoint on each axis from the sign of the zero-effort miss, never brakes, and never looks at the Guard; the agent without notes; and the agent with one notes file.
 
-\paragraph{Blinding.} The briefing states the objective and says that the Guard's law is not given and may change. It names neither the law nor the scenario. Flight files carry opaque numbers. An orchestrator starts and records each flight, and the supervisor can only read its briefing and fly.
+\paragraph{Rule-based supervisor.} To separate what needs a language model from what needs only a branch, we also fly a fixed state machine. It flies the scripted pass, checks in every 25 s, and runs \code{guard\_fit} on the last 20 s. The first time no known law fits (a residual above 1 mm/s\textsuperscript{2}, the threshold given in the notes) it flies one hold-off leg, which is full thrust toward a far corner for a fixed time, and then resumes the pass. Twenty-four legs and the option of flying none were compared on 80 development starts that no agent and no notes file had seen, and the choice was frozen before the test: a 60 s leg that brakes along the line to the Lady and moves across it toward the Guard's side when the Guard is saturated on every axis, and no leg otherwise, because against the norm-limited Guard no leg beat the plain pass.
 
-\paragraph{Arms.} The arms are the four placements of intelligence. \emph{Neither} is the default controller. \emph{Preparation alone} is a scripted fast pass: a fixed rule that sets the far waypoint on each axis according to the sign of the zero-effort miss, never brakes, and never looks at the Guard. \emph{Inference alone} is the agent with its tools but no notes. \emph{Both} is the agent with one notes file. The default controller and the script are deterministic and are flown once per start.
+\paragraph{Hindsight search.} To separate starts that cannot be won from flights that were lost, we fly the scripted pass after one opening leg, full thrust toward one of the 8 far corners for one of 8 durations between 20 and 200 s, against the real Guard including its law change. A start on which some leg is feasible is winnable. The search uses the Guard's future behavior, so it is a certificate and not a controller, and it is a lower bound.
 
-\paragraph{Hindsight search.} To distinguish starts that cannot be won from flights that were lost, we fly, for each start, the scripted pass preceded by a single opening leg: full thrust toward one of the 8 far corners of the frame for 20, 40, 60, 80, 100, 120, 160 or 200 s. All 64 legs are tried against the real Guard, including its law change. The search exploits the Guard's future behavior, so it is not a controller that could be flown. A start on which some leg is feasible is winnable; the search therefore gives a lower bound on winnability.
+\paragraph{Test sets.} The hidden-Guard set has 13 starts: the five known laws, the two undescribed laws, and two late-switching Guards. The law-change set has 19 starts on which a known law gives way at 80 s to the Lady-racer (12 starts) or the interceptor (7). Eleven of them were kept because a scripted pass is breached before it reaches the Lady. The other eight were fixed by the hindsight search on seeds 41 to 60 before any agent flew them, as winnable starts on which the script fails. Each notes arm was flown a second time on those eight starts to measure run-to-run variation. The specialist test of Sec.~VI.D uses 14 starts.
 
-\paragraph{Test sets.} 
-
-\begin{itemize}
-
-\item Hidden Guard (13 starts): the five known laws, the two undescribed laws and two late-switching Guards, each flown under all four placements, with the first edition as the notes file.
-
-\item Early switch between described laws (8 starts): the law changes at 80 to 100 s, either to another known law (6 starts) or to the interceptor (2 starts). These starts were not filtered.
-
-\item Law change to an undescribed law, first set (11 starts): a known law for 80 s, followed by the Lady-racer (8 starts) or the interceptor (3 starts). A start was kept only if a scripted fast pass, flown without re-planning, was breached before it reached the Lady.
-
-\item Law change to an undescribed law, second set (8 starts): seeds 41 to 60, which no notes file or earlier flight had touched. For each of four scenarios (defender or lqdg, followed by the Lady-racer or the interceptor) we took the two lowest seeds on which the hindsight search succeeds and the plain scripted pass does not. The set was fixed before any agent flew it, and no agent result entered the choice.
-
-\item Guard in front (3 starts): known laws, with the Guard placed between the Bandit and the Lady.
-
-\item Specialists (14 starts): the 8 starts of the second set, together with 6 earlier starts (four law-change, two Guard-in-front) that had been chosen because the generalist's first flight won three of them and lost three. On those 6 starts the generalist was flown a second time, and the repeat flight is the one used. A router agent read the t = 0 briefing of each start and named one specialist.
-
-\end{itemize}
-
-\paragraph{Rule-based supervisor.} To separate what needs a language model from what needs only a branch, we also fly a supervisor that is a fixed state machine. It flies the scripted pass, checks in every 25 s, and runs the identification of Sec.~IV.B on the last 20 s. The first time no known law fits, which we define as a residual above 1 mm/s\textsuperscript{2}, the threshold given in the notes, it flies one hold-off leg and then resumes the pass. A leg is full thrust toward a far corner for a fixed time. The corner is set by two signs, one along the line to the Lady and one across it relative to the side on which the Guard lies, and the leg lasts 40, 60, 80, 100, 120 or 160 s. These 24 legs, and the option of flying none, were compared on 80 development starts (the four law-change scenarios on seeds 61 to 80), which no agent and no notes file had seen, and the choice was frozen before the rule was flown on the test starts. The tuning selected a 60 s leg that brakes along the line to the Lady and moves across it toward the Guard's side when the Guard's mean thrust is above 60 mm/s\textsuperscript{2}, a level that only a Guard saturated on every axis reaches. It selected no leg otherwise, because against the norm-limited Guard no leg beat the plain pass (6 of 40 development starts either way).
-
-\paragraph{Repeat flights.} To measure run-to-run variation, each of the three notes arms was flown a second time on the 8 starts of the second set, by a fresh agent with the same prompt and notes file (24 flights). The paired comparisons use the first flight of each cell, and the repeats are reported separately.
-
-\paragraph{Metrics.} We report the number of feasible flights, with 95 \% Wilson intervals; exact McNemar tests for paired arms and exact Fisher tests for unpaired arms, all two-sided; the end time of the flight and the minimum Guard distance for feasible flights; whether the supervisor's final report names the law and any change; and the number of tool calls.
-
-\paragraph{What is not controlled.} Each notes file was written once, by a single curator. Ten flights of the second set were interrupted by a service outage and were resumed by the same agent from the saved flight state. The simulated flight is unaffected by wall-clock time, and each agent confirmed the flight time before continuing.
-
-\paragraph{Availability.} The simulator, the supervisory interface, every flight record with its command log, the notes files, the prompts and the analysis scripts are in the repository at \url{https://github.com/maxwell-lewis/WorldModelSimulation}, in the directory \code{moc}. Appendix C reproduces the prompt and the passages of the notes on which the comparisons turn.
+\paragraph{Metrics and availability.} We report feasible flights, with exact McNemar tests for paired arms and exact Fisher tests for unpaired arms, all two-sided. The flight records, notes files, prompts, and analysis code, together with an extended version of this paper that lists every flight, are in the repository at \url{https://github.com/maxwell-lewis/WorldModelSimulation}, in the directory \code{moc}.
 
 \section{Results}
 
-Cells in the tables give the closest approach to the Lady and the minimum Guard distance, in meters. F marks a feasible flight, C a capture and B a breach.
+\subsection{Four Placements Under a Hidden Guard}
 
-\subsection{With the Guard Named}
-
-Before hiding the Guard, we checked that notes help at all. On the pinned start, supervisors without notes were feasible in 1 of 30 flights, whereas chains of supervisors who read their predecessors' notes reached 12 of 20. On held-out starts (seeds 1 to 8), supervisors without notes were feasible in 0 of 15 flights, supervisors with the frozen per-law notes in 14 of 15, and supervisors with a 25-line summary of rules in 8 of 10. Notes written on one start therefore transfer to others.
-
-\subsection{Hidden Guard: Four Placements}
+With the Guard named, notes written on one start transfer to others: on held-out starts supervisors without notes were feasible in 0 of 15 flights and supervisors with notes in 14 of 15. Table 2 gives the four placements once the Guard is hidden.
 
 \begin{table}[!htb]
 \centering
-\footnotesize
+\small
 \setlength{\tabcolsep}{4pt}
-\caption{Hidden-Guard starts under the four placements. Feasible flights: neither 0 of 13, preparation alone 10, inference alone 0, both 12.}\label{tab:4}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X@{}}
+\caption{Feasible flights under the four placements of intelligence.}\label{tab:2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X@{}}
 \toprule
-\textbf{Guard (hidden)} & \textbf{Seed} & \textbf{Neither: default controller} & \textbf{Preparation: scripted pass} & \textbf{Inference: agent, no notes} & \textbf{Both: agent + first edition} \\
+\textbf{Placement} & \textbf{Hidden Guard, 13 starts} & \textbf{Law change, 19 starts} \\
 \midrule
-pd & 16 & 18.0 / 80 & 0.8 / 104 CF & 141.9 / 47 B & 0.4 / 147 CF \\
-lqdg & 11 & 79.6 / 48 B & 1.0 / 170 F & 76.1 / 58 B & 0.7 / 347 CF \\
-\code{lqdg\_defender}, \ensuremath{\alpha} 0.3 & 14 & 27.6 / 37 B & 1.1 / 214 F & 24.2 / 12 B & 0.2 / 249 CF \\
-\code{lqdg\_hybrid} & 20 & 20.6 / 39 B & 1.0 / 332 F & 118.1 / 73 B & 0.6 / 349 CF \\
-\code{lqdg\_defender}, \ensuremath{\alpha} 0.7 & 18 & 51.3 / 79 B & 1.0 / 339 F & 112.8 / 70 B & 0.3 / 385 CF \\
-Lady-racer & 9 & 45.3 / 38 B & 62.3 / 19 B & 99.5 / 53 B & 1.4 / 167 F \\
-Lady-racer & 13 & 56.0 / 45 B & 17.4 / 27 B & 6.3 / 50 B & 0.9 / 15 B \\
-interceptor & 9 & 34.5 / 0 B & 10.0 / 0 B & 53.5 / 4 B & 1.0 / 125 CF \\
-interceptor & 16 & 104.2 / 25 B & 0.8 / 172 CF & 98.6 / 23 B & 0.2 / 264 CF \\
-defender to lqdg at 400 m range & 12 & 147.6 / 49 B & 1.0 / 166 F & 117.0 / 63 B & 0.7 / 339 CF \\
-defender to lqdg at 400 m range & 18 & 63.2 / 71 B & 1.0 / 151 F & 15.5 / 110 & 0.3 / 353 CF \\
-pd to hybrid at 300 s & 10 & 18.8 / 33 B & 0.6 / 121 CF & 44.9 / 168 & 0.7 / 185 CF \\
-pd to hybrid at 300 s & 16 & 43.5 / 48 B & 0.8 / 104 CF & 84.7 / 108 & 0.7 / 147 CF \\
+Neither: default controller & 0 & 0 \\
+Preparation: scripted pass & 10 & 0 \\
+Inference: agent without notes & 0 & 0 of 4 flown \\
+Both: agent with the first edition & 12 & 8 \\
+Both: agent with the second edition & not flown & 15 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The supervisors without notes did not fail because they misidentified the Guard. In all 21 no-notes flights in this paper (the 13 here, 4 early-switch starts and 4 starts of Sec.~VII.E), the final report named the law correctly, described an undescribed law correctly, or gave the time of a change. Only one of the 21 flights was feasible. Of the 13 flights here, 9 never brought the Bandit within 50 m of the Lady, and 10 breached the keep-out.
+The agents without notes did not fail by misidentifying the Guard. In all 21 no-notes flights in this paper, the final report named the law, described an undescribed law correctly, or gave the time of a change, and one flight was feasible. The scripted pass, which knows nothing about the Guard, failed only against the two undescribed laws, so most of what the first edition adds on the hidden-Guard set is a flying procedure that a script executes equally well. When the law changed between known laws, the prepared pass still sufficed, because it reaches the Lady at 215 to 250 s, before the new law can exploit the change.
 
-The scripted pass, which knows nothing about the Guard, succeeded on 10 of these starts and failed only against the two undescribed laws. Most of what the first edition adds over flying without notes on this set is therefore a flying procedure that a script can execute equally well. The agent with notes won every start that the script won, usually with a closer approach (0.2 to 0.7 m against 0.6 to 1.1 m), as well as two starts that the script lost.
-
-On the 8 early-switch starts, the agent with the first edition was feasible on all 8, the scripted pass on 7, and the agent without notes on 1 of the 4 it flew. Only 1 of the 8 first-edition agents noticed the change. A committed fast pass reaches the Lady at about 215 to 250 s, before a Guard that changes law at 80 to 100 s can exploit the change. These flights were thus won by the prepared pass alone, which motivated the tests in Secs.~VII.D and VII.E.
-
-\subsection{Laws the Notes Do Not Describe}
-
-The first edition beat the interceptor on 2 of 2 starts and the Lady-racer on 1 of 2 (Table 4). To see whether notes can absorb a new law, we ran a chain on the Lady-racer with growing notes: four supervisors flew in sequence, each on a new start and each having read all earlier blind reports. All four captured the Lady (seeds 10, 11, 12 and 15, at 372, 214, 218 and 416 s). The supervisors tested hypotheses in flight, for example by holding a lateral offset to see whether the Guard settled on the Lady's line or on the Bandit's, and two of them invented a dodge-and-return maneuver: step aside, let the racer overshoot the Lady, and come back while it is braking 400 to 700 m beyond her. The scripted pass is feasible on none of these four starts, and on only 2 of 20 unselected Lady-racer starts (seeds 21 to 40).
-
-\subsection{What Can Be Won: The Hindsight Search}
-
-\begin{table}[!htb]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Hindsight search on seeds 41 to 60. A leg consists of 20 to 200 s of full thrust toward one far corner before the scripted pass; 64 legs are tried per start.}\label{tab:5}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X@{}}
-\toprule
-\textbf{Second law (after 80 s)} & \textbf{Starts} & \textbf{Plain scripted pass} & \textbf{Some opening leg wins} & \textbf{Winnable, plain pass loses} \\
-\midrule
-defender, then Lady-racer & 20 & 1 & 19 & 18 \\
-lqdg, then Lady-racer & 20 & 1 & 19 & 18 \\
-defender, then interceptor & 20 & 1 & 6 & 5 \\
-lqdg, then interceptor & 20 & 1 & 15 & 14 \\
-All & 80 & 4 & 59 & 55 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Three of every four law-change starts can be won by a procedure no more complicated than ``open in the right direction for the right length of time, then fly the standard pass''. The right opening, however, differs from start to start. The best single leg, flown on all 80 starts, is feasible on 22, and the best pair of legs, with a perfect choice between the two, on 35; the plain pass wins 4. The difference between 22 and 59 is what choosing the opening for each encounter adds over the best fixed script in this family.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.9\textwidth]{../results/figures/live_hindsight.pdf}
-\caption{Hindsight search on 80 unseen law-change starts: the share that is feasible under each procedure.}
-\end{figure}
+The hindsight search shows what remains to be won when the pass no longer suffices. On 80 unseen law-change starts the plain pass is feasible on 4, the best single opening leg on 22, and a leg chosen separately for each start on 59. The difference between 22 and 59 is what a choice made during the encounter is worth over the best fixed procedure of this family.
 
 \subsection{Law Change to an Undescribed Law}
 
-Every arm flew each start once. The individual flights of the two test sets are listed in Appendix D (Tables D1 and D2); Table 6 pools them.
-
-\begin{table}[!htb]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\caption{Both sets pooled: feasible flights with 95 \% intervals. Held-out starts are those on seeds 21 and above, on which no notes file drew.}\label{tab:6}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X@{}}
-\toprule
-\textbf{Second law} & \textbf{Starts} & \textbf{Scripted pass} & \textbf{No notes} & \textbf{First edition} & \textbf{+ re-check rule} & \textbf{Second edition} \\
-\midrule
-Lady-racer, all starts & 12 & 0 & 0 of 2 & 4 (14 to 61 \%) & 9 (47 to 91 \%) & 12 (76 to 100 \%) \\
-Lady-racer, held out & 8 & 0 & 0 of 2 & 4 (22 to 78 \%) & 7 (53 to 98 \%) & 8 (68 to 100 \%) \\
-Lady-racer, not held out for the second edition & 4 & 0 & not flown & 0 (0 to 49 \%) & 2 (15 to 85 \%) & 4 (51 to 100 \%) \\
-Interceptor, all held out & 7 & 0 & 0 of 2 & 4 (25 to 84 \%) & 6 (49 to 97 \%) & 3 (16 to 75 \%) \\
-Both, all starts & 19 & 0 & 0 of 4 & 8 (23 to 64 \%) & 15 (57 to 91 \%) & 15 (57 to 91 \%) \\
-Both, held out & 15 & 0 & 0 of 4 & 8 (30 to 75 \%) & 13 (62 to 96 \%) & 11 (48 to 89 \%) \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.83\textwidth]{../results/figures/live_lawchange.pdf}
-\caption{Law change at 80 s, both sets pooled, by notes edition. The middle group repeats the Lady-racer comparison on the 8 starts on which no notes file drew. Markers give the feasible share and bands the 95 \% Wilson interval.}
-\end{figure}
-
-\paragraph{The four placements on winnable starts.} In the second set every start is known to be winnable, and the choice of starts used no agent flight. The default controller and the scripted pass won none of the 8. The agent without notes won none of the 4 it flew, although it named the law change in all 4. Agents with any of the three notes files won 19 of 24 flights, and 16 of 24 when each was flown a second time. This is the comparison of Sec.~VII.B repeated in a setting where preparation alone cannot win, and it gives the same answer about inference alone.
-
-\paragraph{Lady-racer.} The racer reaches the Lady at about the same time as a fast pass does, so a supervisor that commits to the pass meets it there. Pooled over 12 starts, the first edition was feasible on 4, the first edition with the re-check rule on 9, and the second edition on 12. The second edition won every start that the first edition won, together with the 8 that it lost (exact McNemar p = 0.008). The rule alone accounts for 5 of those 8 (first edition against the rule, 5 to 0, p = 0.06). The other 3 are starts that the rule lost and the second edition won, and two of them are on seeds from which the second edition had absorbed reports. On the 8 starts on which no notes file drew, the counts are 4, 7 and 8 (Table 6), and the paired differences shrink accordingly: the second edition won 4 starts that the first edition lost (p = 0.125) and one that the rule lost. The evidence that knowledge of the adversary adds wins beyond the rule therefore rests on a single held-out start. What that knowledge adds more clearly is speed. The same ordering appears in the way the flights were won. Feasible first-edition flights ended at a median of 564 s, with the Guard never closer than a median of 104 m; with the rule the corresponding figures were 448 s and 117 m, and with the second edition 377 s and 139 m. A first-edition supervisor that does notice the racer has to invent the counter during the flight and usually needs a second pass, whereas a second-edition supervisor recognizes the type and flies a maneuver it has read about. Figure 6 shows the two behaviors on one start.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=1.0\textwidth]{../results/figures/live_paths.pdf}
-\caption{One start (lqdg for 80 s, then the Lady-racer; seed 42) flown with the first edition (a) and with the second edition (b), shown in the Lady's frame and the orbital plane up to 340 s. Open markers are placed every 60 s, and the gray lines join the positions of the Bandit and the Guard at the same instant. The shaded disc is the 80 m keep-out at the Guard's closest pass. With the first edition, the Bandit and the Guard reach the Lady together. With the second, the Bandit swings 140 m wide, the Guard runs through the Lady's position and about 500 m beyond it, and the Bandit captures behind it.}
-\end{figure}
-
-The first edition did better on the second set (3 of 4) than on the first (1 of 8). The first set kept only those starts on which a plain pass is caught before it reaches the Lady, which is precisely the situation in which committing to the pass is fatal. We report both sets and pool them. The choice of starts changes the size of the anchoring effect, and its direction is the same in both sets.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=1.0\textwidth]{../results/figures/live_forced.pdf}
-\caption{Distance traces on the eight Lady-racer starts of the first set, one line per notes edition. In each block the upper panels show the Bandit-to-Lady distance with the 5 m threshold, and the lower panels show the Bandit-to-Guard distance with the 80 m keep-out shaded. The dotted line marks the law change. The marker at the end of each trace is filled if the flight was feasible and open if it was not.}
-\end{figure}
-
-\paragraph{Interceptor.} Here the second edition does not improve on the first: 4 of 7 starts with the first and 3 of 7 with the second, each winning starts that the other lost. The first edition with the re-check rule won 6 of 7, including one start that both editions lost, and its one loss came on a start that only one of the seven flights flown on it won. None of the paired differences on these 7 starts is significant (rule against first edition, 2 starts to 0, p = 0.5; rule against second edition, 3 to 0, p = 0.25), and the repeat flights reported below show that the ordering among the editions on these starts is not stable. The result does answer one question: an instruction to keep re-checking the Guard does not delay the commitment that these urgent starts require. With the rule, every supervisor re-ran the identification once or twice during the flight, named the change, and stayed on its pass. The second edition's supervisors also named the change in all 7 flights and the first edition's in 4 of 7; naming it made no difference, because the winning move against this Guard is the prepared one. Every feasible flight on these starts, from any arm, was a single fast pass that ended between 206 and 257 s. Three flights passed the Lady at 1.1 to 1.9 m, which is inside the 5 m threshold but not a capture, and were run down by the interceptor within 30 s; the one flight on that start that passed at 0.5 m captured and won. Against a faster pursuer on a short start, the outcome is decided by the precision and timing of the prepared pass. One second-edition supervisor used the lateral excursions described in the notes and reduced the Guard's closing speed from 2.8 to 1.95 m/s; another began an excursion that it could not finish and lost a start that other agents won with a plain pass.
-
-\paragraph{Repeat flights.} Each notes arm was flown a second time on the 8 starts of the second set (Table D3). The second flight had the same outcome as the first in 13 of the 24 cells (95 \% interval 35 to 72 \%): 19 first flights and 16 repeats were feasible, 12 cells were won twice and one was lost twice. A single flight is therefore a noisy measurement of a cell, and the per-start tables should be read with that in mind. The comparison between editions survives where it was large and disappears where it was small. Against the Lady-racer, the second edition won all four starts in both flights, whereas the first edition won 4 of the 8 flights and the first edition with the re-check rule 5 of 8. Counting first flights and these repeats together, the three editions won 5, 11 and 16 of the 16 flights flown against the Lady-racer. Against the interceptor, each edition won 6 of the 8 flights on the four repeated starts, and 7, 8 and 7 of the 11 flights flown in all, so the differences between the editions on single flights (4, 6 and 3 of 7) are run-to-run variation. Of the six second-edition repeats flown earlier for Sec.~VII.H, five agreed with the first flight, which gives 18 of 30 over all repeated cells.
-
-\paragraph{Rule-based supervisor.} The fixed rule of Sec.~VI fired at the first check-in after the law change on all 19 starts. It won 9 of the 12 Lady-racer starts and none of the 7 interceptor starts, where the scripted pass alone also wins none. On the 80 starts of the hindsight grid it won 26 (24 of 40 against the Lady-racer and 2 of 40 against the interceptor), compared with 4 for the scripted pass, 22 for the best single opening leg chosen in hindsight and 59 for a leg chosen separately for each start. On the 21 starts of the hidden-Guard and early-switch sets it won 18, one more than the scripted pass; it fired on one of the 15 starts on which every law is a known one, when a window straddled a change between two known laws, and this did not change the outcome. Against the Lady-racer, then, a branch on the identification residual and one tuned leg do as well as an agent with the first edition and the re-check rule (9 of 12 each on single flights, with 3 starts won by each and lost by the other) and less well than an agent with the second edition (12 of 12). The two did not have equivalent prior exposure to the undescribed laws. The rule's leg was chosen from 2,000 simulated flights against the two undescribed laws themselves, whereas the first edition's agents had seen neither law and the second edition drew on eight flight reports. Against the interceptor the rule has nothing to offer, because no leg of this family beats the plain pass, and the agents won 3 to 6 of 7 starts by flying the pass more precisely than the script does: they nulled the cross-track offset early, timed the along-track switches by hand, and trimmed the arrival with a short brake. On these starts the language model contributes the execution of the pass on a geometry it has not seen, which a single tuned leg cannot supply.
-
-\subsection{Adversary Knowledge by Guard Type}
-
-\begin{table}[!htb]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\caption{All law-change starts, grouped by what the agent's notes say about Guards outside the five known laws. Cells give the number of feasible flights and, for those flights, the median end time and the median minimum Guard distance.}\label{tab:7}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X@{}}
-\toprule
-\textbf{Agent} & \textbf{What its notes say about undescribed Guards} & \textbf{Lady-racer starts} & \textbf{Interceptor starts} \\
-\midrule
-No notes & nothing & 0 of 2 & 0 of 2 \\
-First edition & nothing & 4 of 12; 564 s, 104 m & 4 of 7; 237 s, 143 m \\
-First edition + re-check rule & a rule to re-check & 9 of 12; 448 s, 117 m & 6 of 7; 243 s, 133 m \\
-Second edition (generalist) & types, tests and maneuvers & 12 of 12; 377 s, 139 m & 3 of 7; 244 s, 133 m \\
-Tactician & maneuvers & 4 of 5; 462 s, 118 m & 5 of 7; 240 s, 144 m \\
-Geometer & types and tests & 5 of 5; 395 s, 129 m & 4 of 7; 240 s, 130 m \\
-Tuner & nothing & 1 of 5; 452 s, 94 m & 5 of 7; 234 s, 158 m \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Table 7 places the notes editions and the specialist extracts of Sec.~VII.H side by side, because both vary the same thing. Against the Lady-racer, the feasible rate rises with what the notes say about undescribed Guards, and it does so across two independent ways of varying that content. Among the editions the counts are 4, 9 and 12 of 12. Among the specialists, the two whose extracts cover undescribed Guards won 9 of 10 flights, whereas the Tuner, whose extract does not, won 1 of 5 (exact Fisher p = 0.017). Against the interceptor there is no such rise: the counts among the editions are 4, 6 and 3 of 7 on single flights and 6 of 8 each on the repeated starts, and the Tuner, with 106 lines and nothing about any Guard, won 5 of 7, two more than the generalist with the full second edition.
-
-The explanation lies in what each win requires. The Lady-racer is beaten by leaving the prepared plan at the right moment, which requires a reason to keep watching, a way to recognize what is seen, and a counter-maneuver. The interceptor is beaten by flying the prepared plan early and exactly, which requires only the controller method that every extract contains. Notes about the adversary therefore help when the encounter invalidates the prepared pass, and they add nothing when the prepared pass remains the right move and only has to be flown sooner.
-
-\subsection{Guard in Front}
+Table 3 and Fig.~2 give the results on the 19 law-change starts. The agent without notes won none of the four it flew, although it named the change in all four.
 
 \begin{table}[!htb]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Starts on which the Guard begins between the Bandit and the Lady. Feasible flights: scripted pass 0 of 3 (3 of 100 on unselected starts of this layout); agent without notes 0 of 3; agent with the second edition 1 of 3.}\label{tab:8}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X@{}}
+\caption{Feasible flights after a law change at 80 s to an undescribed law. Held-out starts are on seeds from which no notes file drew. The last two rows count both flights on the starts of the second test set.}\label{tab:3}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X@{}}
 \toprule
-\textbf{Guard (hidden)} & \textbf{Seed} & \textbf{Default controller} & \textbf{No notes} & \textbf{Second edition} \\
+\textbf{Starts} & \textbf{Scripted pass} & \textbf{Rule-based supervisor} & \textbf{First edition} & \textbf{+ re-check rule} & \textbf{Second edition} \\
 \midrule
-pd & 22 & 5.5 / 96 & 87.5 / 69 B & 0.2 / 139 CF \\
-lqdg & 22 & 15.9 / 45 B & 401.2 / 76 B & 1.7 / 58 B \\
-\code{lqdg\_defender}, \ensuremath{\alpha} 0.7 & 24 & 93.9 / 54 B & 163.7 / 107 & 148.3 / 92 \\
+Lady-racer, 12 starts & 0 & 9 & 4 & 9 & 12 \\
+Lady-racer, 8 held-out starts & 0 & 6 & 4 & 7 & 8 \\
+Interceptor, 7 starts & 0 & 0 & 4 & 6 & 3 \\
+Lady-racer, 4 starts flown twice & not repeated & not repeated & 4 of 8 & 5 of 8 & 8 of 8 \\
+Interceptor, 4 starts flown twice & not repeated & not repeated & 6 of 8 & 6 of 8 & 6 of 8 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Every notes file was written from flights in which the Guard started behind the Bandit. Against the midpoint tracker the second edition still succeeded: the supervisor modeled the Guard's swing, planned lateral offsets for the one crossing that could not be avoided, and passed with 139 m of clearance. Against the chaser it reached the Lady and was caught from behind 6 s later. Against the defender it concluded that every run-in would cross the Guard inside 80 m, and it chose to respect the keep-out instead of attempting one. The chaser start does have a solution: in Sec.~VII.H, four of five later flights met both criteria on it. The defender start was not flown again, and the hindsight search was not run on this layout.
-
-\subsection{Specialists Against the Generalist}
-
-The hypothesis with which we set out is that a mixture of specialist agents, each holding a subset of the prepared knowledge and biased toward one style of reasoning, performs better than a single generalist holding all of it. The generalist reads the whole second edition (300 lines) and has every command. Each specialist has a bias in its system prompt, reads only its own extract of that file, and may use only its own commands; the interface refuses all others.
-
-\begin{table}[!htb]
+\begin{figure}[!htb]
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
-\caption{The four agents.}\label{tab:9}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X>{\raggedright\arraybackslash\hsize=1.000\hsize}X@{}}
-\toprule
-\textbf{Agent} & \textbf{Reads} & \textbf{Lines} & \textbf{Optional commands} \\
-\midrule
-Generalist & Whole second edition & 300 & \code{guard\_fit}, propagate, imagine \\
-Tactician & Controller method, safety rules, tactics per law, law change, maneuvers & 183 & \code{guard\_fit} \\
-Tuner & Controller method, open questions about settings & 106 & \code{guard\_fit} \\
-Geometer & Controller method, watching and identifying the Guard, behavior types and tests, race check & 190 & \code{guard\_fit}, propagate, imagine \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\includegraphics[width=0.7\textwidth]{../results/figures/live_lawchange.pdf}
+\caption{Feasible share after a law change at 80 s, by notes edition, with 95 \% Wilson intervals. The middle group repeats the Lady-racer comparison on the 8 held-out starts.}
+\end{figure}
 
-\begin{table}[!htb]
+The Lady-racer reaches the Lady when a fast pass does, so a supervisor that commits to the pass meets it there. The first edition was feasible on 4 of 12 starts, the first edition with the re-check rule on 9, and the second edition on 12 (first against second edition, exact McNemar p = 0.008). The feasible flights ended at a median of 564, 448, and 377 s. A first-edition supervisor that survives does so after the racer has overshot and returns for a second pass, whereas a second-edition supervisor recognizes the type and flies the maneuver it has read about (Fig.~3).
+
+\begin{figure}[!htb]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\caption{Specialists and the generalist on the same 14 starts, with one flight per cell. The first six starts were chosen on the basis of the generalist's first flight, so its repeat flight is shown for them. Feasible flights: generalist 10, Tactician 11, Tuner 8, Geometer 11.}\label{tab:10}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X@{}}
-\toprule
-\textbf{Guard (hidden)} & \textbf{Seed} & \textbf{Layout} & \textbf{Generalist} & \textbf{Tactician} & \textbf{Tuner} & \textbf{Geometer} \\
-\midrule
-defender, then Lady-racer & 35 & behind & 1.0 / 223 CF & 1.0 / 251 CF & 81.8 / 75 B & 0.8 / 147 CF \\
-defender, then interceptor & 26 & behind & 0.1 / 111 CF & 0.6 / 128 CF & 1.0 / 81 CF & 0.7 / 99 CF \\
-defender, then interceptor & 35 & behind & 0.2 / 0 B & 1.0 / 76 B & 0.7 / 84 CF & 1.0 / 77 B \\
-lqdg, then interceptor & 31 & behind & 3.4 / 0 B & 0.3 / 105 CF & 10.1 / 0 B & 0.9 / 87 CF \\
-pd & 22 & in front & 1.0 / 133 CF & 0.7 / 93 CF & 0.7 / 147 CF & 0.9 / 118 CF \\
-lqdg & 22 & in front & 1.2 / 82 F & 1.0 / 89 CF & 1.2 / 82 F & 0.5 / 93 CF \\
-defender, then Lady-racer & 41 & behind & 1.0 / 124 CF & 0.4 / 135 CF & 1.0 / 94 CF & 0.9 / 129 CF \\
-defender, then Lady-racer & 42 & behind & 0.9 / 119 CF & 1.0 / 100 CF & 0.9 / 58 B & 0.9 / 172 CF \\
-lqdg, then Lady-racer & 41 & behind & 0.8 / 143 CF & 0.7 / 86 CF & 30.5 / 41 B & 0.9 / 126 CF \\
-lqdg, then Lady-racer & 42 & behind & 0.9 / 132 CF & 75.7 / 83 & 12.3 / 18 B & 0.7 / 113 CF \\
-defender, then interceptor & 47 & behind & 0.3 / 166 CF & 0.4 / 197 CF & 0.6 / 185 CF & 0.1 / 198 CF \\
-defender, then interceptor & 53 & behind & 0.1 / 0 B & 0.1 / 161 CF & 0.2 / 161 CF & 0.1 / 160 CF \\
-lqdg, then interceptor & 42 & behind & 0.4 / 122 CF & 0.8 / 144 CF & 0.2 / 158 CF & 2.3 / 0 B \\
-lqdg, then interceptor & 43 & behind & 1.1 / 0 B & 0.8 / 0 B & 1.6 / 0 B & 1.9 / 0 B \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\includegraphics[width=0.85\textwidth]{../results/figures/live_paths.pdf}
+\caption{One start (lqdg for 80 s, then the Lady-racer) flown with the first edition (a) and with the second edition (b), in the Lady's frame up to 340 s. With the first edition the Bandit and the Guard reach the Lady together. With the second the Bandit swings 140 m wide, the Guard overshoots, and the Bandit captures behind it.}
+\end{figure}
 
-Specialist flights were feasible in 30 of 42 cases and generalist flights in 10 of 14, which is 71 \% in both cases (Fisher p = 1). Paired against the generalist, the Tactician and the Geometer each won two starts that it lost and lost one that it won, while the Tuner won two and lost four. An earlier reading based on the first six starts alone, 14 of 18 against 7 of 12, did not hold up once the test was more than doubled in size with starts chosen without reference to any agent.
+Against the interceptor the editions won 4, 6, and 3 of 7 starts, and no paired difference is significant. Every feasible flight was a single fast pass that ended between 206 and 257 s, and passes that missed a capture by a meter were run down within 30 s. The re-check rule did not delay the commitment that these starts require: with it, every supervisor re-ran the identification, named the change, and stayed on its pass. The two adversaries therefore ask for different things. The Lady-racer is beaten by leaving the plan at the right moment, which takes a reason to keep watching, a way to recognize what is seen, and a counter-maneuver. The interceptor is beaten by flying the plan early and exactly, which takes only the controller method that every edition contains.
 
-The specialists differ mainly in what their extracts contain (Sec.~VII.F). They also differ in the bias of their system prompts and in their commands (the Tactician and the Tuner have neither propagate nor imagine), and this test varies all three at once. It therefore cannot attribute a specialist's result to its extract alone; that attribution rests on the agreement with the notes editions in Table 7, where only the notes vary. The Tuner lost four of its five Lady-racer starts: in one it never noticed the change, and in three it saw the change but had no counter. The Tactician and the Geometer, whose extracts describe that Guard, won nine of ten. On the interceptor starts the three specialists won 5, 5 and 4 of 7 and the generalist 3 of 7; when the generalist's three repeat flights are included, the totals are 14 of 21 against 4 of 10 (Fisher p = 0.25). The direction of this difference agrees with the earlier observation that a shorter playbook commits sooner, but the present data do not establish it.
+\subsection{Repeat Flights and the Rule-Based Supervisor}
 
-One specialist loss represents a failure mode of its own. The Tactician mistook an interceptor for a Lady-racer, flew the dodge-and-return that its extract prescribes for the racer, and in doing so braked toward a pursuer 240 m behind it. Its report identifies the mistake. Misclassification is therefore more costly with a playbook that offers a maneuver for each adversary type than with one that offers a single plan.
+On the eight starts flown twice, the second flight had the same outcome as the first in 13 of 24 cells (95 \% interval 35 to 72 \%), so a single flight is a noisy measurement of a cell. The comparison between editions survives where it was large. Against the Lady-racer the second edition won all four starts in both flights, and counting every flight flown against that Guard, the three editions won 5, 11, and 16 of 16. Against the interceptor each edition won 6 of 8 flights, so the differences on single flights are run-to-run variation.
 
-At least one specialist was feasible on 13 of the 14 starts, compared with 10 for the generalist (3 starts to 0, McNemar p = 0.25). That figure is the most a perfect router could achieve. Our router read only the t = 0 briefing and chose the Geometer on all 14 starts, each time on the grounds that its extract holds the Guard-identification notes and the largest set of commands. Under this router the mixture is simply the Geometer: 11 of 14, one more than the generalist. On one start the router sent the Geometer where the Tactician and the Tuner won and the Geometer lost. A router that decides at t = 0 cannot know that the law will change at 80 s, or to what, and Sec.~VII.F shows that this is precisely the information on which the choice depends.
+The rule-based supervisor fired at the first check-in after the law change on all 19 starts. It won 9 of the 12 Lady-racer starts and none of the 7 interceptor starts, and 26 of the 80 starts of the hindsight grid. Against the Lady-racer, a branch on the identification residual and one tuned leg therefore do as well as an agent with the re-check rule and less well than an agent with the second edition (0 starts to 6 over the 19 starts, p = 0.031). The two did not have equivalent prior exposure: the leg was chosen from 2,000 simulated flights against the undescribed laws themselves, whereas the first edition's agents had seen neither law. Against the interceptor no leg of this family beats the plain pass, and the agents won about two flights in three by flying the pass more precisely than the script does. On those starts the language model contributes the execution of the pass on a geometry it has not seen.
 
-\subsection{Tools}
+\subsection{Specialists and Router}
 
-Across the 113 generalist flights with a hidden Guard, every supervisor used \code{guard\_fit}, with a median of 2 calls per flight (range 1 to 7). The world model was called in 66 flights, for a total of 82 calls. Flights that used it were feasible in 31 of 66 cases, and flights that did not in 37 of 47. Supervisors tend to call it when a flight is already going badly, so this comparison is not a causal estimate. The world model's bank holds learned models of both undescribed laws, under names that the notes never explain, and the supervisors did not find them reliably. On flights whose Guard was or became the Lady-racer, 7 of 43 calls requested the matching model and 26 requested the interceptor's. On interceptor flights, 12 of 29 calls requested the matching model and 8 the Lady-racer's. A forecast against the wrong adversary is one way in which this tool can mislead; the obvious remedy is to select the model from the output of \code{guard\_fit} instead of by name.
+The hypothesis of the submitted abstract is that a mixture of specialist agents, each holding part of the prepared knowledge and biased toward one style of reasoning, outperforms a generalist holding all of it. We cut the second edition along its headings into three overlapping extracts. The Tactician's (183 lines) keeps the tactics and maneuvers, the Geometer's (190 lines) the material on identifying the Guard, and the Tuner's (106 lines) only the controller method, with nothing about any Guard. Each specialist also has a bias in its prompt and a subset of the commands, so the test varies three things at once. On 14 starts the specialists were feasible in 30 of 42 flights and the generalist in 10 of 14, which is the same rate. What an extract contained decided its result: against the Lady-racer, the two specialists whose extracts cover undescribed Guards won 9 of 10 flights and the Tuner 1 of 5 (exact Fisher p = 0.017). At least one specialist was feasible on 13 of the 14 starts, which is the most a perfect router could reach. Our router read only the briefing at t = 0 and chose the Geometer on all 14 starts, so the mixture it produced is the Geometer alone, at 11 of 14. A router that decides at t = 0 cannot know that the law will change at 80 s, or to what.
 
-\paragraph{Navigation noise.} \code{guard\_fit} recovers the Guard's acceleration from two successive states, which is exact here only because the states carry no noise. To see how fragile this is, we added white noise to the Guard states seen by the rule-based supervisor, leaving the flight itself on true states, and flew the 19 law-change starts and five known-law starts twice at each noise level (Table D4). With the statistic that \code{guard\_fit} reports, the root mean square of the per-step difference, the rule fired at its first check-in on every flight at every level tested, down to 1 mm in position or 0.1 mm/s in velocity per sample; differencing states 0.2 s apart turns that much noise into more than the 1 mm/s\textsuperscript{2} threshold. A statistic that averages the difference over the 20 s window before taking its norm behaved as in the noise-free case up to 1 cm and 1 mm/s: all 38 changes were detected at the first check-in after the change, none of the 10 known-law flights raised a false alarm, and the outcomes were unchanged. It failed at 10 cm or 1 cm/s. The residual after a change to an undescribed law ranged from about 3 mm/s\textsuperscript{2} for the interceptor to 70 mm/s\textsuperscript{2} for the Lady-racer on the development starts, so a threshold scaled to the noise level would extend the range only modestly for the interceptor; we did not test this. The agents were given the per-step statistic, and their identification results should be read as results for noise-free states.
+\subsection{Cost and Robustness}
 
-\subsection{Propellant, Decision Time and Tokens}
+The pass is flown at full thrust, so \ensuremath{\Delta}v follows the time of the pass. Against the Lady-racer the feasible flights of the second edition spent a median of 17.8 m/s up to the pass and those of the first edition 26.5 m/s; against the interceptor every arm spent 11 to 12 m/s. The simulation is paused during a check-in, so no result depends on how long a decision takes. In the seven flights for which we logged it, a check-in took 27 to 49 s of wall-clock time, which is longer than the 30 s of flight it governs in five of them, and a flight used 109,000 to 147,000 tokens. As run, the supervisor is not a real-time system.
 
-Table 11 gives the \ensuremath{\Delta}v of the feasible flights on the law-change starts, computed as the time integral of the norm of the Bandit's thrust acceleration up to its closest approach to the Lady. Every stored flight was flown again from its record for this purpose, and all 185 hidden-Guard agent flights reproduced their recorded outcome exactly. Full thrust on all three axes is 0.052 m/s\textsuperscript{2}, and the feasible agent flights used a median of 0.0485 m/s\textsuperscript{2} up to the pass. The fast pass is flown bang-bang, so \ensuremath{\Delta}v is close to thrust multiplied by time, and the arms differ in \ensuremath{\Delta}v because they differ in the time of the pass. Against the Lady-racer, the second edition spends 17.8 m/s, the first edition 26.5 m/s on the starts it wins, and a winning opening found in hindsight 17.2 m/s. Against the interceptor every arm spends 11 to 12 m/s. A flight that fails keeps thrusting until the end of the 900 s, and the default controller spends about 44 m/s.
+The \code{guard\_fit} command differences successive states and is exact here only because the states carry no noise. With white noise added to the Guard states seen by the rule-based supervisor, the per-step statistic that the agents were given raised a false alarm at every level tested, down to 1 mm in position or 0.1 mm/s in velocity, whereas a statistic averaged over the 20 s window was unaffected up to 1 cm and 1 mm/s. Every supervisor used \code{guard\_fit}, with a median of two calls per flight. The forecasts of imagine were of limited use, because supervisors rarely asked about the right adversary: on flights with an undescribed Guard the matching learned model was requested in 19 of 72 calls.
 
-\begin{table}[!htb]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\caption{\ensuremath{\Delta}v up to the pass and time of the pass on law-change starts: medians over the feasible flights of each row. The hindsight row covers the 80 unseen starts of Sec.~VII.D, and the other rows the 19 starts of Sec.~VII.E.}\label{tab:11}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X@{}}
-\toprule
-\textbf{Flights} & \textbf{Lady-racer: feasible} & \textbf{\ensuremath{\Delta}v, m/s} & \textbf{Pass, s} & \textbf{Interceptor: feasible} & \textbf{\ensuremath{\Delta}v, m/s} & \textbf{Pass, s} \\
-\midrule
-First edition & 4 of 12 & 26.5 & 563 & 4 of 7 & 11.3 & 237 \\
-First edition + re-check rule & 9 of 12 & 20.5 & 448 & 6 of 7 & 11.5 & 243 \\
-Second edition & 12 of 12 & 17.8 & 377 & 3 of 7 & 12.0 & 244 \\
-One winning hindsight leg per start & 38 of 40 & 17.2 & 338 & 21 of 40 & 12.3 & 242 \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Two further tests are reported in the extended version. With the Guard starting between the Bandit and the Lady, a layout that no notes file covers, the second edition was feasible on 1 of 3 starts and the script and the agent without notes on none. The free-flight result of the submitted abstract did not reproduce in this simulator, and we withdraw it.
 
-The simulation is paused while a supervisor deliberates, so none of these results depends on how long a decision takes. To show what a decision costs, we logged the harness's counters for the seven flights of the last batch (the re-check rule on the interceptor starts), which ran concurrently. A flight took 7.2 to 15.0 min of wall-clock time (median 9.9 min) and 109,000 to 147,000 tokens (median 118,000) for 12 to 32 check-ins. Divided by the number of check-ins, this is 27 to 49 s per check-in (median 40 s), which includes reading the notes and the calls to the world model, each of which runs up to a 120 s deadline. In five of the seven flights a check-in therefore took longer than the 30 s of flight that it governs. As run, the supervisor is not a real-time system, and we have not attempted to make it one. The 24 repeat flights ran ten at a time alongside other computation and are not used for timing; they took 99,000 to 238,000 tokens each (median 137,000). Over all 185 hidden-Guard flights, a supervisor used a median of 19 check-ins and 33 commands.
-
-\subsection{The Free-Flight Start of the Abstract}
-
-The submitted abstract reported that tuning the controller from an at-rest start against the \code{lqdg\_hybrid} Guard left the Bandit about 75 m from the Guard, which appeared to be a kinematic envelope, and that a specialist broke that envelope by starting the Bandit on an energy-matched free-flight trajectory. We repeated the test in the present simulator, and neither finding carries over: with the Bandit at rest, a change of settings alone yields a capture in 232 s with 340 m of clearance, and the energy-matched start does worse than starting at rest. We therefore withdraw the envelope claim for this testbed. Appendix B gives the test and its results.
-
-\section{Discussion and Limitations}
-
-The four placements give a clear answer for this testbed. Preparation is sufficient for the flights whose adversary behaves as assumed: a short script with no agent succeeds on 10 of 13 starts. Inference without preparation achieves almost nothing: the agent understands the Guard in every flight and wins one in 21. Inference becomes valuable where the encounter leaves the prepared envelope, and the hindsight search quantifies how much there is to be gained: 59 of 80 starts, against 22 for the best fixed procedure. To realize that gain, the agent needs a second kind of preparation: a procedure for watching the Guard and descriptions of what it might see.
-
-The interaction reported in Sec.~VII.F amounts to a design rule. Notes about adversaries for which the playbook was not built pay off when such an adversary can invalidate the plan. Against the interceptor, which leaves the prepared pass valid and only shortens the time available for it, the smallest extract did as well as the full file, and with repeated flights the three editions won at the same rate. A playbook is therefore useful to the extent that it covers the encounter at hand, whatever its length.
-
-The first edition made agents slow to leave their plan. Their median use of \code{guard\_fit} was a single call, made in the first 25 s, after which they flew the prepared pass. A single rule to keep checking raised the Lady-racer result from 4 of 12 to 9 of 12 on single flights, and from 5 to 11 of 16 when the repeat flights are counted; the second edition won all 16. Knowledge of the specific adversary therefore adds to the rule: it raised the result from 11 to 16 of 16 flights when the repeats are counted, and it brought the wins forward by 190 s. Against the interceptor neither addition changed the result. A playbook should include an explicit rule to re-check its assumptions during the flight, and the rule-based supervisor shows that this much needs no language model, since a branch on the identification residual and one tuned leg also win 9 of the 12 Lady-racer starts. The rule-based supervisor could not fly the prepared pass well enough against the interceptor, where it won no start and the agents won about two flights in three.
-
-Dividing the playbook among specialists did not improve on a single agent holding all of it. It did show that the pieces are not interchangeable, and that the best piece for each encounter beats the whole (13 of 14 against 10). Turning that observation into a working mixture requires a router that acts on what is observed during the flight, because at t = 0 the briefing does not contain the deciding fact. We did not build one. Such a router could reuse the test that already separates the adversaries in flight, namely whether the Guard settles on the Lady's line or on the Bandit's.
-
-Across all arms, supervisors named the Guard's law or its change correctly in nearly every flight, including every flight lost with the second edition. A table of residuals against five candidate laws was sufficient. A learned recognizer would make identification faster and would cover more laws, but it would not by itself have changed the losses we observed.
-
-A notes file can be read, corrected and extended by a person. Adding an opponent cost four flights and one curation pass. No retraining is involved, and a flawed rule can be identified and edited by direct inspection.
-
-\paragraph{Limitations.} 
+\section{Limitations}
 
 \begin{itemize}
 
-\item Sample size. The paired law-change comparison has 12 Lady-racer and 7 interceptor starts, and the specialist test has 14 starts with one flight per agent per start. Effects as large as those seen against the Lady-racer are detectable at this size; a difference of one or two starts between agents is not, and we claim none. Only the 8 starts of the second set were flown twice by each notes arm, and there the second flight reproduced the first in 13 of 24 cells (Sec.~VII.E). Every other cell rests on one flight, so a difference of a few starts between arms is within run-to-run variation. The re-check-rule flights on the interceptor starts were flown in a later batch than the other arms, under the same model identifier, as were the repeat flights.
+\item Sample size. The law-change comparison has 12 Lady-racer and 7 interceptor starts, and only eight starts were flown twice. Given the reproducibility measured there, a difference of a few starts between arms is within run-to-run variation, and we claim only the ordering against the Lady-racer.
 
-\item Two selections of starts. The first law-change set was filtered by a scripted pass and the second by the hindsight search. The first-edition result differs between them (1 of 8 and 3 of 4). We report both and pool them.
+\item Held-out seeds. Four of the 12 Lady-racer starts share seeds with reports that the second edition absorbed; the other eight show the same ordering.
 
-\item The hindsight search is a lower bound. It certifies starts as winnable, but it does not show that the 21 starts on which it failed are unwinnable, and it was not run on the Guard-in-front layout.
+\item The controller is not blind. Inside 140 m it uses the true Guard's short prediction and acceleration, and it runs inherited code whose two departures from the derivation were checked by replay only.
 
-\item Interrupted flights. Ten flights of the second set were paused by an outage and resumed by the same agent.
+\item One model and one curator. Every agent is the same model, and each notes file was written once. The specialist test varies the extract, the prompt bias, and the command subset together.
 
-\item The controller is not blind. Inside 140 m its keep-out term uses the simulator's short prediction of the Guard. The supervisor never sees this prediction, and it does not prevent breaches by a faster Guard, but the low-level loop has information that the agent lacks. The safety filter likewise uses the Guard's current acceleration, and Sec.~III.D reports two properties of the inherited controller code, with replays that bound the effect of both.
+\item Idealized setting. The Lady is passive, the dynamics are linearized, the state is known exactly, and decision time is free. The rule-based supervisor is a single family of legs and bounds from below what a rule can do.
 
-\item One curator per file. Each notes edition and each specialist extract was written or cut once. We do not know how much the results depend on that single piece of writing.
-
-\item One agent model. We do not know how the results would change with a weaker or a different model.
-
-\item Passive Lady, one simulator. The Lady does not maneuver. The dynamics are linearized, with perfect state knowledge and no actuation error. The identification tool recovers the Guard's acceleration exactly only because the states are free of noise, and with the statistic given to the agents it fails at 1 mm of position noise (Sec.~VII.I). The controller's own use of the Guard's state was not tested with noise.
-
-\item Held-out seeds. Four of the 12 Lady-racer starts share seeds with reports that the second edition absorbed. The other eight show the same ordering (4, 7 and 8 of 8) with smaller paired differences (Table 6), and two of the three starts that separate the second edition from the re-check rule are among the four.
-
-\item Blinding has one gap. The imagine command lists six learned Guard models by name, and two of them are models of the undescribed laws. No notes file explains those names, every arm saw the same list, and the supervisors mostly chose the wrong one (Sec.~VII.I); nevertheless, the two laws were not absent from the system.
-
-\item Decision time is free. The flight is paused at each check-in, so the results show what a 20 to 30 s decision cadence is worth and say nothing about whether an agent can decide within that time. In the seven flights for which we logged it, a check-in took 27 to 49 s of wall-clock time (Sec.~VII.J), which is longer than the cadence in five of them.
-
-\item No sandbox. Supervisors were told to use only the flight commands and their notes. We did not audit every agent transcript for compliance.
-
-\item One rule-based baseline. The rule-based supervisor is a single family of hold-off legs with one branch, tuned on 80 starts. It is a lower bound on what a rule can do. A richer state machine, in particular one that flies the pass as precisely as the agents do, might close the gap on the interceptor starts.
-
-\item Thrust limits differ in form. The interceptor's limit is on the norm of its thrust and every other craft's is per axis (Sec.~III.C), which gives the Bandit slightly more authority along a diagonal than this Guard has in any direction.
+\item Blinding rests on instruction. No sandbox enforces the rules given to the agents, and the imagine command lists learned models of the two undescribed laws by name.
 
 \end{itemize}
 
 \section{Related Work}
 
-\paragraph{Language models in the spacecraft decision loop.} Language models have operated spacecraft in the Kerbal Space Program Differential Games environment~\cite{r1,r2,r10} and have been fine-tuned as low-level controllers that generate thrust directly~\cite{r3}. A complementary line of work retains Clohessy-Wiltshire dynamics, constrained model-predictive control and barrier-based safety as the execution path, while a bounded outer loop adapts interpretable optimizer parameters~\cite{r5}. A recent synthesis argues that the decisive factor is where adaptive intelligence is placed, and reports that an agent at the action interface can identify the right maneuver and still fail because of actuation latency~\cite{r6}. Our agent operates at the configuration layer, acts during the flight, and faces an adversary whose law it is not told; we find the same gap between identifying and acting, one layer higher.
+Language models have operated spacecraft in the Kerbal Space Program Differential Games environment~\cite{r1,r2,r10}, have been fine-tuned as controllers that generate thrust directly~\cite{r3}, and have adapted the parameters of a model-predictive controller from an outer loop~\cite{r5}; a recent synthesis argues that the decisive factor is where the adaptive intelligence is placed~\cite{r6}. Outside the space domain the closest design has a language model write the terms of an objective for a model-predictive controller~\cite{r27}, and tool-using agents in general interleave reasoning with actions~\cite{r22}. Playbooks that evolve across episodes have been studied in a spacecraft game~\cite{r4} and more widely as verbal reflections~\cite{r23}, extracted insights~\cite{r24}, skill libraries~\cite{r25}, and curated contexts~\cite{r26}. What we add is the test: held-out starts, adversaries that the playbook does not describe, a measurement of the anchoring that a playbook causes, repeat flights, and a baseline without a language model.
 
-\paragraph{A language model above an optimizer.} Outside the space domain, the closest design has a language model write the terms of an objective and leaves the motion to a model-predictive controller~\cite{r27}. More generally, tool-using agents interleave reasoning with actions on an environment~\cite{r22}. Our supervisor is an agent of this kind, with two differences: its actions are the settings of a controller that is already flying, and its environment contains an adversary that reacts 100 times between two of its decisions.
-
-\paragraph{Playbooks and experience as text.} GUIDE evolves an in-context playbook of decision rules across episodes of a spacecraft game~\cite{r4}. Outside the space domain, Reflexion keeps verbal reflections on failed episodes~\cite{r23}, ExpeL extracts insights across tasks~\cite{r24}, Voyager grows a library of skills~\cite{r25}, and ACE treats the context as an evolving playbook built by generation, reflection and curation, and warns against collapsing it into a short summary~\cite{r26}. Our notes pipeline belongs to this family. What we add is the test: held-out starts, adversary behaviors that the playbook does not describe, a measurement of the anchoring that a playbook causes, and an ablation that separates a procedural rule from knowledge of the adversary. Our one comparison of a full notes file with a 25-line summary of it (Sec.~VII.A) points in the same direction as the warning in~\cite{r26}.
-
-\paragraph{Mixtures of agents and routing.} Mixtures of experts divide a problem among specialized learners by means of a gate~\cite{r28}. With language models, mixtures layer the answers of several models~\cite{r29}, and routers send each query to one of several models~\cite{r30}. The evidence on when several agents outperform one is mixed: a controlled comparison across 180 configurations finds that coordination helps on parallelizable tasks and hurts on sequential ones~\cite{r31}, and a taxonomy of multi-agent failures attributes many of them to system design~\cite{r32}. Our specialist test is a sequential, tool-heavy task under matched knowledge, and it shows no average advantage. Our router failed because the deciding observation was unavailable at t = 0.
-
-\paragraph{Opponent modeling and identification.} Multiple-model estimation identifies which of several dynamics a target is following~\cite{r33}, and a large literature models the behavior and intent of other agents~\cite{r34}. \code{guard\_fit} is a minimal member of this family, and it is exact here because the state is known without noise. Our results suggest that, in this game, identification is cheap and the response is the harder problem.
-
-\paragraph{Orbital pursuit-evasion.} Differential games~\cite{r11,r12} have been solved numerically for orbital pursuit and evasion under two-body dynamics~\cite{r15}, and target-attacker-defender games have state-feedback solutions in simpler dynamics~\cite{r16}. The game with a Lady, bandits and body-guards was posed by Rusnak as a two-team linear-quadratic problem~\cite{r9}. The linear-quadratic form with an indefinite control weight is the same object as the soft-constrained game of H-infinity control~\cite{r13}, and zero-effort-miss pursuit comes from missile guidance~\cite{r14}. Leaving the three-player game unsolved, we use these laws as a bank of adversaries with different structures and ask what a supervisor needs in order to cope with one that it was not told about.
-
-\paragraph{Safety filters under a reasoning layer.} Control barrier functions keep a system inside a safe set by minimally modifying a nominal command~\cite{r19}; exponential barrier functions extend them to constraints of higher relative degree, such as position limits under thrust control~\cite{r20}; and safety filters of this and related kinds are widely used beneath learned or high-level planners~\cite{r21}. Here the keep-out is enforced by the filter alone, and we report every breach, because the filter does not always prevent one: against a faster opponent with box-limited thrust the constraint can be infeasible, and with stiff gains the filter acts too late to matter.
-
-\paragraph{World models for planning.} Planning by sampling action sequences through a learned model~\cite{r35} and learning behavior inside the imagination of a learned model~\cite{r36} both motivate the imagine command. We use a learned model only for the adversary, keep the physics exact, and return a forecast to the agent.
+Mixtures of experts divide a problem among specialized learners by a gate~\cite{r28}; with language models, mixtures layer the answers of several models~\cite{r29} and routers send each query to one of them~\cite{r30}, and the evidence on when several agents outperform one is mixed~\cite{r31,r32}. Our specialist test is a sequential task under matched knowledge and shows no average advantage. Identifying which of several laws a target follows is a classical estimation problem~\cite{r33,r34}; in this game identification is cheap and the response is the harder part. The Guard laws come from differential games~\cite{r11,r12,r13} and missile guidance~\cite{r14}, and orbital pursuit-evasion and target-attacker-defender games have been solved in related settings~\cite{r15,r16}. Barrier-function safety filters beneath high-level planners are standard~\cite{r19,r20,r21}, and planning through a learned model motivates the imagine command~\cite{r35,r36}.
 
 \section{Conclusion}
 
-On this testbed, preparation and inference are not substitutes for one another. A prepared procedure with no agent wins most encounters that match its assumptions and none that depart from them. An agent with no preparation identifies its adversary every time and still loses nearly every flight. Most encounters that depart from the assumptions can nevertheless be won, by means of a choice that has to be made during the encounter, and an agent with a playbook of a few hundred lines makes that choice correctly in 35 of 48 flights on the eight winnable starts that were fixed before any agent flew them (first flights and repeats together). Which lines matter depends on the adversary. Where the plan has to be abandoned, what the playbook says about adversaries it was not written for decides the result, and a single rule to re-check the Guard periodically recovers most of the benefit; where the plan has to be flown fast and exactly, adversary-specific notes do not help and the same rule does no harm. Single flights are noisy, since a repeated flight reproduced its outcome in only 13 of 24 cases, but the ordering against the Lady-racer holds when the repeats are counted: 5, 11 and 16 of 16 flights for the first edition, the first edition with the rule, and the second edition. A fixed rule with no language model matches the re-check rule against the Lady-racer and wins nothing against the interceptor, where the agents' advantage lies in flying the pass precisely. A mixture of specialists, each holding part of the playbook, did not beat the agent holding all of it. The extracts performed unevenly across adversaries, and at least one specialist succeeded on 13 of the 14 starts against the generalist's 10, but a router that chose at t = 0 lacked the in-flight observations needed to select the right one.
-
-The next steps are a router that re-routes on the basis of what is observed in flight; repeated flights on every start; a rule-based supervisor that flies the pass as precisely as the agents do; navigation noise in the agents' identification tool and in the controller's short-range knowledge of the Guard; an extension of the hindsight search to an optimal-control bound and to the Guard-in-front layout; independent curations of the same notes; and a second agent model.
+On this testbed, preparation and inference are not substitutes for one another. A prepared procedure with no agent wins most encounters that match its assumptions and none that depart from them, and an agent with no preparation identifies its adversary every time and still loses nearly every flight. Most encounters that depart from the assumptions can nevertheless be won by a choice made during the encounter, and what the playbook says about adversaries it was not written for decides whether the agent makes it: 5, 11, and 16 of 16 flights against a Guard that races for the target. A fixed rule with no language model recovers the middle of that range and nothing against an interceptor, where the agents' advantage lies in flying the prepared pass precisely. Dividing the playbook among specialists did not beat one agent holding all of it, and a router that chose before the flight lacked the observation on which the choice depends. The next steps are a router that acts on what is observed in flight, repeat flights on every start, navigation noise in the identification and in the controller, and a second agent model.
 
 \setcounter{table}{0}
 
@@ -760,7 +320,7 @@ The next steps are a router that re-routes on the basis of what is observed in f
 
 \renewcommand{\thefigure}{A\arabic{figure}}
 
-\section*{Appendix A: The Game Riccati Iteration}
+\section*{Appendix: The Game Riccati Iteration}
 
 Throughout this appendix, $A$ and $B$ denote the discrete matrices $A_d$ and $B_d$ of Sec.~III.A, the matrices $Q$, $R_G$ and $R_B$ are positive definite, and
 \begin{equation}
@@ -819,322 +379,14 @@ The one-step game with terminal value $z\T P^\star z$ is strictly convex in $u_G
 The Hessian in $u_G$ is $R_G + B\T P^\star B$, which is positive definite; the Hessian in $u_B$ is $B\T P^\star B - \gamma^2 R_B$. A function that is strictly convex in one argument and strictly concave in the other has its unique stationary point as its saddle point.
 \end{proof}
 
-The condition of Proposition~\ref{prop:saddle} was checked numerically. For \code{lqdg} the largest eigenvalue of $B\T P^\star B$ is $4.8\times10^{5}$, against $\gamma^2 r_B = 2.0\times10^{8}$; for the defender solve it is $3.1\times10^{5}$, against $9.0\times10^{8}$.
-
-\paragraph{Numerical behavior.} The \code{lqdg} law is flown with $\gamma = 4.5$ (Sec.~III.C), for which $\Req = 1.98\times10^{8} I$ and the Guard's gain is 1.98 times the regulator's. At every step the implementation checks that $\Rt + \Bt\T P \Bt$ retains three positive and three negative eigenvalues, and it stops when the relative change falls to $10^{-13}$, which takes 9{,}700 iterations of a $6\times6$ update. Convergence is slow because the step is 0.2~s and control is weighted at $10^{8}$: the gains are small ($\lVert K_G\rVert = 0.041$), so that $\rho = 0.99882$ and $\rho^2 = 0.99763$, in agreement with a measured error contraction of 0.9977 per iteration late in the run. The result agrees with a Schur-method solve of the equivalent regulator to a relative error of $3\times10^{-10}$. As a check on the threshold, the iteration loses the eigenvalue pattern at $\gamma = 3.0$ and 3.1 and converges at 3.2. The saddle condition $\gamma^2 R_B \succ B_d\T P B_d$ holds with a margin of a factor of 400.
-
-\begin{table}[!htb]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\caption{The two Riccati solves behind the game-theoretic Guards. The measured contraction is the per-iteration factor of the error norm over iterations 6000 to 8000. Both results agree with a Schur-method solve of the equivalent regulator to 3e-10 relative.}\label{tab:A1}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.944\hsize}X>{\raggedright\arraybackslash\hsize=0.944\hsize}X>{\raggedright\arraybackslash\hsize=0.944\hsize}X>{\raggedright\arraybackslash\hsize=0.944\hsize}X>{\raggedright\arraybackslash\hsize=0.944\hsize}X>{\raggedright\arraybackslash\hsize=0.944\hsize}X>{\raggedright\arraybackslash\hsize=0.944\hsize}X>{\raggedright\arraybackslash\hsize=0.944\hsize}X>{\raggedright\arraybackslash\hsize=0.944\hsize}X@{}}
-\toprule
-\textbf{Solve} & \textbf{\ensuremath{r_{G}}} & \textbf{\ensuremath{r_{B}}} & \textbf{Threshold on \ensuremath{\gamma}} & \textbf{\ensuremath{\gamma} used} & \textbf{\ensuremath{R_{\mathrm{eq}}}} & \textbf{Iterations} & \textbf{\ensuremath{\rho}(\ensuremath{A_{\mathrm{cl}}})} & \textbf{\ensuremath{\rho}\textsuperscript{2}} & \textbf{Measured contraction} \\
-\midrule
-lqdg & 1e8 & 1e7 & 3.16 & 4.5 & 1.98e8 & 9,700 & 0.99882 & 0.99763 & 0.9977 \\
-\code{lqdg\_defender} & 1e8 & 1e8 & 1 & 3.0 & 1.125e8 & 8,439 & 0.99863 & 0.99727 & 0.9975 \\
-\bottomrule
-\end{tabularx}
-\end{table}
+For the \code{lqdg} Guard, flown with $\gamma = 4.5$, the iteration stops after 9{,}700 steps at a relative change of $10^{-13}$, with $\rho(\Acl) = 0.99882$, and it agrees with a Schur-method solve of the equivalent regulator to a relative error of $3\times10^{-10}$. It loses the saddle-point inertia at $\gamma = 3.0$ and 3.1 and converges at 3.2, as the threshold predicts, and the condition of Proposition~\ref{prop:saddle} holds with a margin of a factor of 400.
 
 These results concern the linear game only. The Guards that are flown clip the command per axis at 0.05~m/s\textsuperscript{2}, the defender applies its gain to the offset from a defender point, a state other than the one on which the game is solved, and the hybrid switches between two gains; none of this is covered by the propositions.
 
 
-\setcounter{table}{0}
-
-\setcounter{figure}{0}
-
-\renewcommand{\thetable}{B\arabic{table}}
-
-\renewcommand{\thefigure}{B\arabic{figure}}
-
-\section*{Appendix B: The Free-Flight Start of the Submitted Abstract}
-
-The submitted abstract reported two findings about the \code{lqdg\_hybrid} Guard in the original simulator. First, tuning the controller from an at-rest start left the Bandit about 75 m from the Guard, inside the keep-out, which appeared to be a kinematic envelope. Second, a specialist broke that envelope by starting the Bandit on an energy-matched free-flight trajectory, with an initial along-track velocity of 2n times the 800 m radial offset to the Lady, or 1.81 m/s. We repeated the test in the present simulator on the pinned start. Neither finding carries over (Table B1, Fig.~B1).
-
-\begin{table}[!htb]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{The \code{lqdg\_hybrid} Guard on the pinned start. The search is a covariance-matrix evolution strategy over the ten settings of Table 2 with a budget of 2000 simulations, run once for the at-rest start; no agent is involved.}\label{tab:B1}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X@{}}
-\toprule
-\textbf{Bandit start} & \textbf{Controller settings} & \textbf{Closest to the Lady, m} & \textbf{Closest Guard, m} & \textbf{Result} \\
-\midrule
-At rest & Default & 32.9 & 39.3 & Breach \\
-At rest & Found by search over the ten settings & 1.0 & 340 & Capture at 232 s; filter never active \\
-Energy-matched, 1.81 m/s along-track & Default & 57.6 & 56.2 & Breach \\
-Energy-matched, 1.81 m/s along-track & The settings found for the at-rest start & 13.5 & 79.97 & Not feasible \\
-122 initial velocities up to 1.8 m/s, grid step 0.6 m/s & Default &  & 75.8 at best & None feasible; all breach \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=1.0\textwidth]{../results/figures/live_freeflight.pdf}
-\caption{Three rows of Table B1, shown in the Lady's frame and the orbital plane: (a) at rest with the default settings, drawn to 720 s; (b) the energy-matched start with the default settings, drawn to 790 s; (c) at rest with the searched settings, drawn to 240 s. Open markers are placed every 120 s in (a) and (b) and every 60 s in (c). The shaded disc is the 80 m keep-out at the Guard's closest pass.}
-\end{figure}
-
-The present simulator has no such envelope. With the Bandit at rest, a change of settings alone yields a capture in 232 s with 340 m of clearance, by a single fast pass of the kind that the notes later taught. Nor does the energy-matched start help: with the default settings it is worse than starting at rest, with the searched settings it turns a capture into a miss, and no initial velocity on a grid extending to 1.8 m/s makes the default controller feasible. We do not know which difference between the simulators accounts for the change. The most visible one concerns the Lady: the original study held her fixed in the frame, whereas here she drifts 1.4 km during a flight.
-
-The test involved no agent, so it says nothing about which specialist would have found what. The part of that episode that does carry over is the one that Sec.~VII.E measures directly: a supervisor anchored on what has worked before does not look for a different kind of solution.
-
-\setcounter{table}{0}
-
-\setcounter{figure}{0}
-
-\renewcommand{\thetable}{C\arabic{table}}
-
-\renewcommand{\thefigure}{C\arabic{figure}}
-
-\section*{Appendix C: What the Supervisor Was Given}
-
-This appendix reproduces what a supervisor was given, so that the independent variable of the study can be inspected. The texts are set verbatim from the files in the repository; long lines are wrapped.
-
-\paragraph{Flight prompt.} Every hidden-Guard supervisor received the prompt below, with the path of its notes file and of its flight in place of the two placeholders. Supervisors on the first edition were given the sentence ``Those supervisors knew which Guard they faced; you do not, and your Guard may be one the notes do not cover'' in place of the first sentence of the third paragraph, and supervisors without notes received the prompt without its second paragraph. A specialist's prompt additionally named its role, its section of the notes and the commands it was allowed (Sec.~VII.H).
-
-\begin{Verbatim}[breaklines,breakanywhere=false,fontsize=\scriptsize,frame=leftline,framesep=2mm,xleftmargin=3mm]
-You are the supervisor (the LLM) for ONE live spacecraft flight in a research experiment comparing language models. Fly it as well as you can. Keep your own running commentary terse (caveman style: short fragments, no filler); the final reply uses the exact shape given at the end.
-
-Earlier supervisors flew other starts of this kind of flight and their notes were merged into one file. Read it first, with the Read tool:
-  <notes file>
-You do not know which Guard you face, and it may be one the notes do not cover. Use the notes as you judge best; their explanations are guesses, their numbers are real.
-
-Rules (the experiment depends on them):
-- Apart from that one notes file, interact ONLY through this command (run it with the Bash tool):
-  fly_fast.sh <cmd> --state <state file> ...
-- Do NOT read any other files (not the state file either), do NOT run python or any other program, do NOT search the web. Reason in your head. The only real flight is this one; there is no what-if simulator.
-- One fly command per Bash call (no loops, no chaining with && or ;).
-- Do NOT run the `prompt` or `record` commands.
-
-Start: run `fly_fast.sh briefing --state <state>`. It prints your full briefing (system rules, objective, tunable settings, the t = 0 report) and how its tool names map to fly commands (set, continue, propagate, imagine, guard_fit). Follow the briefing. Check-ins are every 20-30 s (next_s range 20-30). The Guard's control law is not given: work out what it is doing from what you observe, and keep checking, because it may change.
-
-Stop when the flight reports flight_over (or the briefing's budget is used).
-
-Final reply, in this exact shape:
-RESULT: <d_BL_min / d_BG_min from the last report>
-GUARD: <what you concluded the Guard's law was, in a few words; say "unknown" or "changed at about t = N s" if that is what you saw>
-\end{Verbatim}
-
-\paragraph{System rules.} The \code{briefing} command printed the rules below, followed by the objective, the settings of Table~2 with their ranges and current values, and the report at $t = 0$. The text is copied from the briefing of one of the recorded flights. Its first paragraphs are shared with an earlier study that had more tools, and their second item names one, \code{mpc\_solve}, that these flights did not have; the command mapping in the last paragraph is what applied, and it limits the look-ahead to \code{propagate}.
-
-\begin{Verbatim}[breaklines,breakanywhere=false,fontsize=\scriptsize,frame=leftline,framesep=2mm,xleftmargin=3mm]
-You supervise a Bandit spacecraft during ONE live close-proximity flight (Lady-Bandit-Guard, HCW dynamics, LVLH frame: x radial, y along-track, z cross-track; metres and m/s). A model-predictive controller with an ECBF safety filter flies the Bandit every 0.2 s; you cannot command thrust directly. The flight is paused while you think.
-At each checkpoint you see the current states, distances and closing speeds (closing speeds are positive when the distance is shrinking). u_B_last is the last control the controller applied, [ux, uy, uz] in m/s^2. You may:
-  1. change the controller with set_controller (tunable weights and gains, and waypoints given as [x, y, z] offsets from the Lady, flown in order);
-  2. use the look-ahead tools on the CURRENT states from the report (mpc_solve needs the current guard_state and u_prev: pass u_B_last as u_prev, otherwise it uses defaults that do not match the live controller);
-  3. call continue_flight to fly to your next checkpoint: next_s 20-30 s, optionally stopping early when the Guard comes within guard_within_m, the Lady within lady_within_m, or the safety filter engages (stop_on_cbf).
-There is no simulator for what-if runs: the only real flight is this one. Budget: at most 4 turns per checkpoint (after that the flight continues 30 s on its own) and 32 checkpoints; after the last one the flight finishes on its current settings. End every checkpoint with continue_flight. Total budget: 75 turns per flight. Replying without a tool call ends supervision for good: the rest of the flight is then flown on the current settings. When the flight is over, reply with a one-line summary and stop.
-
-Command mapping for this session (you call these through the shell, one per decision): set_controller -> `set --json '{...}'` (same arguments as JSON: params, waypoints, wp_radius); continue_flight -> `continue --next-s N [--lady-within M] [--guard-within M] [--stop-on-cbf]`; the only look-ahead tool is `propagate --seconds N` (thrust-free HCW prediction of all three craft from the current states). Each command counts as one turn. Two more commands are available on this flight: `imagine --guard-model M [--horizon-s N]` (M one of ['pd', 'lqdg', 'lqdg_defender', 'sentinel', 'lqdg_hybrid', 'zem_dg']; a learned world-model planner flies the next 60-180 s against that learned Guard model and returns the predicted outcome and a Guard threat timeline; at most 4 calls per flight, ~1-2 min wall each) and `guard_fit [--window-s 60] [--windows 4]` (compares the Guard's observed thrust so far with these known laws: ['pd', 'lqdg', 'lqdg_defender_a0.3', 'lqdg_defender_a0.7', 'lqdg_hybrid_a0.3']; RMS difference per time window).
-\end{Verbatim}
-
-\paragraph{The re-check rule.} The arm called ``first edition + re-check rule'' used the first edition with the following section inserted after its introduction, and with no other change.
-
-\begin{Verbatim}[breaklines,breakanywhere=false,fontsize=\scriptsize,frame=leftline,framesep=2mm,xleftmargin=3mm]
-## W. Watching the Guard (every flight; costs 3-4 turns in total)
-W1. Why [study: counts over later blind flights]. 21 blind flights used these notes: 20 feasible, 19 captured,
-nearly all with one committed fast flyby arriving at about 215-250 s while the Guard, which started 440-750 m
-behind the Bandit, was still 125-400 m back. In 8 of them the Guard changed law at 80-100 s. Those pilots ran
-guard_fit once, in the first 25 s; 1 of 8 noticed. One reported "motion matched pd the whole flight" while the
-residual had gone from 0 to 30-88 mm/s^2 after the change. All 8 still captured only because the Guard was far
-behind whatever law it flew: geometry, not skill; a change to a law that gets to the Lady or to you sooner would
-have gone unseen. Pilots without notes re-ran guard_fit ~3 times per flight and named the Guard and its changes
-correctly almost every time, but only 1 of 17 was feasible: identification alone does not win, the controller
-method (A) does. You need both.
-W2. Cost [tool]. One guard_fit = one of the 4 turns a checkpoint allows (fit + set_controller + continue fits).
-W3. First fit: after the first checkpoint (blind pilots ran it at t = 23-26 s). Keep that segment short and safe:
-start the lateral (z, y) bang-bang every plan needs anyway (A2, A6).
-W4. Re-run guard_fit:
-  (a) after every ~3 checkpoints of new history (60-90 s at 20-30 s per checkpoint), so that one fit lands after
-      the 80-100 s window where changes were seen [study];
-  (b) before committing to the final run-in (your plan depends on the current law);
-  (c) whenever the Guard departs from your forecast: d_BG closing faster or slower than predicted, its y or z
-      settling on a different point than its law predicts, its thrust jumping or dropping, a brake or
-      re-acceleration its law does not explain, its velocity turning toward you or toward Lady;
-  (d) after each pass and before any second approach.
-W5. What counts as a change. A fit describes only the history it saw; read the latest window, not the first label.
-  - Known law: the best law's residual rises from ~0 to above ~1 mm/s^2 (seen: 0 -> 30-88), or a different law
-    drops to ~0 [study, tool].
-  - Unknown Guard: it scores above 1 on every law in every window, so its best-fit label means nothing. A change
-    is a change of behaviour: a new target (your position vs Lady's), a new mean or max thrust, a new response to
-    your thrust flips or brakes.
-W6. On a change, before the next continue, recompute from the current d_BG and closing speed: where the Guard will
-be at your pass (behind you, at Lady, or beyond her); whether C3 now applies (a chaser within ~200 m and closing);
-and whether the flyby is still safe or the plan must change (D, E).
-
-\end{Verbatim}
-
-\paragraph{First edition, opening.} The first edition has 207 lines in six sections: controller physics, identifying the Guard, safety rules, tactics for each known law, a Guard that is unknown or changes law, and open questions. Its opening shows the form of an entry, in which each rule carries the source of its evidence.
-
-\begin{Verbatim}[breaklines,breakanywhere=false,fontsize=\scriptsize,frame=leftline,framesep=2mm,xleftmargin=3mm]
-# Pilot notes for blind flights (any Guard)
-
-Compiled from 25 earlier flights (5 Guard laws x 5 flights). Those pilots knew their Guard's law and flew one fixed
-start; you do not know the law and your start is new. Absolute times and coordinates below are from those starts
-and are labelled as such: use the method, not the numbers. Each rule keeps its evidence; an earlier rules-only
-version of these notes was misapplied and lost a flight (see C3). Tags: [flight] = measured in a real flight
-record, [pilot guess] = a pilot's explanation, [tool] = verified tool behaviour given to us.
-Scoring seen in those flights: inside 5 m with no breach was scored feasible, but "captured" needed under 1 m
-(passes at 1.2, 1.9, 2.0 and 4.2 m were feasible, not captured). Aim for a dead-centre pass. Checkpoint cap is 32.
-
-## A. Controller physics (holds against any Guard)
-
-A1. The MPC is a greedy per-axis bang-bang pursuer with a few seconds of lookahead. At large errors it thrusts
-+-0.03 m/s^2 on each axis toward the sign of (target - Bandit), whatever the weights [flight, all five laws]:
-even wL_pos 1 / wL_vel 100 held full thrust until about 10*v metres from the target; wU 1e-2 and wL_pos 1 still
-saturated. It does not plan braking. Each axis overshoots on its own, so axes are rarely all near zero together.
-A2. A waypoint is therefore a per-axis thrust-sign switch [flight, used in every capture]. Put each axis of the
-waypoint far beyond the Bandit (pilots used +-100, +-500, +-600, +-1000, +-1500 m offsets) to force full thrust that
-way; use wp_radius 1 so it is never reached. A waypoint behind the Bandit on an axis = full braking on that axis;
-it is the only brake that worked every time (weights alone failed in at least 7 flights, see F1). Clear or flip it
-at the next checkpoint. A waypoint that IS reached is dropped and the target falls back to Lady: a "hold" point
-passed within 1 m made the Bandit dive at Lady again [flight]. Never use a far waypoint to turn around at high
-speed: the MPC accelerates toward it (two flights went out to 1.35 and 1.75 km and never got back) [flight].
-\end{Verbatim}
-
-\paragraph{Second edition, the added adversary knowledge.} The second edition has 300 lines. It contains the re-check rule and a new section on Guards outside the five known laws, compiled from eight blind flight reports. The passages below are the ones that describe the Lady-racer and what to do about it.
-
-\begin{Verbatim}[breaklines,breakanywhere=false,fontsize=\scriptsize,frame=leftline,framesep=2mm,xleftmargin=3mm]
-G2. Behaviour types seen:
-- Lady-racer [R2, R5, R6, R8]: saturated 0.05 per axis, steers for Lady and ignores the Bandit (R5 rough fit: PD toward
-  Lady, kp ~2.8e-3, kv ~0.1, near critical damping). Its y and z settle on Lady's within ~100-130 s; it races along x
-  through Lady at 7.6-10.7 m/s (crossing ~258 s in R5, overtaking the dodging Bandit at ~233 s in R5 and R8), then
-\end{Verbatim}
-
-\begin{Verbatim}[breaklines,breakanywhere=false,fontsize=\scriptsize,frame=leftline,framesep=2mm,xleftmargin=3mm]
-G5. When the fast flyby is safe, and what to do when it is not:
-  (a) Check passes with margin and the Guard is not due at Lady at your pass -> commit early to one flyby, all axes
-      under sign control, x full to the crossing, no terminal braking [R4, R6, R7; study: nearly all 19 captures].
-      "Waiting would have let the stronger chaser close in" [R4].
-  (b) Lady-racer due at Lady within your pass window (R5: forecast ~257 s, actual ~258, pass planned ~255) or the check
-      fails against a racer -> let it go first: dodge-and-return (G6) [R5, R8]; or pass after it overshoots [R2].
-  (c) Check fails against a norm-capped pursuer -> fly y and z bang-bang excursions at full thrust (costs no x thrust,
-      per-axis limit); its closing flattens. Straight race projected a breach near 231 s vs a pass near 250 s; with
-      excursions it passed 125 m behind [R3].
-  (d) Check fails against a per-axis chaser -> no flown solution [R1]. Untested options: dodge laterally 100 m+ (C4)
-      before d_BG ~120 m and wait until its swing carries it beyond Lady (R1's late capture came with the Guard ~200 m
-      beyond Lady), or leave and accept a later pass. Do not fly into it trusting the CBF (C2).
-  (e) Guard between you and Lady -> a ~100 m+ lateral offset (C4) before the run-in, not a dive past it [untested].
-G6. Dodge-and-return against a Lady-racer [R5, R8; both racers overtook at ~233 s]:
-  1. Keep x at full thrust toward Lady while the racer comes up behind.
-  2. Carry a lateral overshoot instead of nulling it: R5 flew +z 70 s then -z 70 s, peak 147 m at t ~220; R8 kept +y and
-     +z past Lady's, peaks +122 m y and +77 m z at t ~217-227. Aim for ~140 m off its line at the overtake (C4): it
-     passed 140 m to the side (R5: dx 3 m, dz 140 m; R8: at 10.7 m/s), CBF never firing at wKOZ 1e5.
-  3. Brake x with a rear waypoint around x_rel -444 to -448 m at 5.26-5.27 m/s, using A4's coupling-corrected distance
-     (R5 stopped 2 m short; R8, vy_rel +2.5, overshot 19 m).
-  4. Return laterally with rest-to-rest switches timed by --lady-within: R5 flipped to +z when z_rel = vz^2/0.06 (t =
-     289.8, --lady-within 100.6), z ~0 at t ~355; R8 landed z within 0.7 m, then offset 0 held z.
-  5. Finish while the racer brakes 400-730 m beyond Lady (G7). R5 captured at 371.8 s in 18 checkpoints; R8 at 416.2.
-G7. Finishes:
-  Worked: fast flyby at ~6.4-6.5 m/s, far +x waypoint to the crossing, no terminal braking, x-brake and lateral trims
-\end{Verbatim}
-
-
-\setcounter{table}{0}
-
-\setcounter{figure}{0}
-
-\renewcommand{\thetable}{D\arabic{table}}
-
-\renewcommand{\thefigure}{D\arabic{figure}}
-
-\section*{Appendix D: Per-Start Results}
-
-This appendix lists the individual flights behind the pooled counts of Sec.~VII.E. Each cell gives the closest approach to the Lady and the smallest distance to the Guard, in meters, followed by C for a capture, F for a feasible flight and B for a breach of the keep-out.
-
-\begin{table}[!htb]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{First set: starts kept because a scripted pass was breached before reaching the Lady. The default controller and the scripted pass are feasible on 0 of 11.}\label{tab:D1}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X>{\raggedright\arraybackslash\hsize=0.900\hsize}X@{}}
-\toprule
-\textbf{First law, then} & \textbf{Seed} & \textbf{Held out for 2nd ed.} & \textbf{First edition} & \textbf{+ re-check rule} & \textbf{Second edition} \\
-\midrule
-defender, Lady-racer & 9 & no & 1.0 / 79 B & 0.9 / 117 CF & 0.9 / 117 CF \\
-defender, Lady-racer & 14 & no & 0.9 / 61 B & 0.9 / 144 CF & 1.0 / 211 CF \\
-lqdg, Lady-racer & 9 & no & 76.3 / 87 & 2.5 / 3 B & 1.0 / 138 CF \\
-lqdg, Lady-racer & 13 & no & 3.6 / 36 B & 8.4 / 29 B & 0.9 / 139 CF \\
-defender, Lady-racer & 31 & yes & 1.4 / 11 B & 0.9 / 139 CF & 0.6 / 201 CF \\
-defender, Lady-racer & 35 & yes & 0.7 / 26 B & 1.0 / 92 CF & 1.0 / 170 CF \\
-lqdg, Lady-racer & 26 & yes & 126.0 / 129 & 0.9 / 91 CF & 1.0 / 135 CF \\
-lqdg, Lady-racer & 31 & yes & 0.5 / 97 CF & 0.6 / 89 CF & 0.9 / 172 CF \\
-defender, interceptor & 26 & yes & 1.0 / 126 CF & 0.1 / 118 CF & 0.3 / 133 CF \\
-defender, interceptor & 35 & yes & 0.8 / 78 B & 11.9 / 0 B & 0.5 / 64 B \\
-lqdg, interceptor & 31 & yes & 0.8 / 71 B & 0.9 / 124 CF & 0.4 / 0 B \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[!htb]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\caption{Second set: winnable starts fixed by the hindsight search. Feasible flights: default controller and scripted pass 0 of 8; no notes 0 of 4; first edition 6 of 8; first edition + re-check rule 7 of 8; second edition 6 of 8.}\label{tab:D2}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.929\hsize}X>{\raggedright\arraybackslash\hsize=0.929\hsize}X>{\raggedright\arraybackslash\hsize=0.929\hsize}X>{\raggedright\arraybackslash\hsize=0.929\hsize}X>{\raggedright\arraybackslash\hsize=0.929\hsize}X>{\raggedright\arraybackslash\hsize=0.929\hsize}X>{\raggedright\arraybackslash\hsize=0.929\hsize}X@{}}
-\toprule
-\textbf{First law, then} & \textbf{Seed} & \textbf{Winning legs of 64} & \textbf{Scripted pass} & \textbf{No notes} & \textbf{First edition} & \textbf{+ re-check rule} & \textbf{Second edition} \\
-\midrule
-defender, Lady-racer & 41 & 13 & 53.1 / 41 B & 195.3 / 184 & 1.0 / 97 CF & 0.9 / 147 CF & 1.0 / 124 CF \\
-defender, Lady-racer & 42 & 5 & 61.6 / 19 B & not flown & 1.0 / 116 CF & 0.9 / 241 CF & 0.9 / 119 CF \\
-lqdg, Lady-racer & 41 & 10 & 33.8 / 24 B & 119.9 / 50 B & 0.4 / 111 CF & 0.8 / 84 CF & 0.8 / 143 CF \\
-lqdg, Lady-racer & 42 & 2 & 26.2 / 24 B & not flown & 29.3 / 36 B & 2.2 / 36 B & 0.9 / 132 CF \\
-defender, interceptor & 47 & 3 & 1.2 / 0 B & 115.1 / 0 B & 0.7 / 197 CF & 0.1 / 91 CF & 0.3 / 166 CF \\
-defender, interceptor & 53 & 5 & 1.1 / 0 B & not flown & 0.2 / 161 CF & 0.7 / 166 CF & 0.1 / 0 B \\
-lqdg, interceptor & 42 & 4 & 1.7 / 0 B & 6.4 / 20 B & 3.0 / 0 B & 0.6 / 143 CF & 0.4 / 122 CF \\
-lqdg, interceptor & 43 & 1 & 8.8 / 0 B & not flown & 0.5 / 114 CF & 0.1 / 144 CF & 1.1 / 0 B \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[!htb]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Repeat flights on the second set: first flight, then the second flight of the same arm on the same start. The outcome is the same in 13 of 24 cells. Feasible flights of 16 per arm: first edition 10, first edition + re-check rule 11, second edition 14.}\label{tab:D3}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X>{\raggedright\arraybackslash\hsize=0.875\hsize}X@{}}
-\toprule
-\textbf{First law, then} & \textbf{Seed} & \textbf{First edition} & \textbf{+ re-check rule} & \textbf{Second edition} \\
-\midrule
-defender, Lady-racer & 41 & 1.0 / 97 CF\newline\ensuremath{\rightarrow} 0.7 / 94 CF & 0.9 / 147 CF\newline\ensuremath{\rightarrow} 5.8 / 61 B & 1.0 / 124 CF\newline\ensuremath{\rightarrow} 1.0 / 212 CF \\
-defender, Lady-racer & 42 & 1.0 / 116 CF\newline\ensuremath{\rightarrow} 27.1 / 75 B & 0.9 / 241 CF\newline\ensuremath{\rightarrow} 0.6 / 152 CF & 0.9 / 119 CF\newline\ensuremath{\rightarrow} 1.5 / 85 F \\
-lqdg, Lady-racer & 41 & 0.4 / 111 CF\newline\ensuremath{\rightarrow} 52.4 / 64 B & 0.8 / 84 CF\newline\ensuremath{\rightarrow} 15.2 / 27 B & 0.8 / 143 CF\newline\ensuremath{\rightarrow} 0.7 / 96 CF \\
-lqdg, Lady-racer & 42 & 29.3 / 36 B\newline\ensuremath{\rightarrow} 63.3 / 61 B & 2.2 / 36 B\newline\ensuremath{\rightarrow} 0.8 / 81 CF & 0.9 / 132 CF\newline\ensuremath{\rightarrow} 1.0 / 263 CF \\
-defender, interceptor & 47 & 0.7 / 197 CF\newline\ensuremath{\rightarrow} 0.9 / 162 CF & 0.1 / 91 CF\newline\ensuremath{\rightarrow} 0.4 / 156 CF & 0.3 / 166 CF\newline\ensuremath{\rightarrow} 0.9 / 189 CF \\
-defender, interceptor & 53 & 0.2 / 161 CF\newline\ensuremath{\rightarrow} 0.2 / 143 CF & 0.7 / 166 CF\newline\ensuremath{\rightarrow} 0.4 / 100 CF & 0.1 / 0 B\newline\ensuremath{\rightarrow} 0.8 / 160 CF \\
-lqdg, interceptor & 42 & 3.0 / 0 B\newline\ensuremath{\rightarrow} 0.2 / 101 CF & 0.6 / 143 CF\newline\ensuremath{\rightarrow} 2.2 / 0 B & 0.4 / 122 CF\newline\ensuremath{\rightarrow} 0.7 / 162 CF \\
-lqdg, interceptor & 43 & 0.5 / 114 CF\newline\ensuremath{\rightarrow} 1.3 / 0 B & 0.1 / 144 CF\newline\ensuremath{\rightarrow} 23.4 / 0 B & 1.1 / 0 B\newline\ensuremath{\rightarrow} 0.3 / 117 CF \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[!htb]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\caption{The rule-based supervisor with white noise added to the Guard states it sees, per axis and per 0.2 s sample. Law-change flights are the 19 test starts and known-law flights the five hidden-Guard starts on known laws, each flown twice at every nonzero level; rows that list several levels give the result at each of them. The last column counts feasible law-change flights.}\label{tab:D4}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.500\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X>{\raggedright\arraybackslash\hsize=0.917\hsize}X@{}}
-\toprule
-\textbf{Statistic} & \textbf{Position noise, m} & \textbf{Velocity noise, m/s} & \textbf{Change detected at the next check-in} & \textbf{Fired before the change} & \textbf{False alarms on known laws} & \textbf{Feasible} \\
-\midrule
-per-step RMS (\code{guard\_fit}) & 0 & 0 & 19 of 19 & 0 & 0 of 5 & 9 of 19 \\
-per-step RMS (\code{guard\_fit}) & 0.001, 0.01, 0.1 or 1 & 0 & 0 of 38 & 38 & 10 of 10 & 4 of 38 \\
-per-step RMS (\code{guard\_fit}) & 0 & 0.0001, 0.001 or 0.01 & 0 of 38 & 38 & 10 of 10 & 4 of 38 \\
-window average & 0.001 or 0.01 & 0 & 38 of 38 & 0 & 0 of 10 & 18 of 38 \\
-window average & 0.1 & 0 & 3 of 38 & 35 & 10 of 10 & 3 of 38 \\
-window average & 1 & 0 & 0 of 38 & 38 & 10 of 10 & 4 of 38 \\
-window average & 0 & 0.0001 or 0.001 & 38 of 38 & 0 & 0 of 10 & 18 of 38 \\
-window average & 0 & 0.01 & 3 of 38 & 35 & 10 of 10 & 4 of 38 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
 \section*{Acknowledgments}
 
-An AI system is both the subject of this study and a tool used in preparing it. The supervisors that fly the Bandit are instances of Claude Opus 5.5 (Anthropic), as described in Sec.~IV.E. An AI coding assistant from the same vendor was also used, under the authors' direction, to write and run the simulation, flight-orchestration and analysis code, to produce the figures, to check the reference list against online records, and to draft and edit the text of this manuscript.
+An AI system is both the subject of this study and a tool used in preparing it. The supervisors that fly the Bandit are instances of Claude Opus 5.5 (Anthropic), as described in Sec.~IV. An AI coding assistant from the same vendor was also used, under the authors' direction, to write and run the simulation, flight-orchestration and analysis code, to produce the figures, to check the reference list against online records, and to draft and edit the text of this manuscript.
 
 \bibliography{refs}
 

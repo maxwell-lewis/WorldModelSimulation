@@ -1,5 +1,10 @@
 # Manuscript build
 
+The manuscript is the short version (12 pages in the AIAA class, abstract under 200 words).
+`extended.pdf` is the 35-page version it was cut from, with per-start tables, the prompt and
+notes excerpts, the Guard-in-front and free-flight tests, and the full list of limitations; its
+doc snapshot and sections are in git at commit 6cf208b.
+
 `python paper/build_paper.py` writes `main.tex` and compiles `main.pdf` in the AIAA conference
 template: `pdflatex`, `bibtex`, `pdflatex` twice, with `new-aiaa.cls` and `new-aiaa.bst` (the
 Overleaf AIAA template, v1.2, copied here unchanged).
@@ -26,11 +31,10 @@ Overleaf AIAA template, v1.2, copied here unchanged).
   that they join. The cap moves when the text before it changes, so take the ids from the same
   round of reads. When a data figure is re-uploaded
   to the doc its blob id changes, so update the `MEDIA` map in `build_paper.py`.
-- `sections/*.tex`: hand-written LaTeX for the math-heavy sections (2.1, 2.3, 2.4, 3.2,
-  Appendix A), the nomenclature and Appendix C. The doc's text for those sections is not
-  converted, so an edit there has to be made in both places. A line `%%LINES:path:a-b%%` in one
-  of these files is replaced by those lines of a repository file, set verbatim; Appendix C takes
-  the prompt, the system rules and the notes excerpts from their files this way.
+- `sections/*.tex`: hand-written LaTeX for the math-heavy sections (2.1, 2.3, 2.4, the
+  Appendix) and the nomenclature. The doc's text for those sections is not converted, so an
+  edit there has to be made in both places. A line `%%LINES:path:a-b%%` in one of these files
+  is replaced by those lines of a repository file, set verbatim (used by the extended version).
 - `figures/fig_*.pdf`: the three drawn diagrams, made by `draw_diagrams.py` in the same house
   style as the data figures. The doc shows the PNG versions of the same files, so after a change
   re-upload them to the doc and update the `MEDIA` map. Data figures
@@ -39,9 +43,8 @@ Overleaf AIAA template, v1.2, copied here unchanged).
   is set at the top of that script.
 
 Appendices: a level-2 heading "Appendix X. Name" starts appendix X, and its tables and figures are
-numbered X1, X2, ... (captions in the doc must say "Table B1.", "Figure B1."). Appendix A is
-hand-written (`sections/appendix_a.tex`), as is Appendix C (`sections/appendix_c.tex`);
-Appendices B and D are converted from the doc.
+numbered X1, X2, ... A single appendix is headed "Appendix". The one here is hand-written
+(`sections/appendix_a.tex`).
 
 Left out of the manuscript: the draft note and the "Status against the submitted abstract"
 table. Bracketed author notes are typeset in red; `\shownotesfalse` in the preamble hides them.

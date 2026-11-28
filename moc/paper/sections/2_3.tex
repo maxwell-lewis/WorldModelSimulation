@@ -1,45 +1,17 @@
-Every Guard is implemented behind a single interface, which returns an acceleration as a function of the three states and the time, together with a prediction of the Guard's own trajectory over a horizon in which the Bandit is frozen and the Lady drifts. Adding an adversary means adding one implementation of that interface; nothing else changes. Seven laws are used in this paper. Five are \emph{known} laws: the first edition of the notes describes them, and \code{guard\_fit} can test for them. The other two are \emph{undescribed}: no notes file describes either of them at the time it is first tested against it, and \code{guard\_fit} does not include them.
-
-\paragraph{\code{pd}.} A proportional-derivative law that tracks the midpoint between the Bandit and the Lady, with no thrust limit:
-\begin{equation}
-u_G = k_p\,\bigl(\tfrac12 (r_B + r_L) - r_G\bigr) - k_v\,v_G, \qquad k_p = 2\times10^{-4},\; k_v = 2\times10^{-3}.
-\end{equation}
-
-\paragraph{\code{lqdg}.} A zero-sum linear-quadratic differential game~\cite{r11,r12} played between the Guard and the Bandit on their relative state $z = x_B - x_G$, which evolves as $z^{+} = A_d z + B_d (u_B - u_G)$. The Guard minimizes, and the Bandit maximizes, the cost
-\begin{equation}
-J = \sum_k \; z_k\T Q\, z_k + u_{G,k}\T R_G\, u_{G,k} - \gamma^2\, u_{B,k}\T R_B\, u_{B,k}.
-\end{equation}
-Stack the two controls as $w = (u_G, u_B)$, with input matrix $\Bt = [-B_d,\; B_d]$ and the indefinite weight $\Rt = \blkdiag(R_G, -\gamma^2 R_B)$. Assuming a quadratic value function $z\T P z$ and setting to zero the gradient of the one-step Isaacs equation with respect to $w$ yields the game Riccati equation and the stacked gain
-\begin{equation}
-P = A_d\T P A_d + Q - A_d\T P \Bt\,\bigl(\Rt + \Bt\T P \Bt\bigr)^{-1} \Bt\T P A_d, \qquad
-\begin{bmatrix} K_G \\ K_B \end{bmatrix} = \bigl(\Rt + \Bt\T P \Bt\bigr)^{-1} \Bt\T P A_d .
-\label{eq:gare}
-\end{equation}
-The stationary point is a saddle, that is, a minimum in $u_G$ and a maximum in $u_B$, when both $R_G + B_d\T P B_d$ and $\gamma^2 R_B - B_d\T P B_d$ are positive definite~\cite{r12,r13}. The Guard flies $u_G = -K_G z$, clipped per axis at 0.05~m/s\textsuperscript{2}. The Lady does not enter this law.
-
-\emph{Existence and convergence.} Both players act through the same $B_d$, so the relative state responds only to the net effort $u_G - u_B$, and Appendix~A shows that the indefinite problem reduces to an ordinary regulator problem with the control weight $\Req = (R_G^{-1} - \gamma^{-2} R_B^{-1})^{-1}$. For the scalar weights $R_G = r_G I$ and $R_B = r_B I$ used here, a solution with the saddle-point structure exists if and only if $\gamma > \sqrt{r_G / r_B}$. In that case the iteration that starts from $P = Q$ and repeatedly applies the right-hand side of Eq.~\eqref{eq:gare} converges monotonically to the unique positive definite solution, and the closed loop is stable. With $Q = \diag(1, 1, 1, 100, 100, 100)$, $R_G = 10^{8} I$ and $R_B = 10^{7} I$, the threshold is $\gamma > 3.16$, so the requested value $\gamma = 3$ lies below it. The implementation multiplies $\gamma$ by 1.5 until the solve succeeds, and the law that is flown therefore uses $\gamma = 4.5$. Appendix~A reports the numerical behavior of the iteration.
-
-\paragraph{\code{lqdg\_defender}.} The same feedback structure, applied to the Guard's offset from a defender point that lies between the Lady and the Bandit:
-\begin{equation}
-x_{\mathrm{def}} = \alpha\,x_B + (1-\alpha)\,x_L, \qquad z = x_G - x_{\mathrm{def}}, \qquad u_G = \clip\bigl(-K_{\mathrm{def}}\,z\bigr).
-\end{equation}
-In these coordinates the Guard's thrust enters with the opposite sign, so $K_{\mathrm{def}}$ is the negative of the Guard gain returned by the same Riccati solve, here with $R_B = 10^{8} I$. The threshold is then $\gamma > 1$, and the requested $\gamma = 3$ is used as given; the solve takes 8{,}439 iterations at a spectral radius of 0.99863. The factor $\alpha$ on the Bandit's input is not carried into the solve, so the gain is the same for every $\alpha$, and $\alpha$ only moves the point being defended. A small $\alpha$ keeps the Guard near the Lady, whereas a large $\alpha$ sends it toward the Bandit. We use $\alpha = 0.3$ and $\alpha = 0.7$ and count them as two known laws.
-
-\paragraph{\code{lqdg\_hybrid}.} The defender law with $\alpha = 0.3$, which switches to the \code{lqdg} law when the Guard is within 200~m of the Bandit and the Bandit is closing on the Lady faster than 0.5~m/s, and returns to the defender law once the range exceeds 300~m. The mode is internal state, so the same three positions can produce two different thrusts.
-
-\paragraph{\code{sentinel}, the Lady-racer (undescribed).} A two-phase law keyed to the Bandit-Lady range. While the Bandit is more than 50~m from the Lady, the Guard drives toward a blocking point 15~m from the Lady on the line to the Bandit, matching the Lady's velocity; once the Bandit is inside 50~m, the Guard switches to lead pursuit of the Bandit:
-\begin{equation}
-u_G = \clip\Bigl( k_p \bigl( r_L + 15\,\hat e_{LB} - r_G \bigr) + k_v\,(v_L - v_G) \Bigr), \qquad k_p = 3\times10^{-3},\; k_v = 0.11 .
-\end{equation}
-The law saturates at a position error of about 17~m. From a start several hundred meters away the Guard therefore flies at full thrust, arrives at the Lady with more speed than it can shed, and overshoots before returning. It does not chase the Bandit across open space, and it reaches the Lady at about the same time as a fast Bandit pass does.
-
-\paragraph{\code{zem\_dg}, the interceptor (undescribed).} A pursuit law based on the zero-effort miss~\cite{r14}, which is the relative position that the Bandit and the Guard would have at the predicted intercept time if neither thrust again:
-\begin{equation}
-\mathrm{ZEM} = \Phi_{rr}(t_{go})\,(r_B - r_G) + \Phi_{rv}(t_{go})\,(v_B - v_G), \qquad
-u_G = \rho_G\,\frac{\Phi_{rv}\T\,\mathrm{ZEM}}{\lVert \Phi_{rv}\T\,\mathrm{ZEM} \rVert}, \qquad \rho_G = 0.05 .
-\end{equation}
-$\Phi_{rr}$ and $\Phi_{rv}$ are blocks of the Clohessy-Wiltshire transition matrix, and $t_{go}$ is the range divided by the closing speed, capped at the time $\sqrt{2d/\rho_G}$ needed to null the range $d$ at full thrust. The command always has full magnitude. Its limit applies to the norm of the thrust vector, whereas every other Guard, and the Bandit, are limited per axis; along a diagonal the Bandit's box therefore allows 0.052~m/s\textsuperscript{2}, slightly more than this Guard has. We keep both forms as they stand in the reference implementations. A per-axis limit corresponds to fixed thruster pairs on each body axis and a norm limit to a single steerable thruster. The difference has a tactical consequence, and it is the reason the notes recommend lateral excursions against this Guard (Section~4): matching a lateral move costs a norm-limited pursuer part of its closing thrust. The Lady does not enter this law.
-
-\paragraph{Switching Guards.} A wrapper flies one law and then another. The law changes once and does not change back, either at a set time (80, 100 or 300~s) or when the Bandit comes within 400~m of the Lady.
+Seven laws are flown behind one interface (Table~1). Five are \emph{known}: the first edition of the notes describes them, and the identification tool can test for them. Two are \emph{undescribed}: no notes file describes either at the time it is first tested against it. A switching Guard flies one law and then another, changing once at a set time or range.
 
 %%TABLE:1%%
+
+The three game-theoretic laws come from a zero-sum linear-quadratic game~\cite{r11,r12} on the relative state $z = x_B - x_G$, in which the Guard minimizes and the Bandit maximizes
+\begin{equation}
+J = \sum_k \; z_k\T Q z_k + u_{G,k}\T R_G u_{G,k} - \gamma^2 u_{B,k}\T R_B u_{B,k}, \qquad z_{k+1} = A_d z_k + B_d (u_{B,k} - u_{G,k}) .
+\end{equation}
+With $\Bt = [-B_d,\; B_d]$ and $\Rt = \blkdiag(R_G, -\gamma^2 R_B)$, the saddle-point gains follow from the game Riccati equation
+\begin{equation}
+P = A_d\T P A_d + Q - A_d\T P \Bt \bigl(\Rt + \Bt\T P \Bt\bigr)^{-1} \Bt\T P A_d, \qquad
+\begin{bmatrix} K_G \\ K_B \end{bmatrix} = \bigl(\Rt + \Bt\T P \Bt\bigr)^{-1} \Bt\T P A_d ,
+\label{eq:gare}
+\end{equation}
+which the implementation solves by iterating the right-hand side from $P = Q$. Both players act through the same $B_d$, and the Appendix shows that this reduces the indefinite problem to an ordinary regulator problem in the net effort $u_G - u_B$. For scalar weights $R_G = r_G I$ and $R_B = r_B I$, a solution with the saddle-point structure exists if and only if $\gamma > \sqrt{r_G / r_B}$, and the iteration then converges monotonically to the unique positive definite solution with a stable closed loop. With $Q = \diag(1, 1, 1, 100, 100, 100)$, $R_G = 10^{8} I$, and $R_B = 10^{7} I$ the threshold is 3.16, so the requested $\gamma = 3$ fails and the implementation raises it to 4.5.
+
+The \code{lqdg} Guard flies $u_G = -K_G z$, clipped per axis. The defender applies the same gain structure to its offset from the point $\alpha x_B + (1-\alpha) x_L$, and the hybrid is the defender until the Bandit closes inside 200~m. The Lady-racer drives at full thrust to a blocking point 15~m from the Lady, overshoots, and returns; it reaches the Lady at about the time a fast Bandit pass does. The interceptor is a zero-effort-miss pursuit law~\cite{r14} that always thrusts at 0.05~m/s\textsuperscript{2}. Its limit is on the norm of the thrust, whereas every other craft is limited per axis, so the Bandit has slightly more authority along a diagonal (0.052~m/s\textsuperscript{2}) than this Guard has in any direction.
