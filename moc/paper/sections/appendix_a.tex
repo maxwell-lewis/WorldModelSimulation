@@ -1,0 +1,62 @@
+Throughout, $A$ and $B$ are the discrete matrices $A_d$ and $B_d$ of Section~2.1, $Q$, $R_G$ and $R_B$ are positive definite, and
+\begin{equation}
+\begin{gathered}
+\Bt = [-B,\; B], \qquad \Rt = \blkdiag(R_G,\,-\gamma^2 R_B), \qquad M(P) = \Rt + \Bt\T P \Bt, \\
+F(P) = A\T P A + Q - A\T P \Bt\, M(P)^{-1} \Bt\T P A .
+\end{gathered}
+\end{equation}
+The iteration of Section~2.3 is $P_0 = Q$, $P_{j+1} = F(P_j)$. Write $S = R_G^{-1} - \gamma^{-2} R_B^{-1}$, so that $\Bt \Rt^{-1} \Bt\T = B S B\T$. The inertia $\In(\cdot)$ of a symmetric matrix is its number of positive and of negative eigenvalues.
+
+\begin{proposition}[Reduction]\label{prop:reduction}
+Let $P$ be positive definite. (a) $M(P)$ is nonsingular with inertia $(3, 3)$ if and only if $P^{-1} + B S B\T$ is positive definite. (b) In that case
+\begin{equation}
+F(P) = Q + A\T \bigl( P^{-1} + B S B\T \bigr)^{-1} A .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Take the Schur complement of each diagonal block of the symmetric matrix $N$ below. By inertia additivity~\cite{r40},
+\begin{equation}
+N = \begin{bmatrix} -P^{-1} & \Bt \\ \Bt\T & \Rt \end{bmatrix}, \qquad
+\In(N) = \In(-P^{-1}) + \In\bigl(M(P)\bigr) = \In(\Rt) + \In\bigl(-P^{-1} - B S B\T\bigr).
+\end{equation}
+Here $\In(-P^{-1}) = (0, 6)$ and $\In(\Rt) = (3, 3)$, so $M(P)$ has inertia $(3, 3)$ exactly when $-P^{-1} - B S B\T$ has inertia $(0, 6)$. Part (b) is the matrix inversion lemma, $P - P \Bt M(P)^{-1} \Bt\T P = (P^{-1} + \Bt \Rt^{-1} \Bt\T)^{-1}$.
+\end{proof}
+
+When $S$ is positive definite, part (b) is the Riccati operator of the regulator problem $z^{+} = A z - B \nu$ with stage cost $z\T Q z + \nu\T \Req \nu$ and $\Req = S^{-1}$. The control $\nu$ is the net effort $u_G - u_B$.
+
+\begin{proposition}[Existence threshold]\label{prop:threshold}
+(a) If $S$ is positive definite, every positive definite $P$ satisfies the inertia condition of Proposition~\ref{prop:reduction}. (b) If $S$ is negative semidefinite and $A$ has no eigenvalue strictly inside the unit circle, $F$ has no positive definite fixed point that satisfies the inertia condition.
+\end{proposition}
+\begin{proof}
+(a) is immediate. (b) Let $P$ be such a fixed point. Since $B S B\T$ is negative semidefinite, $0 \prec P^{-1} + B S B\T \preceq P^{-1}$, so its inverse dominates $P$, and $P = F(P) \succeq Q + A\T P A$. Then $A\T P A - P \preceq -Q \prec 0$ with $P$ positive definite, which by Lyapunov's theorem puts every eigenvalue of $A$ strictly inside the unit circle, a contradiction.
+\end{proof}
+
+All six eigenvalues of the Clohessy-Wiltshire transition matrix lie on the unit circle. With scalar weights $R_G = r_G I$ and $R_B = r_B I$, $S$ is a multiple of the identity, so one of the two cases always applies: a solution with the saddle-point inertia exists if and only if $\gamma > \sqrt{r_G / r_B}$.
+
+\begin{proposition}[Convergence and stability]\label{prop:convergence}
+Let $S$ be positive definite and $(A, B)$ stabilisable. Then:
+(a) the iterates are positive definite and nondecreasing, $Q = P_0 \preceq P_1 \preceq \cdots$;
+(b) they converge to $P^\star$, the unique positive semidefinite solution of the regulator Riccati equation, and $P^\star$ is positive definite;
+(c) the closed-loop matrix $\Acl = A - \Bt K^\star = A - B \Keq$ is stable, where $\Keq = (\Req + B\T P^\star B)^{-1} B\T P^\star A$;
+(d) the error $P^\star - P_j$ is positive semidefinite and for every $\varepsilon > 0$ its norm is eventually below a constant times $(\rho(\Acl) + \varepsilon)^{2j}$;
+(e) the gains of the two players are
+\begin{equation}
+K_G = -R_G^{-1} \Req \Keq, \qquad K_B = -\gamma^{-2} R_B^{-1} \Req \Keq .
+\end{equation}
+\end{proposition}
+\begin{proof}
+By Propositions~\ref{prop:reduction} and~\ref{prop:threshold}(a), on positive definite matrices $F$ is the regulator operator $F(P) = Q + A\T(P^{-1} + B \Req^{-1} B\T)^{-1}A$. It maps positive definite matrices to matrices that dominate $Q$, and it is monotone, because matrix inversion reverses the order on positive definite matrices. Since $F(Q) \succeq Q$, induction gives (a). A positive semidefinite solution $P^\star$ exists because $(A, B)$ is stabilisable, and it is the only one because $Q$ is positive definite~\cite{r38,r39}. $P^\star = F(P^\star) \succeq Q = P_0$, so monotonicity gives $P_j \preceq P^\star$ for all $j$. The iterates are monotone and bounded, hence converge, and the limit is a positive semidefinite fixed point, hence $P^\star$. This is (b). For (c), the fixed-point equation can be written $P^\star = Q + \Keq\T \Req \Keq + \Acl\T P^\star \Acl$, so $\Acl\T P^\star \Acl - P^\star \prec 0$ with $P^\star$ positive definite, and $\Acl$ is stable by Lyapunov's theorem. For (d), the regulator operator is a minimum over gains, $F(P) = \min_K \bigl[Q + K\T \Req K + (A - BK)\T P (A - BK)\bigr]$. Using the gain that is optimal for $P_j$ in the expression for $F(P^\star)$ gives $0 \preceq P^\star - P_{j+1} \preceq A_j\T (P^\star - P_j) A_j$, with $A_j$ the closed loop under that gain. $A_j$ converges to $\Acl$, and the map $X \mapsto \Acl\T X \Acl$ has spectral radius $\rho(\Acl)^2$. For (e), the stationarity conditions of the one-step game are $R_G u_G = B\T P z^{+}$ and $\gamma^2 R_B u_B = B\T P z^{+}$, so $u_G - u_B = S B\T P z^{+} = \nu$, $u_G = R_G^{-1} \Req \nu$ and $u_B = \gamma^{-2} R_B^{-1} \Req \nu$; the regulator's optimal net effort is $\nu = \Keq z$, and the laws are written $u = -Kz$.
+\end{proof}
+
+\begin{proposition}[Saddle point]\label{prop:saddle}
+The one-step game with terminal value $z\T P^\star z$ is strictly convex in $u_G$ and strictly concave in $u_B$ if and only if $B\T P^\star B \prec \gamma^2 R_B$. Under that condition the pair $u_G = -K_G z$, $u_B = -K_B z$ is its saddle point, so the stationary linear strategies satisfy the Isaacs equation of the game~\cite{r12,r13}, and since $P_j \preceq P^\star$ the same holds at every iterate.
+\end{proposition}
+\begin{proof}
+The Hessian in $u_G$ is $R_G + B\T P^\star B$, which is positive definite; the Hessian in $u_B$ is $B\T P^\star B - \gamma^2 R_B$. A function that is strictly convex in one argument and strictly concave in the other has its unique stationary point as its saddle point.
+\end{proof}
+
+The condition of Proposition~\ref{prop:saddle} is checked numerically. For \code{lqdg} the largest eigenvalue of $B\T P^\star B$ is $4.8\times10^{5}$ against $\gamma^2 r_B = 2.0\times10^{8}$; for the defender solve it is $3.1\times10^{5}$ against $9.0\times10^{8}$.
+
+%%TABLE:A1%%
+
+These results concern the linear game. The Guards that fly clip the command per axis at 0.05~m/s\textsuperscript{2}, the defender applies its gain to the offset from a defender point and not to the game's own state, and the hybrid switches between two gains; none of that is covered by the propositions.

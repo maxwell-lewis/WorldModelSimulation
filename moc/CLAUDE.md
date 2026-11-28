@@ -244,7 +244,10 @@ through `live/fly_fast.sh` (a wrapper over `fly_cli.py`: check-ins 20-30 s,
 cap 32); Ollama stays off. `fly_cli.py` replays the flight from t = 0 on every
 call, so a state file is the whole flight. Results and tables:
 `live/compare_models.py` -> `results/LIVE_MODELS_REPORT.md`; figures:
-`live/plot_live.py` -> `results/figures/live_*.{png,pdf}`. The notes files
+`live/plot_live.py` -> `results/figures/live_*.{png,pdf}` (`live_paths` draws two flights
+of one start from `results/figures/live_paths_traces.json`, replayed from state files;
+`live_freeflight` draws the abstract's free-flight test from `live_freeflight_traces.json`).
+The manuscript is built by `paper/build_paper.py` (see `paper/README.md`). The notes files
 the pilots read are kept in `results/live_notes/` (see its README). The flight
 records the report reads (`results/live_runs`, `live_runs_fast`,
 `live_runs_claude*`) are tracked as data; other `live_runs*`, logs and smoke

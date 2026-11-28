@@ -1,0 +1,6 @@
+The Guard's applied acceleration is not reported, but it can be recovered exactly from two consecutive Guard states through the discrete dynamics. Each known law $\pi$ is then run over the same recorded states and scored against it, per time window $W$:
+\begin{equation}
+\hat u_{G,k} = B_d^{+}\bigl(x_{G,k+1} - A_d\,x_{G,k}\bigr), \qquad
+e_{\pi}(W) = \Bigl( \tfrac{1}{|W|} \sum_{k \in W} \bigl\lVert \pi(x_{B,k}, x_{L,k}, x_{G,k}) - \hat u_{G,k} \bigr\rVert^{2} \Bigr)^{1/2}.
+\end{equation}
+Each candidate law is stepped through the recorded states in order, so a law with internal state keeps it. The tool returns the residual of each of the five known laws in each window, the best-fitting law per window, and the mean and peak magnitude of the Guard's thrust. It gives residuals, not a verdict. The true law scores about zero. A law outside the list scores high on all five. A change of law shows as a best fit that moves between windows. A learned recogniser can be attached to the same output; none was used here.
