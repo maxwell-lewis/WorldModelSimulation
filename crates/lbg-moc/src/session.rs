@@ -38,6 +38,22 @@ pub const TUNABLE_KEYS: [&str; 12] = [
     "wp_radius",
 ];
 
+/// Sign of the Guard-acceleration term in the ECBF bound.
+///
+/// The inherited MoC law (Python original and this port) uses `-n.a_G`. Differentiating
+/// `h = |r_B - r_G| - d_min` twice gives `h'' ~ n.(u_B - u_G)`, so the derived bound has
+/// `+n.a_G`. The default stays the inherited sign, which every recorded flight used and which
+/// `tests/python_parity.rs` pins. Setting the environment variable
+/// `LBG_MOC_ECBF_GUARD_SIGN=+1` before the first step selects the derived sign, for
+/// sensitivity studies only (`moc/live/sign_check.py`).
+fn ecbf_guard_sign() -> f64 {
+    static SIGN: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
+    *SIGN.get_or_init(|| match std::env::var("LBG_MOC_ECBF_GUARD_SIGN").as_deref() {
+        Ok("+1") | Ok("1") => 1.0,
+        _ => -1.0,
+    })
+}
+
 /// Event stops for `advance`. Distance triggers are edge-triggered per step:
 /// they fire on the first step whose distance goes from >= R to < R, so a
 /// segment that exits and re-enters R still fires, and a distance already
@@ -254,7 +270,7 @@ impl Session {
         let a_g = self
             .guard
             .compute_acceleration(&xb, &xl, &xg, k as f64 * p.dt);
-        let rhs = -n_hat.dot(&a_g) - p.cbf_k1 * h_dot - p.cbf_k0 * h_val;
+        let rhs = ecbf_guard_sign() * n_hat.dot(&a_g) - p.cbf_k1 * h_dot - p.cbf_k0 * h_val;
         let u_safe = if p.use_CBF {
             cbf_project(&u_cmd, &n_hat, rhs, p.u_max)
         } else {

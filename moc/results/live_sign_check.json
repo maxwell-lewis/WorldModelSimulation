@@ -1,0 +1,5748 @@
+[
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "lqdg",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 76.06247445649352,
+   "d_BG_min": 57.75526268414175
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 76.06247445649352,
+   "d_BG_min": 57.75526268414175
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_btw",
+  "scenario": "lqdg",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 401.19702530633015,
+   "d_BG_min": 75.86341673407459
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 401.19702530633015,
+   "d_BG_min": 75.86341673407459
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "lqdg",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7270730712200858,
+   "d_BG_min": 346.5304528808919
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7270730712200858,
+   "d_BG_min": 346.5304528808919
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "lqdg",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.5261209126774653,
+   "d_BG_min": 92.61580373455433
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.5261209126774653,
+   "d_BG_min": 92.61580373455433
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "lqdg",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9683140451983286,
+   "d_BG_min": 89.4359958046853
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9683140451983286,
+   "d_BG_min": 89.4359958046853
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "lqdg",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.169471710441883,
+   "d_BG_min": 81.56598487870794
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.169471710441883,
+   "d_BG_min": 81.56598487870794
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "lqdg",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8315242359273243,
+   "d_BG_min": 368.8287259700576
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8315242359273243,
+   "d_BG_min": 368.8287259700576
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_btw",
+  "scenario": "lqdg",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.6537816212780487,
+   "d_BG_min": 57.702318808727576
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.6537816212780487,
+   "d_BG_min": 57.702318808727576
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "lqdg",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.1679676460292188,
+   "d_BG_min": 81.5087293113148
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.1679676460292188,
+   "d_BG_min": 81.5087293113148
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "lqdg_defender_easy",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 24.151659331090922,
+   "d_BG_min": 11.545610953270325
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 24.055808462670225,
+   "d_BG_min": 11.523141825157461
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "lqdg_defender_easy",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.15980345625871833,
+   "d_BG_min": 249.03222222316424
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.15980345625871833,
+   "d_BG_min": 249.03222222316424
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "lqdg_defender_hard",
+  "ic_seed": 18,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 112.7604697875746,
+   "d_BG_min": 69.7400748974376
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 112.7604697875746,
+   "d_BG_min": 69.73839686366583
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_btw",
+  "scenario": "lqdg_defender_hard",
+  "ic_seed": 24,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 163.6702939434031,
+   "d_BG_min": 106.77294480564545
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 163.6702939434031,
+   "d_BG_min": 106.77294480564545
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "lqdg_defender_hard",
+  "ic_seed": 18,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.2914843239064431,
+   "d_BG_min": 385.27109599808955
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.2914843239064431,
+   "d_BG_min": 385.27109599808955
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_btw",
+  "scenario": "lqdg_defender_hard",
+  "ic_seed": 24,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 148.3377784098045,
+   "d_BG_min": 91.84303974613084
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 148.3377784098045,
+   "d_BG_min": 91.84303974613084
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "lqdg_hybrid",
+  "ic_seed": 20,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 118.12355934502361,
+   "d_BG_min": 73.27456148008699
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 118.12355934502361,
+   "d_BG_min": 73.27456148008699
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "lqdg_hybrid",
+  "ic_seed": 20,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.5807729467404731,
+   "d_BG_min": 348.88542676244987
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.5807729467404731,
+   "d_BG_min": 348.88542676244987
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "pd",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 141.94884593528835,
+   "d_BG_min": 46.74678365784448
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 141.96590156671056,
+   "d_BG_min": 46.74591357832693
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_btw",
+  "scenario": "pd",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 87.46611208073934,
+   "d_BG_min": 69.4117462552532
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 87.46611208073934,
+   "d_BG_min": 69.4117462552532
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "pd",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.37557652759209914,
+   "d_BG_min": 146.68430504307923
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.37557652759209914,
+   "d_BG_min": 146.68430504307923
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "pd",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9334377784506424,
+   "d_BG_min": 118.35097159164772
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9334377784506424,
+   "d_BG_min": 118.35097159164772
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "pd",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6681762811189206,
+   "d_BG_min": 93.33611366828676
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6681762811189206,
+   "d_BG_min": 93.33611366828676
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "pd",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7336561668233881,
+   "d_BG_min": 147.2852122712878
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7336561668233881,
+   "d_BG_min": 147.2852122712878
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "pd",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.4650141705124476,
+   "d_BG_min": 151.63790822962247
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.4650141705124476,
+   "d_BG_min": 151.63790822962247
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_btw",
+  "scenario": "pd",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.22858094168468485,
+   "d_BG_min": 138.97450268688635
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.22858094168468485,
+   "d_BG_min": 138.97450268688635
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "pd",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9793997067476944,
+   "d_BG_min": 132.9565262027085
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9793997067476944,
+   "d_BG_min": 132.9565262027085
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "sentinel",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 6.314701624052649,
+   "d_BG_min": 49.86519279467781
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 6.315075161568705,
+   "d_BG_min": 49.86104507541141
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "sentinel",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 99.51522942478049,
+   "d_BG_min": 52.57281949400644
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 99.51522942478049,
+   "d_BG_min": 52.57281949400644
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_chain",
+  "scenario": "sentinel",
+  "ic_seed": 10,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9709812143165168,
+   "d_BG_min": 139.13976731318996
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9709812143165168,
+   "d_BG_min": 139.13976731318996
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_chain",
+  "scenario": "sentinel",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.4133018363580713,
+   "d_BG_min": 174.59889847350865
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.4133018363580713,
+   "d_BG_min": 174.59889847350865
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_chain",
+  "scenario": "sentinel",
+  "ic_seed": 12,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.17585822478023852,
+   "d_BG_min": 125.8069565111909
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.17585822478023852,
+   "d_BG_min": 125.8069565111909
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_chain",
+  "scenario": "sentinel",
+  "ic_seed": 15,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9285556492565205,
+   "d_BG_min": 138.6922220201858
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9285556492565205,
+   "d_BG_min": 138.6922220201858
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "sentinel",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.9330629865626979,
+   "d_BG_min": 14.991271291110968
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 3.0212011832461343,
+   "d_BG_min": 4.740562025272444
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "sentinel",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.4074035968413208,
+   "d_BG_min": 166.92056696247857
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.4074035968413208,
+   "d_BG_min": 166.92056696247857
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "sentinel",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9231074414460895,
+   "d_BG_min": 150.44165868370132
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9231074414460895,
+   "d_BG_min": 150.44165868370132
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_def_lqdg",
+  "ic_seed": 12,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 117.04547606006406,
+   "d_BG_min": 62.78430091626135
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 118.0734459123938,
+   "d_BG_min": 62.783993610111466
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_def_lqdg",
+  "ic_seed": 18,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 15.483003819044768,
+   "d_BG_min": 109.94882062448745
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 15.483003819044768,
+   "d_BG_min": 109.94882062448745
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_lqdg",
+  "ic_seed": 12,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6982682428117549,
+   "d_BG_min": 339.1341525683404
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6982682428117549,
+   "d_BG_min": 339.1341525683404
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_lqdg",
+  "ic_seed": 18,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.2773236859738193,
+   "d_BG_min": 352.7262442479047
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.2773236859738193,
+   "d_BG_min": 352.7262442479047
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_def_lqdg_t80",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 75.6600538991179,
+   "d_BG_min": 70.685858125144
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 76.93880802742554,
+   "d_BG_min": 70.74751438039245
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_lqdg_t80",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6687693410215473,
+   "d_BG_min": 369.03828990648816
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6687693410215473,
+   "d_BG_min": 369.03828990648816
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_lqdg_t80",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.27236289257901164,
+   "d_BG_min": 297.20640930598125
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.27236289257901164,
+   "d_BG_min": 297.20640930598125
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 195.26469647301784,
+   "d_BG_min": 184.23073318495068
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 195.26469647301784,
+   "d_BG_min": 184.23073318495068
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.8929014212840481,
+   "d_BG_min": 61.47554031734022
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.8929014212840481,
+   "d_BG_min": 61.47554031734022
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.363630490864265,
+   "d_BG_min": 11.007863213792918
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.363630490864265,
+   "d_BG_min": 11.007863213792918
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.6560752566391757,
+   "d_BG_min": 25.88412565954793
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.6149800058804346,
+   "d_BG_min": 25.88412565954793
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9622344769581808,
+   "d_BG_min": 97.18850825620014
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9622344769581808,
+   "d_BG_min": 97.18850825620014
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9966399498295042,
+   "d_BG_min": 116.13086063594216
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9966399498295042,
+   "d_BG_min": 116.13086063594216
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.9915365734785326,
+   "d_BG_min": 78.93272881257086
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.9915365734785326,
+   "d_BG_min": 78.93272881257086
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes_repeat",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.691084307459279,
+   "d_BG_min": 94.0926679161677
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.691084307459279,
+   "d_BG_min": 94.0926679161677
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes_repeat",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 27.1208508483634,
+   "d_BG_min": 74.90657375012397
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 27.1208508483634,
+   "d_BG_min": 74.90657375012397
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8291369695839117,
+   "d_BG_min": 147.38261949028674
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8291369695839117,
+   "d_BG_min": 147.38261949028674
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8505549836205745,
+   "d_BG_min": 128.59296526684543
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8505549836205745,
+   "d_BG_min": 128.59296526684543
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9219436374104846,
+   "d_BG_min": 171.76060499075618
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9219436374104846,
+   "d_BG_min": 171.76060499075618
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9842019513542911,
+   "d_BG_min": 250.64050454904768
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9842019513542911,
+   "d_BG_min": 250.64050454904768
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.44235612677345987,
+   "d_BG_min": 134.9878594123333
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.44235612677345987,
+   "d_BG_min": 134.9878594123333
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9843372068937032,
+   "d_BG_min": 100.37655099583407
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9843372068937032,
+   "d_BG_min": 100.37655099583407
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 81.82199243711136,
+   "d_BG_min": 74.93504191015289
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 81.82524025473624,
+   "d_BG_min": 74.93504191015289
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9976357715139701,
+   "d_BG_min": 93.81089770318229
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9976357715139701,
+   "d_BG_min": 93.81089770318229
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.9456324219661203,
+   "d_BG_min": 57.78615512781382
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.9475000488794092,
+   "d_BG_min": 57.78597851228722
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8903141874899341,
+   "d_BG_min": 143.904668169779
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8903141874899341,
+   "d_BG_min": 143.904668169779
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9289098030535975,
+   "d_BG_min": 139.1742831960685
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9289098030535975,
+   "d_BG_min": 139.1742831960685
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9949145832061249,
+   "d_BG_min": 92.35558648382104
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9949145832061249,
+   "d_BG_min": 92.35558648382104
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.898961425728122,
+   "d_BG_min": 147.3588140560338
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.898961425728122,
+   "d_BG_min": 147.3588140560338
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9396891041171709,
+   "d_BG_min": 240.8511669259194
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9396891041171709,
+   "d_BG_min": 240.8511669259194
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.85586314638993,
+   "d_BG_min": 117.16269750262153
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.85586314638993,
+   "d_BG_min": 117.16269750262153
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w_repeat",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 5.821613977728742,
+   "d_BG_min": 61.1832427087747
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 5.821613977728742,
+   "d_BG_min": 61.1832427087747
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w_repeat",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6487826014450544,
+   "d_BG_min": 152.10760176158718
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6487826014450544,
+   "d_BG_min": 152.10760176158718
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9598119435258521,
+   "d_BG_min": 211.05537552063146
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9598119435258521,
+   "d_BG_min": 211.05537552063146
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.5591251532895767,
+   "d_BG_min": 201.00449692273742
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.5591251532895767,
+   "d_BG_min": 201.00449692273742
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9956392063335566,
+   "d_BG_min": 169.71954776885113
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9956392063335566,
+   "d_BG_min": 169.71954776885113
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9927758580360444,
+   "d_BG_min": 124.4485345010356
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9927758580360444,
+   "d_BG_min": 124.4485345010356
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9421181121716519,
+   "d_BG_min": 118.51769693876194
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9421181121716519,
+   "d_BG_min": 118.51769693876194
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9428798633689701,
+   "d_BG_min": 116.90804397675188
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9428798633689701,
+   "d_BG_min": 116.90804397675188
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9545789109020262,
+   "d_BG_min": 223.3662587482894
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9545789109020262,
+   "d_BG_min": 223.3662587482894
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9738631237497399,
+   "d_BG_min": 212.37457277252682
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9738631237497399,
+   "d_BG_min": 212.37457277252682
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.5495523526616082,
+   "d_BG_min": 84.95948244409247
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.5495523526616082,
+   "d_BG_min": 84.95948244409247
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 115.05410079433838,
+   "d_BG_min": 0.19121996070897734
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 115.05410079433838,
+   "d_BG_min": 0.19121996070897734
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9883057849189586,
+   "d_BG_min": 125.74795046237605
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9883057849189586,
+   "d_BG_min": 125.74795046237605
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.8105926201882503,
+   "d_BG_min": 77.61457527110313
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.8105926201882503,
+   "d_BG_min": 77.61457527110313
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6926905450926054,
+   "d_BG_min": 197.26629848893748
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6926905450926054,
+   "d_BG_min": 197.26629848893748
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.16507346462275668,
+   "d_BG_min": 161.06914024086478
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.16507346462275668,
+   "d_BG_min": 161.06914024086478
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes_repeat",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9304469102449383,
+   "d_BG_min": 162.30425915363546
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9304469102449383,
+   "d_BG_min": 162.30425915363546
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes_repeat",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.20805100699914808,
+   "d_BG_min": 143.44509760759658
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.20805100699914808,
+   "d_BG_min": 143.44509760759658
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6612210094099383,
+   "d_BG_min": 99.1126110341898
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6612210094099383,
+   "d_BG_min": 99.1126110341898
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.9945721579724663,
+   "d_BG_min": 77.0860953982402
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.9947966553497376,
+   "d_BG_min": 77.08630000529112
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.1366439617694149,
+   "d_BG_min": 198.29491500400061
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.1366439617694149,
+   "d_BG_min": 198.29491500400061
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.05539497168408212,
+   "d_BG_min": 160.46471789291724
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.05539497168408212,
+   "d_BG_min": 160.46471789291724
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.5601361502564053,
+   "d_BG_min": 128.23703590153187
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.5601361502564053,
+   "d_BG_min": 128.23703590153187
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.9996837286774376,
+   "d_BG_min": 76.07170059144293
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.9996837286774376,
+   "d_BG_min": 76.07170059144293
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.4369159016872392,
+   "d_BG_min": 197.43137263012423
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.4369159016872392,
+   "d_BG_min": 197.43137263012423
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.12305739349247236,
+   "d_BG_min": 161.3748757567358
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.12305739349247236,
+   "d_BG_min": 161.3748757567358
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9520401211222743,
+   "d_BG_min": 81.24864792194118
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9520665130979082,
+   "d_BG_min": 81.25071934433186
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7456473464049754,
+   "d_BG_min": 84.48747833317
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7456473464049754,
+   "d_BG_min": 84.48747833317
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.5837465726914347,
+   "d_BG_min": 184.78654864416688
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.5837465726914347,
+   "d_BG_min": 184.78654864416688
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.24595131825946465,
+   "d_BG_min": 161.04402218570112
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.24595131825946465,
+   "d_BG_min": 161.04402218570112
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.06335159339101135,
+   "d_BG_min": 118.15744918793045
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.06335159339101135,
+   "d_BG_min": 118.15744918793045
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 11.887876186403561,
+   "d_BG_min": 0.0002524741899438276
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 12.134122839497847,
+   "d_BG_min": 0.0013119812385710304
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.08133083983551542,
+   "d_BG_min": 91.4050244877542
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.08133083983551542,
+   "d_BG_min": 91.4050244877542
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6926380915260751,
+   "d_BG_min": 165.52097841922358
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6926380915260751,
+   "d_BG_min": 165.52097841922358
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w_repeat",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.3998426568050554,
+   "d_BG_min": 156.32333315708422
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.3998426568050554,
+   "d_BG_min": 156.32333315708422
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w_repeat",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.38775212360968847,
+   "d_BG_min": 100.25521487901001
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.38775212360968847,
+   "d_BG_min": 100.25521487901001
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.31800017096063876,
+   "d_BG_min": 133.18251902397094
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.31800017096063876,
+   "d_BG_min": 133.18251902397094
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.4661324372920937,
+   "d_BG_min": 63.993923373241174
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.46613243666132886,
+   "d_BG_min": 63.99392365971738
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.2563815747568916,
+   "d_BG_min": 166.48103220725895
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.2563815747568916,
+   "d_BG_min": 166.48103220725895
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.1423880093702103,
+   "d_BG_min": 0.10111665842465335
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 11.380612635643564,
+   "d_BG_min": 0.10111665842465335
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.09440596032064134,
+   "d_BG_min": 111.46734051796712
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.09440596032064134,
+   "d_BG_min": 111.46734051796712
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.23136657031236732,
+   "d_BG_min": 0.005698052052377951
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.23136657031236732,
+   "d_BG_min": 0.005698052052377951
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9483342484550975,
+   "d_BG_min": 188.55354955156528
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9483342484550975,
+   "d_BG_min": 188.55354955156528
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7894311518416667,
+   "d_BG_min": 159.6496508979102
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7894311518416667,
+   "d_BG_min": 159.6496508979102
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_lqdg_def_t100",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 79.58835127214267,
+   "d_BG_min": 58.200821360216594
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 79.58835127214267,
+   "d_BG_min": 58.18699640093943
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_def_t100",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.47387283836439487,
+   "d_BG_min": 406.56272188021484
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.47387283836439487,
+   "d_BG_min": 406.56272188021484
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_def_t100",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.526918223066404,
+   "d_BG_min": 286.8728517657999
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.526918223066404,
+   "d_BG_min": 286.8728517657999
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 119.88441427416741,
+   "d_BG_min": 49.58330505186237
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 119.88441427416741,
+   "d_BG_min": 49.583297408804334
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 3.630890278984325,
+   "d_BG_min": 36.21764079020153
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 3.629579058213658,
+   "d_BG_min": 36.22259189225505
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 125.9628441272552,
+   "d_BG_min": 128.58435951198518
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 125.9628441272552,
+   "d_BG_min": 128.58435951198518
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.48927789919772696,
+   "d_BG_min": 97.2750891301831
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.48927789919772696,
+   "d_BG_min": 97.2750891301831
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.4312561937397494,
+   "d_BG_min": 110.59392819640541
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.4312561937397494,
+   "d_BG_min": 110.59392819640541
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 29.25985438101491,
+   "d_BG_min": 36.25786580146994
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 29.228618042644257,
+   "d_BG_min": 36.232874614505995
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 76.2633171902162,
+   "d_BG_min": 86.60935153507539
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 76.2633171902162,
+   "d_BG_min": 86.60935153507539
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes_repeat",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 52.43272440911219,
+   "d_BG_min": 64.26455652443546
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 52.43272440911219,
+   "d_BG_min": 64.26455652443546
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes_repeat",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 63.320479617693316,
+   "d_BG_min": 60.91215398659011
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 63.3178340408841,
+   "d_BG_min": 60.910507908050164
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8788134090971923,
+   "d_BG_min": 126.24978186048592
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8788134090971923,
+   "d_BG_min": 126.24978186048592
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7208735035720757,
+   "d_BG_min": 112.8187086942635
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7208735035720757,
+   "d_BG_min": 112.8187086942635
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.68789709481049,
+   "d_BG_min": 85.955873663515
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.68789709481049,
+   "d_BG_min": 85.955873663515
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 75.65915712457358,
+   "d_BG_min": 82.67627524039166
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 75.65915712457358,
+   "d_BG_min": 82.67627524039166
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 30.50198443523739,
+   "d_BG_min": 41.470560317940496
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 30.50198443523739,
+   "d_BG_min": 41.470560317940496
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 12.280218168029037,
+   "d_BG_min": 18.241269419238552
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 11.940181982591987,
+   "d_BG_min": 17.521011869541073
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 8.413082367571796,
+   "d_BG_min": 28.56074143530829
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 8.41265858151451,
+   "d_BG_min": 28.560317105308876
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9342184311597104,
+   "d_BG_min": 90.90824365984683
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9342184311597104,
+   "d_BG_min": 90.90824365984683
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6496126581336902,
+   "d_BG_min": 89.00782481707014
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6496126581336902,
+   "d_BG_min": 89.00782481707014
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.754662406390181,
+   "d_BG_min": 83.72191650042296
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.754662406390181,
+   "d_BG_min": 83.72191650042296
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 2.1659360030607315,
+   "d_BG_min": 36.46349031433585
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 5.102310489903925,
+   "d_BG_min": 34.056516098085
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 2.532610057782605,
+   "d_BG_min": 2.540030848174275
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 8.973092128207329,
+   "d_BG_min": 8.259925087625524
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w_repeat",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 15.172452755134184,
+   "d_BG_min": 27.19412690267473
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 15.165079622714048,
+   "d_BG_min": 27.186898103671243
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w_repeat",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.802504848800856,
+   "d_BG_min": 81.3298160428668
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7920288562992353,
+   "d_BG_min": 81.32976398213563
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9443784352305509,
+   "d_BG_min": 139.4283325893226
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9443784352305509,
+   "d_BG_min": 139.4283325893226
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9837366002313545,
+   "d_BG_min": 134.67244416192915
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9837366002313545,
+   "d_BG_min": 134.67244416192915
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9128746365260404,
+   "d_BG_min": 171.78268148251365
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9128746365260404,
+   "d_BG_min": 171.78268148251365
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7627371348529021,
+   "d_BG_min": 143.309547266854
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7627371348529021,
+   "d_BG_min": 143.309547266854
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9151065603283749,
+   "d_BG_min": 132.18362332691277
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9151065603283749,
+   "d_BG_min": 132.18362332691277
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9739126448324871,
+   "d_BG_min": 137.66869012762848
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9739126448324871,
+   "d_BG_min": 137.66869012762848
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7262204176300242,
+   "d_BG_min": 95.55420221070531
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7262204176300242,
+   "d_BG_min": 95.55420221070531
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9850498014329095,
+   "d_BG_min": 263.46835344772154
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9850498014329095,
+   "d_BG_min": 263.46835344772154
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 6.390653087420575,
+   "d_BG_min": 19.989882126137967
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 6.390653087420575,
+   "d_BG_min": 19.989272742297523
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.759721190550009,
+   "d_BG_min": 71.23822615694642
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 0.7612843958486071,
+   "d_BG_min": 71.23336991919881
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 3.0017694806642172,
+   "d_BG_min": 0.11321129375324046
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 3.0786977303876633,
+   "d_BG_min": 0.08307660653651806
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.5428592300052639,
+   "d_BG_min": 113.73513497653742
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.5428592300052639,
+   "d_BG_min": 113.73513497653742
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes_repeat",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.24494124478806859,
+   "d_BG_min": 100.54537964993578
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.24494124478806859,
+   "d_BG_min": 100.54537964993578
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes_repeat",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.2780963874113636,
+   "d_BG_min": 0.001972272860783291
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.2780963874113636,
+   "d_BG_min": 0.001972272860783291
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9328420205683172,
+   "d_BG_min": 86.63196527975037
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9328420205683172,
+   "d_BG_min": 86.63196527975037
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 2.305530899485654,
+   "d_BG_min": 0.001840481014726273
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 2.305530899485654,
+   "d_BG_min": 0.006874240582229173
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_geometer",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.936517650074966,
+   "d_BG_min": 0.005638543196166981
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.936517650074966,
+   "d_BG_min": 0.001552520311607826
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.3462361921882676,
+   "d_BG_min": 105.28718734674285
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.3462361921882676,
+   "d_BG_min": 105.28718734674285
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.781176734210962,
+   "d_BG_min": 143.75616647389865
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.781176734210962,
+   "d_BG_min": 143.75616647389865
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tactician",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.8038295175760041,
+   "d_BG_min": 0.03516176418794143
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 17.372565311791025,
+   "d_BG_min": 0.17024063713346385
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 10.062272866158326,
+   "d_BG_min": 0.010549345777256993
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 10.072891873645743,
+   "d_BG_min": 0.009365296371301235
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.18170042842303372,
+   "d_BG_min": 158.1457701353465
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.18170042842303372,
+   "d_BG_min": 158.1457701353465
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_spec_tuner",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.601155990838531,
+   "d_BG_min": 0.0075417722120051925
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.601155990838531,
+   "d_BG_min": 0.006384254068273554
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8725087396574646,
+   "d_BG_min": 124.14714513829092
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8725087396574646,
+   "d_BG_min": 124.14714513829092
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6227151049986064,
+   "d_BG_min": 142.56039525060245
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6227151049986064,
+   "d_BG_min": 142.56039525060245
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.14095561213883442,
+   "d_BG_min": 143.9335887927808
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.14095561213883442,
+   "d_BG_min": 143.9335887927808
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w_repeat",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 2.237041495994195,
+   "d_BG_min": 0.003474060748167827
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 2.2646995115652873,
+   "d_BG_min": 0.0014249226562559564
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v1w_repeat",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 23.390583043848824,
+   "d_BG_min": 0.003832615313546112
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 23.390583043848824,
+   "d_BG_min": 0.003832615313546112
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 0.4474053165624247,
+   "d_BG_min": 0.06930265217956516
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 25.42888250880356,
+   "d_BG_min": 0.06930265217956516
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.41760146358819766,
+   "d_BG_min": 122.0236066000299
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.41760146358819766,
+   "d_BG_min": 122.0236066000299
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.0764379385816838,
+   "d_BG_min": 0.0009112609311167984
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.0764379385816838,
+   "d_BG_min": 0.01349361678454125
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 3.379448151744344,
+   "d_BG_min": 0.012158548600479486
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 3.379448151744344,
+   "d_BG_min": 0.004220044873511797
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7360256504348522,
+   "d_BG_min": 162.44953824203705
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7360256504348522,
+   "d_BG_min": 162.44953824203705
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2_repeat",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.3396220189381674,
+   "d_BG_min": 117.22482591928565
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.3396220189381674,
+   "d_BG_min": 117.22482591928565
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_pd_hybrid",
+  "ic_seed": 10,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 44.89313928486512,
+   "d_BG_min": 168.32084656033481
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 44.89313928486512,
+   "d_BG_min": 168.32084656033481
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_pd_hybrid",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 84.73822469135636,
+   "d_BG_min": 108.20280849417823
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 84.73822469135636,
+   "d_BG_min": 108.20280849417823
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_pd_hybrid",
+  "ic_seed": 10,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6735692767955233,
+   "d_BG_min": 184.77420802137857
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6735692767955233,
+   "d_BG_min": 184.77420802137857
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_pd_hybrid",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6736544879117753,
+   "d_BG_min": 146.83670201100227
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6736544879117753,
+   "d_BG_min": 146.83670201100227
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_pd_lqdg_t80",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9272906802798441,
+   "d_BG_min": 137.89232060402432
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9272906802798441,
+   "d_BG_min": 137.89232060402432
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_pd_lqdg_t80",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8240960201723342,
+   "d_BG_min": 156.04914428518833
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8240960201723342,
+   "d_BG_min": 156.04914428518833
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_pd_lqdg_t80",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.1898733547425646,
+   "d_BG_min": 151.8047504839597
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.1898733547425646,
+   "d_BG_min": 151.8047504839597
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "switch_pd_zem_t100",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 151.24877299712514,
+   "d_BG_min": 0.007776321315961112
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 151.24877298722356,
+   "d_BG_min": 0.006201947052153845
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_pd_zem_t100",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.5420325988020095,
+   "d_BG_min": 146.4132935734415
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.5420325988020095,
+   "d_BG_min": 146.4132935734415
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "switch_pd_zem_t100",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.4221726854998976,
+   "d_BG_min": 146.6843063106584
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.4221726854998976,
+   "d_BG_min": 146.6843063106584
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "zem_dg",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 98.59112785125689,
+   "d_BG_min": 23.35199871741109
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 98.59112785125689,
+   "d_BG_min": 23.83485003193326
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind",
+  "scenario": "zem_dg",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 53.459098596842196,
+   "d_BG_min": 4.051889962676717
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 53.459098596842196,
+   "d_BG_min": 4.051889962676717
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "zem_dg",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.18450453933671646,
+   "d_BG_min": 264.4816817785515
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.18450453933671646,
+   "d_BG_min": 264.4816817785515
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_notes",
+  "scenario": "zem_dg",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9871049295845788,
+   "d_BG_min": 125.29522250171911
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9871049295845788,
+   "d_BG_min": 125.29522250171911
+  }
+ },
+ {
+  "kind": "agent",
+  "arm": "live_claude_blind_v2",
+  "scenario": "zem_dg",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.792516001339536,
+   "d_BG_min": 186.1309047308894
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.792516001339536,
+   "d_BG_min": 186.1309047308894
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "lqdg",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0048483912266897,
+   "d_BG_min": 169.66990537141137
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0048483912266897,
+   "d_BG_min": 169.66990537141137
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "lqdg",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 79.58835239706617,
+   "d_BG_min": 47.63601544613091
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 79.58835239706617,
+   "d_BG_min": 47.63601544613091
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "lqdg",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 79.67680231328596,
+   "d_BG_min": 66.08360448327146
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 79.91919826074233,
+   "d_BG_min": 66.08360448327146
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "lqdg",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 15.929432932046282,
+   "d_BG_min": 44.715070490142224
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 16.063616712900707,
+   "d_BG_min": 44.702095313849874
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "lqdg_defender_easy",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0598042770737086,
+   "d_BG_min": 214.37505412576144
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0598042770737086,
+   "d_BG_min": 214.37505412576144
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "lqdg_defender_easy",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 27.583848487768584,
+   "d_BG_min": 37.4682183075784
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 27.583848487768584,
+   "d_BG_min": 37.465927062275455
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "lqdg_defender_hard",
+  "ic_seed": 18,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0026785261046172,
+   "d_BG_min": 338.90971739713865
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0026785261046172,
+   "d_BG_min": 338.90971739713865
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "lqdg_defender_hard",
+  "ic_seed": 18,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 51.333665039832184,
+   "d_BG_min": 79.1155518410843
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 51.33366516155231,
+   "d_BG_min": 79.11152902710843
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "lqdg_defender_hard",
+  "ic_seed": 24,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 145.94844959497635,
+   "d_BG_min": 40.49125079699775
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 145.26948193413472,
+   "d_BG_min": 40.2986951609381
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "lqdg_defender_hard",
+  "ic_seed": 24,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 93.87858236736179,
+   "d_BG_min": 53.83822491086571
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 93.98057711603371,
+   "d_BG_min": 53.83822491086571
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "lqdg_hybrid",
+  "ic_seed": 20,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0491000125809455,
+   "d_BG_min": 332.42461995126257
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0491000125809455,
+   "d_BG_min": 332.42461995126257
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "lqdg_hybrid",
+  "ic_seed": 20,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 20.644415347171464,
+   "d_BG_min": 38.67220455535062
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 20.496022002397012,
+   "d_BG_min": 38.65136179127334
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "pd",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8111298763569438,
+   "d_BG_min": 104.05928572396455
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8111298763569438,
+   "d_BG_min": 104.05928572396455
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "pd",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 17.987066370617416,
+   "d_BG_min": 80.46184993120784
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 18.035099992560397,
+   "d_BG_min": 80.46257130940155
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "pd",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 8.920353961457144,
+   "d_BG_min": 44.860859614812064
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 8.920353961457144,
+   "d_BG_min": 44.860859614812064
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "pd",
+  "ic_seed": 22,
+  "geometry": "between",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 5.501769345035617,
+   "d_BG_min": 95.51327797857667
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 5.501769345035617,
+   "d_BG_min": 95.51327797857667
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "sentinel",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 62.33723494249445,
+   "d_BG_min": 18.569759962838443
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 62.3694213555402,
+   "d_BG_min": 18.57920997618386
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "sentinel",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 45.30435510136589,
+   "d_BG_min": 37.70651220764149
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 45.320926755149934,
+   "d_BG_min": 37.707306236291636
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "sentinel",
+  "ic_seed": 10,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 22.01628255017878,
+   "d_BG_min": 27.070262608533113
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 21.98876841256557,
+   "d_BG_min": 27.039903610876017
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "sentinel",
+  "ic_seed": 10,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 43.241911820783024,
+   "d_BG_min": 40.042449533447616
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 44.24482194710076,
+   "d_BG_min": 40.06275836831217
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "sentinel",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.0048483912266897,
+   "d_BG_min": 56.07089203440619
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.0048483912266897,
+   "d_BG_min": 56.07089203440619
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "sentinel",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 79.58835239706617,
+   "d_BG_min": 70.84075055119044
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 79.58835239706617,
+   "d_BG_min": 70.84075054743647
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "sentinel",
+  "ic_seed": 12,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.0311435800178383,
+   "d_BG_min": 65.33690281336936
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.0311435800178383,
+   "d_BG_min": 65.33690281336936
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "sentinel",
+  "ic_seed": 12,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 21.988670325214358,
+   "d_BG_min": 19.711091108757824
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 21.988670325214358,
+   "d_BG_min": 19.711091108757824
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "sentinel",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 17.41958848751527,
+   "d_BG_min": 27.04509401919553
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 17.414557893523202,
+   "d_BG_min": 27.041986617505618
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "sentinel",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 55.998161639711135,
+   "d_BG_min": 44.91470951748194
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 55.998474028897036,
+   "d_BG_min": 44.91484216973531
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "sentinel",
+  "ic_seed": 15,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.3863576595589977,
+   "d_BG_min": 50.749445648677636
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.3863576595589977,
+   "d_BG_min": 50.749445648677636
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "sentinel",
+  "ic_seed": 15,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 127.80434002282777,
+   "d_BG_min": 44.956331764198566
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 127.80434002282777,
+   "d_BG_min": 44.956331764198566
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_lqdg",
+  "ic_seed": 12,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0311435799687796,
+   "d_BG_min": 165.98445023395178
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0311435799687796,
+   "d_BG_min": 165.98445023395178
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_lqdg",
+  "ic_seed": 12,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 147.6074954644751,
+   "d_BG_min": 49.32703139908696
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 147.6074954644751,
+   "d_BG_min": 49.01907530243859
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_lqdg",
+  "ic_seed": 18,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0026785261046172,
+   "d_BG_min": 151.00355630956685
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0026785261046172,
+   "d_BG_min": 151.00355630956685
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_lqdg",
+  "ic_seed": 18,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 63.23573203310603,
+   "d_BG_min": 70.94213242898414
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 62.82288261038888,
+   "d_BG_min": 70.942670966568
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_lqdg_t80",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0048483912266897,
+   "d_BG_min": 169.7175248261389
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0048483912266897,
+   "d_BG_min": 169.7175248261389
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_lqdg_t80",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 21.03807122161508,
+   "d_BG_min": 50.476484054083166
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 21.05840869112263,
+   "d_BG_min": 50.490244018014316
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_lqdg_t80",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8111298142388034,
+   "d_BG_min": 298.3923612327608
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8111298142388034,
+   "d_BG_min": 298.3923612327608
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_lqdg_t80",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 73.23726525704772,
+   "d_BG_min": 64.84273998514327
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 74.0822085358726,
+   "d_BG_min": 64.84273998514327
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 64.90727090232349,
+   "d_BG_min": 19.291528167326614
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 64.90727090232349,
+   "d_BG_min": 19.291528167326614
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 47.69545912737628,
+   "d_BG_min": 32.2921784610299
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 47.69545912737628,
+   "d_BG_min": 32.2921784610299
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 69.84884753556672,
+   "d_BG_min": 18.10399176078417
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 69.84884753556672,
+   "d_BG_min": 18.10399176078417
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 23.007710707597873,
+   "d_BG_min": 17.85845757975921
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 22.899188598666225,
+   "d_BG_min": 17.970257374196617
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 53.69531934093774,
+   "d_BG_min": 29.25511320369712
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 53.69251470076946,
+   "d_BG_min": 29.254813597095595
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 40.80364439216611,
+   "d_BG_min": 13.365182750046763
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 40.61743960692514,
+   "d_BG_min": 13.521297504100133
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 69.57978195511355,
+   "d_BG_min": 19.80785219021151
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 69.57978195511355,
+   "d_BG_min": 19.80785219021151
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 19.98841262176579,
+   "d_BG_min": 20.748434550368206
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 19.306807733340733,
+   "d_BG_min": 20.39409213471278
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 53.13060888795401,
+   "d_BG_min": 40.86367380332169
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 53.13060888795401,
+   "d_BG_min": 40.86367380332169
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 46.88284335938174,
+   "d_BG_min": 50.33046205911257
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 46.90738293480399,
+   "d_BG_min": 50.349241078626086
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 61.63700618638275,
+   "d_BG_min": 19.0784207606045
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 61.67762772835056,
+   "d_BG_min": 19.082400694301025
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 43.60865781727067,
+   "d_BG_min": 53.99845462169007
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 43.50941766379169,
+   "d_BG_min": 53.158530905601815
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 12.321692303693212,
+   "d_BG_min": 0.06514966298754571
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 12.321692303693212,
+   "d_BG_min": 0.06514966298754571
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 122.82798953150376,
+   "d_BG_min": 49.10233788416521
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 122.82798953150376,
+   "d_BG_min": 49.10233788416521
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 13.783535772588019,
+   "d_BG_min": 0.04188465685307947
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 13.79396114742929,
+   "d_BG_min": 0.07302214109620743
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 35,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 59.509877407629524,
+   "d_BG_min": 47.48672840706792
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 59.509877407629524,
+   "d_BG_min": 47.48673026884341
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.2084067636309779,
+   "d_BG_min": 0.26445657766324515
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.2084067636309779,
+   "d_BG_min": 0.26445657766324515
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 112.56019533257013,
+   "d_BG_min": 0.25313752911801674
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 112.56019533257013,
+   "d_BG_min": 0.25313752911801674
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.0611533459794766,
+   "d_BG_min": 0.0836205616650867
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.0611533459794766,
+   "d_BG_min": 0.023432636824178628
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 23.964346914823945,
+   "d_BG_min": 0.006959119390201277
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 23.964346916952966,
+   "d_BG_min": 0.013656411864210112
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_def_t100",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0048483912266897,
+   "d_BG_min": 323.55246763491823
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0048483912266897,
+   "d_BG_min": 323.55246763491823
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_def_t100",
+  "ic_seed": 11,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 22.58449609433981,
+   "d_BG_min": 74.01047196479243
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 22.584496061693173,
+   "d_BG_min": 73.95283832164442
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_def_t100",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0598042770737086,
+   "d_BG_min": 295.7756940029385
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0598042770737086,
+   "d_BG_min": 295.7756940029385
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_def_t100",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 27.583848487768584,
+   "d_BG_min": 53.869362881171384
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 27.583848487768584,
+   "d_BG_min": 53.86392730887503
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 31.184586165002198,
+   "d_BG_min": 27.9103964613523
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 31.169847628185778,
+   "d_BG_min": 27.90499921575502
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 71.5039251589251,
+   "d_BG_min": 48.26467724015641
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 71.5003480759666,
+   "d_BG_min": 48.263337155088934
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 8.1378550595719,
+   "d_BG_min": 12.80461615567296
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 8.130514689717575,
+   "d_BG_min": 12.794068482379279
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 13,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 127.19950343206087,
+   "d_BG_min": 39.97865666169614
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 127.19950343206087,
+   "d_BG_min": 39.978930507625925
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 5.814057052382767,
+   "d_BG_min": 37.01326299265794
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 5.814057052382767,
+   "d_BG_min": 37.01326299265794
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 26,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 10.79360088216671,
+   "d_BG_min": 11.475545187473116
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 10.793244660467275,
+   "d_BG_min": 11.475212137378186
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 23.0705250560719,
+   "d_BG_min": 26.088270633013426
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 23.05300501365205,
+   "d_BG_min": 26.076502293041386
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 29.374133411366753,
+   "d_BG_min": 26.31973009333226
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 28.983122119178127,
+   "d_BG_min": 25.948227447996956
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 33.82883385582406,
+   "d_BG_min": 24.3558320717262
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 33.82883385582406,
+   "d_BG_min": 24.3558320717262
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 123.299255306274,
+   "d_BG_min": 52.630559621269384
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 123.299255306274,
+   "d_BG_min": 52.630559621269384
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 26.202544998957194,
+   "d_BG_min": 23.575022075669327
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 26.181370058379642,
+   "d_BG_min": 23.56177053479799
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 22.038963849423816,
+   "d_BG_min": 30.200752241510195
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 22.020370230666497,
+   "d_BG_min": 30.188688910961346
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 5.1472266793490284,
+   "d_BG_min": 0.11685692683505661
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 5.151600933385977,
+   "d_BG_min": 0.16191580220736254
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 31,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 37.43473975911761,
+   "d_BG_min": 0.010535775478315053
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 37.44198025342356,
+   "d_BG_min": 0.00043046116052419266
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.7057098213435216,
+   "d_BG_min": 0.015599133950680426
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.7057098213435216,
+   "d_BG_min": 0.015599133950680426
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 7.778613930646983,
+   "d_BG_min": 0.20080318336133876
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 7.778613930646983,
+   "d_BG_min": 0.204173406408346
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 8.772817017595978,
+   "d_BG_min": 0.039462244606212116
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 8.797196713003522,
+   "d_BG_min": 0.0736764493139562
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 124.13180705281526,
+   "d_BG_min": 67.52050428561785
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 124.13180705281526,
+   "d_BG_min": 67.52179836557723
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_pd_hybrid",
+  "ic_seed": 10,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.577485743394916,
+   "d_BG_min": 121.21602740577767
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.577485743394916,
+   "d_BG_min": 121.21602740577767
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_pd_hybrid",
+  "ic_seed": 10,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 18.805780555612454,
+   "d_BG_min": 33.14120606484018
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 18.785133735455478,
+   "d_BG_min": 33.13479257077196
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_pd_hybrid",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8111298763569438,
+   "d_BG_min": 104.05928572396455
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8111298763569438,
+   "d_BG_min": 104.05928572396455
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_pd_hybrid",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 43.49929932069146,
+   "d_BG_min": 47.81709169934308
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 43.48745448158621,
+   "d_BG_min": 47.81229779262091
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_pd_lqdg_t80",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0598042735019197,
+   "d_BG_min": 112.62830507166039
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0598042735019197,
+   "d_BG_min": 112.62830507166039
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_pd_lqdg_t80",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 27.458696489856475,
+   "d_BG_min": 69.16590556239613
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 27.458696489856475,
+   "d_BG_min": 69.16590863823673
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_pd_lqdg_t80",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8111298042491522,
+   "d_BG_min": 105.9825425264891
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8111298042491522,
+   "d_BG_min": 105.9825425264891
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_pd_lqdg_t80",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 20.294920255540962,
+   "d_BG_min": 65.03493351169273
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 20.294920255540962,
+   "d_BG_min": 65.03465077376195
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_pd_zem_t100",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 1.059804181489484,
+   "d_BG_min": 0.00607362354194563
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 1.059804181489484,
+   "d_BG_min": 0.00482905699960534
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_pd_zem_t100",
+  "ic_seed": 14,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 27.583848487768584,
+   "d_BG_min": 0.00044522287504019644
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 27.583848487768584,
+   "d_BG_min": 0.010910271686295561
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "switch_pd_zem_t100",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8111297452400871,
+   "d_BG_min": 104.05928572396455
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8111297452400871,
+   "d_BG_min": 104.05928572396455
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "switch_pd_zem_t100",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 31.050994774347746,
+   "d_BG_min": 0.002477700935512593
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 31.07146544485175,
+   "d_BG_min": 0.008940629966349575
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "zem_dg",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 9.957631905555761,
+   "d_BG_min": 0.06628642309398611
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 9.957631905555761,
+   "d_BG_min": 0.06628642309398611
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "zem_dg",
+  "ic_seed": 9,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 34.540637996950416,
+   "d_BG_min": 0.20429075416265455
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 34.50698941530395,
+   "d_BG_min": 0.18245625161333975
+  }
+ },
+ {
+  "kind": "scripted",
+  "arm": "scripted",
+  "scenario": "zem_dg",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8111298142388034,
+   "d_BG_min": 172.34395259821093
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8111298142388034,
+   "d_BG_min": 172.34395259821093
+  }
+ },
+ {
+  "kind": "default",
+  "arm": "default",
+  "scenario": "zem_dg",
+  "ic_seed": 16,
+  "geometry": "behind",
+  "flown": {
+   "feasible": false,
+   "d_BL_min": 104.16169233336603,
+   "d_BG_min": 25.373032846004666
+  },
+  "derived": {
+   "feasible": false,
+   "d_BL_min": 104.16169233336603,
+   "d_BG_min": 25.37302454089293
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.8981241002599019,
+   "d_BG_min": 90.90585105681727
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.8981241002599019,
+   "d_BG_min": 90.90585105681727
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.1728466543314922,
+   "d_BG_min": 109.94495816463298
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.1728466543314922,
+   "d_BG_min": 109.94495816463298
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6423273928450902,
+   "d_BG_min": 129.21533182578696
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6423273928450902,
+   "d_BG_min": 129.21533182578696
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 44,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9642772079564516,
+   "d_BG_min": 109.63236904923951
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9642772079564516,
+   "d_BG_min": 109.63236904923951
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 45,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.729930228503137,
+   "d_BG_min": 107.70245045987683
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.729930228503137,
+   "d_BG_min": 107.70245045987683
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 46,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.3956568637645963,
+   "d_BG_min": 80.10257921704513
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.3956571239930535,
+   "d_BG_min": 80.10257921732767
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0788255680361467,
+   "d_BG_min": 179.66185980592468
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0788255680361467,
+   "d_BG_min": 179.66185980592468
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 48,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.1284579365796572,
+   "d_BG_min": 103.17730188432128
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.1284579365796572,
+   "d_BG_min": 103.17730188432128
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 49,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7002288309354723,
+   "d_BG_min": 120.60149707653147
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7002288309354723,
+   "d_BG_min": 120.60149707653147
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 50,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9429451280616652,
+   "d_BG_min": 80.57158259557372
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9429451280616652,
+   "d_BG_min": 80.57158259557372
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 51,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.4221996749106804,
+   "d_BG_min": 110.8685897530803
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.4221996749106804,
+   "d_BG_min": 110.8685897530803
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 52,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0461667795303862,
+   "d_BG_min": 126.19995856333665
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0461667795303862,
+   "d_BG_min": 126.19995856333665
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9463763012206438,
+   "d_BG_min": 97.21241093867738
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9463763012206438,
+   "d_BG_min": 97.21241093867738
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 54,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0631228270997521,
+   "d_BG_min": 84.12835351486825
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0631228270997521,
+   "d_BG_min": 84.12835351486825
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 55,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7708504577175482,
+   "d_BG_min": 107.49572456721238
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7708504577175482,
+   "d_BG_min": 107.49572456721238
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 56,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9379701345252829,
+   "d_BG_min": 104.95905416081857
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9379701345252829,
+   "d_BG_min": 104.95905416081857
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 57,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.5570997761930223,
+   "d_BG_min": 95.66098223267858
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.5570997761930223,
+   "d_BG_min": 95.66098223267858
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 58,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.3090060726672617,
+   "d_BG_min": 86.28328027383338
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.3090060726672617,
+   "d_BG_min": 86.28328027383338
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_sentinel_t80",
+  "ic_seed": 59,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6439777608630886,
+   "d_BG_min": 90.88012085309356
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6439777608630886,
+   "d_BG_min": 90.88012085309356
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6984334784493015,
+   "d_BG_min": 122.52435771581867
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6984334784493015,
+   "d_BG_min": 122.52435771581867
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9435591654057902,
+   "d_BG_min": 84.01620812110451
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9435591654057902,
+   "d_BG_min": 84.01620812110451
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 54,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8235799733276311,
+   "d_BG_min": 165.6249940195122
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8235799733276311,
+   "d_BG_min": 165.6249940195122
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 57,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.998675033621843,
+   "d_BG_min": 86.72566751205048
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.998675033621843,
+   "d_BG_min": 86.72566751205048
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 58,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.893152208770521,
+   "d_BG_min": 172.6462014532632
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.893152208770521,
+   "d_BG_min": 172.6462014532632
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_def_zem_t80",
+  "ic_seed": 60,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8366120671720816,
+   "d_BG_min": 86.98134061059483
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8366120671720816,
+   "d_BG_min": 86.98134061059483
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 41,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.724510375898334,
+   "d_BG_min": 113.55807992133784
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.724510375898334,
+   "d_BG_min": 113.55807992133784
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.172846735896704,
+   "d_BG_min": 84.65598109560246
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.172846735896704,
+   "d_BG_min": 84.65598109560246
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6423263071995182,
+   "d_BG_min": 85.57444706065277
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6423263071995182,
+   "d_BG_min": 85.57444706065277
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 44,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6340480227134385,
+   "d_BG_min": 85.18238238994242
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6340480227134385,
+   "d_BG_min": 85.18238238994242
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 45,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.7299303916922736,
+   "d_BG_min": 84.43283980593253
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.7299303916922736,
+   "d_BG_min": 84.43283980593253
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 46,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.5515314273246448,
+   "d_BG_min": 84.34465217239519
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.5515314273246448,
+   "d_BG_min": 84.34465217239519
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0788254221105957,
+   "d_BG_min": 106.45139235008494
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0788254221105957,
+   "d_BG_min": 106.45139235008494
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 48,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.3711661771230768,
+   "d_BG_min": 90.40430749775818
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.3711661771230768,
+   "d_BG_min": 90.40430749775818
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 49,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.904067459162688,
+   "d_BG_min": 82.08118786670792
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.904067459162688,
+   "d_BG_min": 82.08118786670792
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 50,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.5416455781645537,
+   "d_BG_min": 81.0441489606472
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.5416455781645537,
+   "d_BG_min": 81.0441489606472
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 51,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0287689312972423,
+   "d_BG_min": 115.33756541864398
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0287689312972423,
+   "d_BG_min": 115.33756541864398
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 52,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0461667907742318,
+   "d_BG_min": 82.24193493737188
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0461667907742318,
+   "d_BG_min": 82.24193493737188
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9646386007059842,
+   "d_BG_min": 85.09910090057883
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9646386007059842,
+   "d_BG_min": 85.09910090057883
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 54,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.0631226401487746,
+   "d_BG_min": 89.28443823324409
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.0631226401487746,
+   "d_BG_min": 89.28443823324409
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 55,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.699952459552278,
+   "d_BG_min": 111.23960649595803
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.699952459552278,
+   "d_BG_min": 111.23960649595803
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 57,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.5571000655082,
+   "d_BG_min": 89.47979171930896
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.5571000655082,
+   "d_BG_min": 89.47979171930896
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 58,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.1832932186324394,
+   "d_BG_min": 107.50518631530771
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.1832932186324394,
+   "d_BG_min": 107.50518631530771
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 59,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 1.2768880911165557,
+   "d_BG_min": 94.74408172066539
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 1.2768880911165557,
+   "d_BG_min": 94.74408172066539
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_sentinel_t80",
+  "ic_seed": 60,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8366120725101464,
+   "d_BG_min": 83.81219856079319
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8366120725101464,
+   "d_BG_min": 83.81219856079319
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 42,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.5735663840977856,
+   "d_BG_min": 91.5064160665168
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.5735663840977856,
+   "d_BG_min": 91.5064160665168
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 43,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8730503281747667,
+   "d_BG_min": 81.42511112760897
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8730503281747667,
+   "d_BG_min": 81.42511112760897
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 44,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6340480363073774,
+   "d_BG_min": 142.66123499784922
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6340480363073774,
+   "d_BG_min": 142.66123499784922
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 45,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8134553527511853,
+   "d_BG_min": 155.77491790325047
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8134553527511853,
+   "d_BG_min": 155.77491790325047
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 46,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.795191378850197,
+   "d_BG_min": 95.28072191506698
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.795191378850197,
+   "d_BG_min": 95.28072191506698
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 47,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6984334790485344,
+   "d_BG_min": 189.21858173312242
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6984334790485344,
+   "d_BG_min": 189.21858173312242
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 49,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9668069880348172,
+   "d_BG_min": 150.3274670724354
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9668069880348172,
+   "d_BG_min": 150.3274670724354
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 50,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9309241013637837,
+   "d_BG_min": 110.46602930431213
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9309241013637837,
+   "d_BG_min": 110.46602930431213
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 51,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.6499229061149059,
+   "d_BG_min": 124.70862964618819
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.6499229061149059,
+   "d_BG_min": 124.70862964618819
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 53,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9435591645507722,
+   "d_BG_min": 215.58941526507152
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9435591645507722,
+   "d_BG_min": 215.58941526507152
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 54,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8235799733276311,
+   "d_BG_min": 188.75963672989278
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8235799733276311,
+   "d_BG_min": 188.75963672989278
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 56,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.9556584393047346,
+   "d_BG_min": 93.13999616269278
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.9556584393047346,
+   "d_BG_min": 93.13999616269278
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 57,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.327860324571226,
+   "d_BG_min": 168.88738507456662
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.327860324571226,
+   "d_BG_min": 168.88738507456662
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 58,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.893152208770521,
+   "d_BG_min": 256.4740133648833
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.893152208770521,
+   "d_BG_min": 256.4740133648833
+  }
+ },
+ {
+  "kind": "hindsight",
+  "arm": "hindsight",
+  "scenario": "switch_lqdg_zem_t80",
+  "ic_seed": 60,
+  "geometry": "behind",
+  "flown": {
+   "feasible": true,
+   "d_BL_min": 0.8366120556603769,
+   "d_BG_min": 137.97260678451235
+  },
+  "derived": {
+   "feasible": true,
+   "d_BL_min": 0.8366120556603769,
+   "d_BG_min": 137.97260678451235
+  }
+ }
+]

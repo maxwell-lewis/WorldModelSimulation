@@ -22,6 +22,17 @@ use clarabel::solver::{
 use lbg_dynamics::{Mat6, Mat6x3, Vec3, Vec6};
 use nalgebra::{DMatrix, DVector};
 
+/// Form of the predictive keep-out row. The default is the row of the Python reference,
+/// n^T (r_B - r_G) + gammaK h^0 + s >= 0, which `tests/python_parity.rs` pins; it is slack
+/// whenever the predicted separation is positive. Setting the environment variable
+/// `LBG_MOC_KOZ_ROW=barrier` before the first step selects the first-order barrier
+/// condition h_dot + gammaK h + s >= 0 instead, for sensitivity studies only
+/// (`moc/live/sign_check.py`).
+fn koz_row_is_barrier() -> bool {
+    static BARRIER: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *BARRIER.get_or_init(|| std::env::var("LBG_MOC_KOZ_ROW").as_deref() == Ok("barrier"))
+}
+
 /// Phi (6Hp x 6) and Gamma (6Hp x 3Hp) with X = Phi x0 + Gamma U.
 pub fn prediction_matrices(a: &Mat6, b: &Mat6x3, hp: usize) -> (DMatrix<f64>, DMatrix<f64>) {
     let mut pows = vec![Mat6::identity()];
@@ -179,6 +190,21 @@ impl MpcBuilder {
             let n_hat = r_bg / d_nom;
             let h_i0 = d_nom - koz.dmin;
             let row = 2 * dim_u + i - 1;
+            if koz_row_is_barrier() {
+                // h_dot + gammaK h + s >= 0 with n_hat held at its nominal direction.
+                let v_b_off = Vec3::new(phi_x0[r + 3], phi_x0[r + 4], phi_x0[r + 5]);
+                let v_g = koz.xg_pred[i - 1].fixed_rows::<3>(3).into_owned();
+                for c in 0..dim_u {
+                    let mut s = 0.0;
+                    for k in 0..3 {
+                        s += n_hat[k] * (self.gt[(r + 3 + k, c)] + koz.gamma_k * self.gt[(r + k, c)]);
+                    }
+                    a[(row, c)] = -s;
+                }
+                a[(row, dim_u + i - 1)] = -1.0;
+                b[row] = n_hat.dot(&(v_b_off - v_g)) + koz.gamma_k * h_i0;
+                continue;
+            }
             for c in 0..dim_u {
                 let mut s = 0.0;
                 for k in 0..3 {
