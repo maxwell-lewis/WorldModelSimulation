@@ -195,7 +195,7 @@ def fig_geometry() -> None:
     label((40, -70), "Bandit", ["0.03 m/s² per axis"], col=INDIGO)
     label((-320, -195), "Guard", ["0.05 m/s² per axis", "80 m keep-out moves with it"], col=VERMILION)
     ax.text(385, 175, "Guard-in-front", fontsize=BODY, color=INK2, ha="right", va="baseline")
-    ax.text(385, 128, "starts (Section 6.7)", fontsize=BODY, color=INK2, ha="right", va="baseline")
+    ax.text(385, 128, "starts", fontsize=BODY, color=INK2, ha="right", va="baseline")
     ax.text(1250, -25, "feasible: Bandit within 5 m of the Lady", fontsize=BODY, color=INK2, ha="right",
             va="baseline")
     ax.text(1250, -72, "capture: within 1 m, ends the flight", fontsize=BODY, color=INK2, ha="right",

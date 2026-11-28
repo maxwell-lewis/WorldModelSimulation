@@ -1,8 +1,22 @@
 # Manuscript build
 
-`python paper/build_paper.py` writes `main.tex` and compiles `main.pdf` with XeLaTeX
-(TeX Gyre Termes, loaded by file name from TeX Live).
+`python paper/build_paper.py` writes `main.tex` and compiles `main.pdf` in the AIAA conference
+template: `pdflatex`, `bibtex`, `pdflatex` twice, with `new-aiaa.cls` and `new-aiaa.bst` (the
+Overleaf AIAA template, v1.2, copied here unchanged).
 
+- Fonts: the class loads `newtxtext` and `newtxmath`, which need `binhex.tex` from TeX Live's
+  plain-generic collection (`texlive-plaingeneric` on Arch). When that file is missing the build
+  says so and sets the same Times design with TeX Gyre Termes and `mathptmx` instead. Install the
+  collection before producing the PDF that is submitted.
+- What the build does for the template: section references are rewritten to the template's
+  numbering ("Section 6.5" in the doc becomes "Sec. VII.E", since the Nomenclature is Section I),
+  "Figure" becomes "Fig." except at the start of a sentence, headings are set in title case, the
+  abstract is joined into one paragraph, the appendices are unnumbered sections placed before the
+  acknowledgments, and the references come from `refs.bib` in order of citation. The doc keeps
+  its own Arabic numbering and its own reference list; key `rN` in `refs.bib` is entry N there,
+  so a change to a reference has to be made in both places.
+- Still to be supplied by the authors: the first-page footnotes with each author's job title,
+  department and AIAA member grade, and the zip code in the affiliation line.
 - `source/doc.xml`: block XML of the Claude Docs paper draft (the `xml` field of a full read of
   the doc's body node). Prose, tables, lists and captions are converted from it. To refresh,
   read the doc again and overwrite this file.
@@ -32,7 +46,5 @@ Appendices B and D are converted from the doc.
 Left out of the manuscript: the draft note and the "Status against the submitted abstract"
 table. Bracketed author notes are typeset in red; `\shownotesfalse` in the preamble hides them.
 
-The class is plain `article` (11 pt, 1 in margins) because the venue is not fixed; swap the
-`\documentclass` line and the title block in `build_paper.py` (`PREAMBLE`, `build`) for the
-venue's template. Table and figure numbers are checked against the captions' own numbers at
+Table and figure numbers are checked against the captions' own numbers at
 build time, so the numbers typed in the prose stay right.
