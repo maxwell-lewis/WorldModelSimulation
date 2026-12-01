@@ -9,6 +9,9 @@ doc snapshot and sections are in git at commit 6cf208b.
 template: `pdflatex`, `bibtex`, `pdflatex` twice, with `new-aiaa.cls` and `new-aiaa.bst` (the
 Overleaf AIAA template, v1.2, copied here unchanged).
 
+- Overleaf: `python paper/build_paper.py --overleaf` writes `overleaf.zip`, a self-contained
+  project (main.tex with the class's own fonts, figures, class, bibliography style, refs.bib).
+  Edits made on Overleaf are not carried back to the doc.
 - Fonts: the class loads `newtxtext` and `newtxmath`, which need `binhex.tex` from TeX Live's
   plain-generic collection (`texlive-plaingeneric` on Arch). When that file is missing the build
   says so and sets the same Times design with TeX Gyre Termes and `mathptmx` instead. Install the

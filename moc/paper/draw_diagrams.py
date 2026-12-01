@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """The three drawn diagrams of the paper, as vector figures in the house style of the data plots.
 
-  figures/fig_geometry  the pinned start in the orbital plane, to scale (Figure 1)
+  figures/fig_geometry  both start layouts in the orbital plane, to scale, with one flown pass each (Figure 1)
   figures/fig_system    the three layers and what passes between them (Figure 2)
   figures/fig_notes     how the notes files descend from one another (Figure 3)
 
@@ -10,6 +10,7 @@ Run: .venv-live/bin/python paper/draw_diagrams.py
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -156,64 +157,140 @@ def fig_notes() -> None:
     save(fig, "fig_notes")
 
 
+GEO_TRACES = OUT / "fig_geometry_traces.json"
+GEO_FLIGHTS = (("behind", "lqdg", None), ("between", "pd", 22))   # layout, Guard law, start seed
+
+
+def geometry_traces() -> dict:
+    """The scripted pass flown on one start of each layout; paths at 1 s, cached next to the figure."""
+    if GEO_TRACES.exists():
+        return json.loads(GEO_TRACES.read_text())
+    from live import scripted_pass as sp
+    from live.session import LiveSession
+    held = {}
+
+    class Tap(LiveSession):                              # keep the session the pass flies
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            held["s"] = self
+
+    sp.LiveSession = Tap
+    out = {}
+    for layout, scenario, seed in GEO_FLIGHTS:
+        r = sp.fly(scenario, seed, layout)
+        logs = held["s"].logs()
+        x_b, x_l, x_g = (np.asarray(logs[k])[:, :3] for k in ("X_B", "X_L", "X_G"))
+        k_end = int(np.argmin(np.linalg.norm(x_l - x_b, axis=1)))    # the pass: closest to the Lady
+        d_bg = np.linalg.norm(x_g - x_b, axis=1)[:k_end + 1:5]       # on the 1 s grid of the paths
+        out[layout] = {"scenario": scenario, "seed": seed, "t_pass_s": round(0.2 * k_end, 1),
+                       "d_BL_min": r["d_BL_min"], "d_BG_min": r["d_BG_min"], "feasible": r["feasible"],
+                       "k_close": int(np.argmin(d_bg)), "d_BG_close": float(d_bg.min()),
+                       **{k: np.asarray(logs[f"X_{k[0].upper()}"])[:k_end + 1:5, :2].round(1).tolist()
+                          for k in ("bandit", "lady", "guard")}}
+    GEO_TRACES.write_text(json.dumps(out))
+    return out
+
+
 def fig_geometry() -> None:
-    bandit, lady, guard = np.array([0.0, 0.0]), np.array([800.0, 200.0]), np.array([-500.0, -200.0])
-    nt = N_MEAN * 300.0                                  # the Lady's free drift over 300 s, from rest
-    drift = np.array([3 * lady[0] * (1 - np.cos(nt)), -6 * lady[0] * (nt - np.sin(nt))])
-    fig, ax = plt.subplots(figsize=(W, W * 960 / 2080))
-    fig.subplots_adjust(0, 0, 1, 1)
-    ax.set_xlim(-800, 1280)
-    ax.set_ylim(-580, 380)
-    ax.set_aspect("equal")
-    ax.axis("off")
-    ax.grid(visible=False)
+    """Both start layouts in the orbital plane, to scale, each with one flown pass."""
+    tr = geometry_traces()
+    xlims, ylim = ((-670, 1010), (-70, 1110)), (-430, 400)
+    spans = [x1 - x0 for x0, x1 in xlims]
+    gap = 0.02
+    unit = (1 - gap) / sum(spans)                        # figure fraction per metre, same in both panels
+    top = 0.92
+    fig = plt.figure(figsize=(W, W * unit * (ylim[1] - ylim[0]) / top))
+    axes, left = [], 0.0
+    for span, xlim in zip(spans, xlims):
+        ax = fig.add_axes((left, 0.0, unit * span, top))
+        ax.set_xlim(*xlim)
+        ax.set_ylim(*ylim)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.grid(visible=False)
+        axes.append(ax)
+        left += unit * span + gap
 
-    ax.plot(*zip(guard, bandit), color=EDGE, linewidth=0.9, linestyle=(0, (1, 3)), zorder=1)
-    ax.plot(*zip(bandit, lady), color=EDGE, linewidth=0.9, zorder=1)
-    band = [bandit + f * (lady - bandit) for f in (0.35, 0.65)]
-    ax.plot(*zip(*band), color=VERMILION, alpha=0.45, linewidth=4, solid_capstyle="round", zorder=2)
-    for centre in (lady, guard):                         # where a seed can move the start
-        ax.add_patch(plt.Rectangle(centre - 150, 300, 300, fill=False, edgecolor=EDGE, linewidth=0.8,
-                                   linestyle=(0, (4, 3)), zorder=1))
-    ax.add_patch(plt.Circle(guard, 80, facecolor=VERMILION, alpha=0.13, linewidth=0, zorder=2))
-    ax.add_patch(plt.Circle(guard, 80, fill=False, edgecolor=VERMILION, linewidth=0.8,
-                            linestyle=(0, (3, 2)), zorder=2))
-    ax.annotate("", lady + drift, xytext=lady, zorder=3,
-                arrowprops={"arrowstyle": "-|>", "color": INK2, "linewidth": 0.9, "mutation_scale": 8,
-                            "shrinkA": 5, "shrinkB": 0})
-    ax.plot(*guard, marker="D", markersize=6.5, color=VERMILION, markeredgecolor=SURFACE, zorder=4)
-    ax.plot(*bandit, marker="o", markersize=7, color=INDIGO, markeredgecolor=SURFACE, zorder=4)
-    ax.plot(*lady, marker="*", markersize=12, markerfacecolor=GOLD, markeredgecolor=INK,
-            markeredgewidth=0.8, zorder=4)
+    def txt(ax, xy, s, col=INK2, ha="left", bold=False, size=BODY):
+        ax.text(*xy, s, fontsize=size, color=col, ha=ha, va="baseline",
+                fontweight="bold" if bold else "normal", zorder=6)
 
-    def label(xy, head, lines, col=INK, ha="left"):
-        ax.text(*xy, head, fontsize=HEAD, fontweight="bold", color=col, ha=ha, va="baseline")
-        for i, line in enumerate(lines):
-            ax.text(xy[0], xy[1] - 47 * (i + 1), line, fontsize=BODY, color=INK2, ha=ha, va="baseline")
-
-    label((630, 300), "Lady", ["no thrust; drifts 140 m in 300 s"], ha="right")
-    label((40, -70), "Bandit", ["0.03 m/s² per axis"], col=INDIGO)
-    label((-320, -195), "Guard", ["0.05 m/s² per axis", "80 m keep-out moves with it"], col=VERMILION)
-    ax.text(385, 175, "Guard-in-front", fontsize=BODY, color=INK2, ha="right", va="baseline")
-    ax.text(385, 128, "starts", fontsize=BODY, color=INK2, ha="right", va="baseline")
-    ax.text(1250, -25, "feasible: Bandit within 5 m of the Lady", fontsize=BODY, color=INK2, ha="right",
-            va="baseline")
-    ax.text(1250, -72, "capture: within 1 m, ends the flight", fontsize=BODY, color=INK2, ha="right",
-            va="baseline")
-    ax.text(-320, -390, "Dashed squares: a seed moves each start by up to 150 m per axis.",
-            fontsize=BODY, color=INK2, va="baseline")
-    for d, text, off in (((170, 0), "x, radial", (18, -12)), ((0, 120), "y, along-track", (18, -12))):
-        tip = np.array([-760.0, -560.0]) + d
-        ax.annotate("", tip, xytext=(-760, -560),
-                    arrowprops={"arrowstyle": "-|>", "color": INK2, "linewidth": 0.9, "mutation_scale": 8,
+    def path(ax, pts, col):
+        pts = np.asarray(pts)
+        ax.plot(pts[:, 0], pts[:, 1], color=col, linewidth=1.3, solid_capstyle="round", zorder=3)
+        for k in range(60, len(pts) - 20, 60):           # a dot every 60 s
+            ax.plot(*pts[k], marker="o", markersize=2.8, color=col, markeredgecolor=SURFACE,
+                    markeredgewidth=0.5, zorder=4)
+        back = pts[-1] - pts[max(len(pts) - 12, 0)]
+        ax.annotate("", pts[-1], xytext=pts[-1] - 1e-3 * back, zorder=4,
+                    arrowprops={"arrowstyle": "-|>", "color": col, "linewidth": 0, "mutation_scale": 9,
                                 "shrinkA": 0, "shrinkB": 0})
-        ax.text(*(tip + off), text, fontsize=BODY, color=INK2, va="baseline")
-    ax.plot([950, 1250], [-560, -560], color=INK2, linewidth=0.9, marker="|", markersize=5)
-    ax.text(1100, -535, "300 m", fontsize=BODY, color=INK2, ha="center", va="baseline")
+
+    for ax, layout in zip(axes, ("behind", "between")):
+        f = tr[layout]
+        b, l, g = (np.asarray(f[k]) for k in ("bandit", "lady", "guard"))
+        k = f["k_close"]                                 # the keep-out, drawn where the two were closest
+        ax.add_patch(plt.Circle(g[k], 80, facecolor=VERMILION, alpha=0.12, linewidth=0, zorder=2))
+        ax.add_patch(plt.Circle(g[k], 80, fill=False, edgecolor=VERMILION, linewidth=0.8,
+                                linestyle=(0, (3, 2)), zorder=2))
+        ax.plot(*zip(g[k], b[k]), color=INK2, linewidth=0.7, linestyle=(0, (1, 2)), zorder=4)
+        path(ax, l, INK2)
+        path(ax, g, VERMILION)
+        path(ax, b, INDIGO)
+        ax.plot(*g[0], marker="D", markersize=6.5, color=VERMILION, markeredgecolor=SURFACE, zorder=5)
+        ax.plot(*b[0], marker="o", markersize=7, color=INDIGO, markeredgecolor=SURFACE, zorder=5)
+        ax.plot(*l[0], marker="*", markersize=12, markerfacecolor=GOLD, markeredgecolor=INK,
+                markeredgewidth=0.8, zorder=5)
+
+    a, bb = axes
+    fa, fb = tr["behind"], tr["between"]
+    lady0, guard0 = np.array(fa["lady"][0]), np.array(fa["guard"][0])
+    for centre in (lady0, guard0):                       # where a seed can put the start
+        a.add_patch(plt.Rectangle(centre - 150, 300, 300, fill=False, edgecolor=EDGE, linewidth=0.8,
+                                  linestyle=(0, (4, 3)), zorder=1))
+    txt(a, (guard0[0] - 150, guard0[1] - 195), "Guard starts in this square")
+    txt(a, (lady0[0] + 150, lady0[1] + 168), "Lady starts in this square", ha="right")
+    txt(a, (guard0[0] + 25, guard0[1] - 75), "Guard", VERMILION, bold=True, size=HEAD)
+    txt(a, (30, -80), "Bandit", INDIGO, bold=True, size=HEAD)
+    txt(a, (lady0[0] - 30, lady0[1] + 45), "Lady", INK, ha="right", bold=True, size=HEAD)
+    end = np.array(fa["bandit"][-1])
+    txt(a, (end[0] + 5, end[1] + 40), f"{fa['t_pass_s']:.0f} s", ha="center")
+    gk, bk = (np.array(fa[c][fa["k_close"]]) for c in ("guard", "bandit"))
+    txt(a, (gk[0], gk[1] - 125), "80 m keep-out", ha="center")
+    txt(a, (0.5 * (gk[0] + bk[0]) + 45, gk[1] - 45), f"{fa['d_BG_close']:.0f} m", ha="center")
+
+    lb, bl = np.array(fb["lady"][0]), np.array(fb["bandit"][0])
+    band = [bl + f * (lb - bl) for f in (0.35, 0.65)]
+    bb.plot(*zip(bl, lb), color=EDGE, linewidth=0.7, linestyle=(0, (1, 3)), zorder=1)
+    bb.plot(*zip(*band), color=VERMILION, alpha=0.28, linewidth=5, solid_capstyle="round", zorder=1)
+    g0 = np.array(fb["guard"][0])
+    mid = 0.5 * (band[0] + band[1])
+    bb.plot([mid[0] - 50, mid[0] - 50], [mid[1] - 150, mid[1] - 32], color=EDGE, linewidth=0.7, zorder=1)
+    txt(bb, (mid[0] - 150, mid[1] - 195), "Guard starts near this band")
+    txt(bb, (g0[0] + 35, g0[1] - 25), "Guard", VERMILION, bold=True, size=HEAD)
+    txt(bb, (30, -80), "Bandit", INDIGO, bold=True, size=HEAD)
+    txt(bb, (lb[0] - 10, lb[1] + 55), "Lady", INK, ha="center", bold=True, size=HEAD)
+    end = np.array(fb["bandit"][-1])
+    txt(bb, (end[0] + 15, end[1] - 60), f"{fb['t_pass_s']:.0f} s, misses by {fb['d_BL_min']:.0f} m", ha="center")
+    gk, bk = (np.array(fb[c][fb["k_close"]]) for c in ("guard", "bandit"))
+    txt(bb, (gk[0] - 10, gk[1] + 100), f"closest: {fb['d_BG_close']:.0f} m", ha="center")
+
+    for ax, head in ((a, "(a) Guard behind the Bandit"), (bb, "(b) Guard in front")):
+        ax.annotate(head, (0, 1), xycoords="axes fraction", xytext=(0, 3), textcoords="offset points",
+                    fontsize=8.5, fontweight="bold", color=INK)
+    o = np.array([0.0, -415.0])
+    for d, text, off in (((150, 0), "x, radial", (15, -12)), ((0, 130), "y, along-track", (15, -30))):
+        a.annotate("", o + d, xytext=o,
+                   arrowprops={"arrowstyle": "-|>", "color": INK2, "linewidth": 0.9, "mutation_scale": 8,
+                               "shrinkA": 0, "shrinkB": 0})
+        txt(a, o + d + off, text)
+    bb.plot([790, 1090], [-415, -415], color=INK2, linewidth=0.9, marker="|", markersize=5)
+    txt(bb, (940, -390), "300 m", ha="center")
     save(fig, "fig_geometry")
 
 
 if __name__ == "__main__":
     fig_geometry()
-    fig_system()
-    fig_notes()
+    if "--geometry" not in sys.argv:
+        fig_system()
+        fig_notes()

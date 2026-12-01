@@ -3,6 +3,7 @@
 \makeatletter\@namedef{ver@newtxtext.sty}{}\@namedef{ver@newtxmath.sty}{}\makeatother
 \documentclass[conf]{new-aiaa}
 \usepackage{mathptmx}\usepackage{tgtermes}\usepackage{amssymb}
+\let\openbox\relax   % newtxmath defines it, and amsthm, loaded after the class, defines it again
 \usepackage{amsmath,amsthm,mathtools}
 \usepackage{graphicx,booktabs,tabularx,array,float,xcolor,longtable}
 \setlength\LTleft{0pt}
@@ -115,8 +116,8 @@ A flight is feasible if the Bandit comes within 5 m of the Lady and the Guard is
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.75\textwidth]{figures/fig_geometry.pdf}
-\caption{The pinned start in the orbital plane, drawn to scale. The thick band marks where the Guard starts in the Guard-in-front layout of Sec.~VI.E.}
+\includegraphics[width=1.0\textwidth]{figures/fig_geometry.pdf}
+\caption{Start layouts in the orbital plane, to scale, each with one flown scripted pass: (a) Guard behind the Bandit (lqdg Guard) and (b) Guard in front (pd Guard). Dashed squares and the shaded band mark the range of starts; dots mark every 60 s.}
 \end{figure}
 
 \subsection{Guard Laws}
